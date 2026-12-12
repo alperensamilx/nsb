@@ -164,7 +164,22 @@
   ${R}.kr-hero[data-tier] .kr-sub span{background:rgba(13,19,48,.82);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 55%,#3a4680)}
   </style>`);
 
-  const TIERC = { bronz: ["#e0955f", "#ffc79a", "#a85f2c"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
+  /* 12 Ara 2026 (kullanıcı: "oyuncu kartını güzelleştirelim, bronz tonu güzel bir ton olsun, eski versiyondaki son hâli güzeldi"): kartın zemini ilk kartın maden geçişleri */
+  const TIERB = { bronz: "linear-gradient(140deg,#a9683a 0%,#6b3a1d 42%,#2a170c 100%)", gumus: "linear-gradient(140deg,#a3afc8 0%,#4d5874 45%,#1b2033 100%)", altin: "linear-gradient(140deg,#f2c14e 0%,#8a6212 45%,#2e2105 100%)",
+    platin: "linear-gradient(140deg,#bfeee8 0%,#3f8f93 45%,#0c2a30 100%)", elmas: "linear-gradient(140deg,#9fd4ff 0%,#5a4dff 40%,#b14dff 70%,#1a0838 100%)", efsane: "linear-gradient(140deg,#ffd36b 0%,#ff6a2a 35%,#c0102a 65%,#2a0208 100%)" };
+  document.head.insertAdjacentHTML("beforeend", `<style id="krB">
+  ${R}.kr-hero[data-tier]{border-radius:16px!important;
+    background:radial-gradient(ellipse 90% 55% at 18% 0,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 18px),var(--tb)!important;
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 75%,transparent),inset 0 2px 0 rgba(255,255,255,.28),0 5px 0 color-mix(in srgb,var(--t2) 45%,#000),0 12px 24px rgba(0,0,0,.45)!important}
+  ${R}.kr-hero[data-tier] .kr-stage{border-radius:11px;box-shadow:0 0 0 2px rgba(16,20,46,.85),0 0 0 3.5px var(--t1),0 6px 12px rgba(0,0,0,.4);background:radial-gradient(ellipse 85% 70% at 50% 6%,color-mix(in srgb,var(--t1) 55%,transparent),transparent 70%),linear-gradient(180deg,#141a45,#0a0f2c)}
+  ${R}.kr-hero[data-tier] .kr-tier{border-radius:0 0 9px 9px}
+  ${R}.kr-hero[data-tier] .kr-ovr{border-radius:10px;box-shadow:0 0 0 2px rgba(16,20,46,.85),0 0 0 3.5px var(--t1),0 5px 10px rgba(0,0,0,.35)}
+  ${R}.kr-hero[data-tier] .kr-name{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+  ${R}.kr-hero[data-tier] .kr-attrs div,${R}.kr-hero[data-tier] .kr-sub span,${R}.kr-hero[data-tier] .tierbar,${R}.kr-hero[data-tier] .kr-elo span{border-radius:8px!important;background:rgba(10,13,34,.62)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 38%,transparent)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  ${R}.kr-hero[data-tier] .kr-elo .cur{background:color-mix(in srgb,var(--c) 26%,rgba(10,13,34,.7))!important;box-shadow:inset 0 0 0 2px var(--c),0 0 10px color-mix(in srgb,var(--c) 55%,transparent)!important}
+  ${R}.kr-hero[data-tier] .kr-attrs small{color:color-mix(in srgb,var(--t1) 70%,#fff)!important}
+  </style>`);
+  const TIERC = { bronz: ["#d08a55", "#ffd2a8", "#8a4f26"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
   function paint(){
     const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
     const q = s => pc.querySelector(s), tx = s => (q(s) ? q(s).textContent.trim() : "");
@@ -172,6 +187,7 @@
     const attrs = [...pc.querySelectorAll(".pc-attrs div")].map(d => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
       return `<div><small>${l}</small><b>${n}</b><i style="--v:${Math.max(3, Math.min(100, parseFloat(n) || 0))}%"></i></div>`; }).join("");
     const h = document.createElement("section"); h.className = "kr-hero";    // 12 Ara 2026 (kullanıcı: "oyuncu kartı çok sade, bronz gümüş altın sistemi iyi miydi, geri getirelim mi"): kart seviyenin madeniyle çerçevelenir
+    h.style.setProperty("--tb", TIERB[tier] || TIERB.bronz);
     { const C = TIERC[tier] || TIERC.bronz; h.dataset.tier = tier; h.style.setProperty("--tc", C[0]); h.style.setProperty("--t1", C[1]); h.style.setProperty("--t2", C[2]); }
     const tnm = (typeof TIERS !== "undefined" && (TIERS.find(x => x.id === tier) || TIERS[0]).nm) || "";
     const av = q("svg.avatar"), lg = (typeof LEAGUES !== "undefined" && S && LEAGUES[S.league]) ? LEAGUES[S.league].name : "";

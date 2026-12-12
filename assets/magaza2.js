@@ -25,7 +25,7 @@
   /* ---------- ürünler ---------- */
   const tierR = t => ({c:E.TIERS[t].c, nm:E.TIERS[t].nm, t});
   const R0 = () => ({c:C0, nm:T("SIRADAN", "COMMON"), t:0});
-  function items(cat){
+  function items0(cat){
     if(cat === "ayakkabi"){ const st = shoeSt(), on = st && st.on ? st.m : -1, gi = E.gemIds();
       const com = SHOES.map((s, i) => i).filter(i => !SHOES[i].gem && !gi.includes(i) && (!SHOES[i].sig || shoeOwn(i)));
       const g = gi.slice().sort((a, b) => (SHOES[b].tier || 1) - (SHOES[a].tier || 1) || SHOES[b].gem - SHOES[a].gem);
@@ -43,6 +43,8 @@
       own:dk().own.includes(x.k), worn:dk().own.includes(x.k) && !dk().off.includes(x.k), gem:x.gem, ds:x.ds(), multi:true}));
     return [];
   }
+  // 12 Ara 2026: günün fırsatı / haftanın takımı indirimi (etkinlik.js) fiyatın üstüne işlenir
+  const items = cat => items0(cat).map(it => { const o = window.ET && !it.own && it.gem ? ET.off(cat, it.key) : 0; if(o){ it.gem0 = it.gem; it.gem = Math.max(10, Math.round(it.gem*(1 - o)/10)*10); it.deal = o; } return it; });
   const find = (cat, key) => items(cat).find(x => String(x.key) === String(key));
   const thumb = (it, s) => it.html ? it.html(s) : `<img class="th" src="${it.th}" alt="" draggable="false">`;
 
@@ -105,7 +107,7 @@
   function cell(it){
     const sel = SEL && SEL.cat === it.cat && String(SEL.key) === String(it.key), tr = TRY[it.cat] != null && String(TRY[it.cat]) === String(it.key);
     const tag = it.worn ? `<small class="w">${it.multi ? T("AÇIK", "ON") : T("ÜSTÜNDE", "WEARING")}</small>` : it.own ? `<small class="ok">${it.multi ? T("KAPALI", "OFF") : T("SENDE", "OWNED")}</small>` : it.lock ? `<small class="lk">🔒 ${it.lock}</small>` : `<small>${priceTx(it)}</small>`;
-    return `<button class="m2-it ${sel ? "sel" : ""} ${it.lock ? "m2-lk" : ""}" style="--c:${it.R.c}" data-m2it="${it.key}">${it.R.nm ? `<i>${it.R.nm}</i>` : ""}${tr ? `<u>${T("DENE", "TRY")}</u>` : ""}<span class="m2-th">${thumb(it, 46)}</span><b>${it.nm}</b>${tag}</button>`;
+    return `<button class="m2-it ${sel ? "sel" : ""} ${it.lock ? "m2-lk" : ""}" style="--c:${it.R.c}" data-m2it="${it.key}">${it.R.nm ? `<i>${it.R.nm}</i>` : ""}${tr ? `<u>${T("DENE", "TRY")}</u>` : ""}${it.deal ? `<em>-%${Math.round(it.deal*100)}</em>` : ""}<span class="m2-th">${thumb(it, 46)}</span><b>${it.nm}</b>${tag}</button>`;
   }
   function kombin(){
     const K = S.kombin || [];
@@ -131,7 +133,7 @@
     const all = CAT === "kutu" ? [] : items(CAT);
     const grid = CAT === "kutu" ? `<div id="m2box"></div>`
       : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Tarz</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Style</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
-    return `<div class="m2">${hero()}${chips()}${filters(all)}${grid}${dolap() ? kombin() : ""}${bar()}</div>`;
+    return `<div class="m2">${hero()}${!dolap() && window.ET ? ET.dealsHtml() : ""}${chips()}${filters(all)}${grid}${dolap() ? (window.ET ? ET.kolBtn() : "") + kombin() : ""}${bar()}</div>`;
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
@@ -161,8 +163,9 @@
     if(it.coin && S.money < it.coin){ toast(T(`Yeterli altının yok (${fmt(it.coin)} gerekiyor).`, `Not enough gold (${fmt(it.coin)} needed).`), "bad"); return; }
     if(ARM !== key){ ARM = key; try{ SFX.tap(); }catch(e){} renderShop(); return; }
     ARM = ""; delete TRY[it.cat];
-    if(it.cat === "ayakkabi" && it.gem && it.fx){ E.pBuy("ayakkabi", it.fx); return; }
-    if(PCS.includes(it.cat) && !it.plain){ E.pBuy(it.cat, it.fx); return; }
+    if((it.cat === "ayakkabi" && it.gem && it.fx) || (PCS.includes(it.cat) && !it.plain)){   // indirim: fark önce eklenir, alım olmazsa geri alınır
+      const diff = it.gem0 ? it.gem0 - it.gem : 0; S.gems = (S.gems || 0) + diff; E.pBuy(it.cat, it.fx);
+      if(diff && !E.pOwns(it.cat, it.fx)){ S.gems -= diff; } if(diff){ save(); renderCareer(); } return; }
     const ok = msg => { save(); renderCareer(); try{ SFX.buy(); buzz(15); confetti(70); }catch(e){} toast(msg, "good"); };
     if(it.cat === "ayakkabi"){ if(it.gem){ if(!gemSpend(it.gem)) return; } else S.money -= it.coin;
       const st = S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; st.own = [...new Set([...(st.own || []), it.key])]; Object.assign(st, {on:true, m:it.key}); if(SHOES[it.key].c === "team") st.tc = teamColors(S.team).slice();
@@ -248,6 +251,7 @@
 
   /* ---------- bağlama ---------- */
   document.addEventListener("click", e => {
+    const g = e.target.closest("#vShop [data-m2go]"); if(g){ const i = g.dataset.m2go.indexOf(":"); try{ SFX.tap(); }catch(_){} go(g.dataset.m2go.slice(0, i), g.dataset.m2go.slice(i + 1)); return; }
     const b = e.target.closest("#vShop [data-m2cat], #vShop [data-m2fil], #vShop [data-m2it], #vShop [data-m2], #vShop [data-m2k], #vShop [data-m2kdel]"); if(!b) return;
     const tap = () => { try{ SFX.tap(); }catch(_){} };
     if(b.dataset.m2kdel != null){ e.stopPropagation(); S.kombin.splice(+b.dataset.m2kdel, 1); tap(); done(); return; }
@@ -267,6 +271,8 @@
     else if(a === "incele" && it){ tap(); incele(it); }
     else if(a === "renk" && it){ tap(); openDolap(it.cat); }
   });
+  function go(cat, key){ CAT = cat; FIL = "all"; ARM = ""; const n = find(cat, key); if(n){ if(dolap() && !n.own) SHOP_TAB = "acc"; SEL = {cat, key:n.key}; if(!n.own && !n.lock) TRY[cat] = n.key; } else SEL = null; renderShop();
+    setTimeout(() => { const el = document.querySelector("#vShop .m2-it.sel"); if(el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); }
   const rs = window.renderShop;
   window.renderShop = function(){ if(TR && !(M && M.free)) restore(); const r = rs.apply(this, arguments); try{ after(); }catch(e){ console.error("[magaza2]", e); } return r; };
 
@@ -338,5 +344,5 @@
   .m2-act{display:grid;grid-template-columns:1fr 1.2fr;gap:7px} .m2-act .m2-b{width:100%;padding:13px 4px;font-size:12.5px} .m2-act #m2sa{display:block}`;
   document.head.appendChild(css);
 
-  window.M2 = {html, after, saha, state:() => ({CAT, FIL, SEL, TRY})};
+  window.M2 = {html, after, saha, find, go, state:() => ({CAT, FIL, SEL, TRY})};
 })();

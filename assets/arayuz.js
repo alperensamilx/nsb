@@ -705,3 +705,46 @@
   skin();
   window.AZ = {skin, paintTrain, paintAcc, openChest, roll, CH, RAR, icon, tab, tr, ord, ordShoe, streetShoe, chest, freeReady, navIcon, planIcon, freeIcon, matchIcon, RETRO};
 })();
+
+/* 12 Ara 2026 (kullanıcı: "serbest çalışma çok küçük, sönük kalmış; antrenman kısmında yukarıyı biraz kesip onu büyütelim, ekranda hepsi aynı anda gözüksün"):
+   üst kutu kısalır (alt yazı tek satır, dinlen/içecek alçak), Serbest Çalışma büyür ve parlar, dört çalışma kartı alçalır; sayfa kaydırmadan sığar. */
+(function(){
+  const s = document.createElement("style"); s.id = "azT2";
+  s.textContent = `
+  #vTrain .thead{padding-bottom:0!important}
+  #vTrain .th-row{margin-bottom:5px;align-items:center}
+  #vTrain .th-row .h{font-size:20px}
+  #vTrain .th-row small{margin-top:2px;font-size:10.5px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #vTrain .en-row>img{width:26px;height:26px}
+  #vTrain .y2-rec{margin-top:6px;gap:6px}
+  #vTrain .rcard.y2-rb{min-height:0;padding:4px 7px 4px 5px;border-radius:10px}
+  #vTrain .rcard.y2-rb .r-ic,#vTrain .rcard.y2-rb .r-ic img{width:24px;height:24px}
+  #vTrain .rcard.y2-rb .r-ic img.at-th{width:30px!important;height:22px!important;margin:0!important;position:static!important}
+  #vTrain .rcard.y2-rb>div{min-width:0}
+  #vTrain .rcard.y2-rb b{font-size:12.5px;line-height:1.1}
+  #vTrain .rcard.y2-rb small{font-size:9.5px;line-height:1.1}
+  #vTrain .free-card{position:relative;overflow:hidden;min-height:104px;margin:8px 0 8px!important;padding:12px 14px!important;gap:13px;border-radius:14px!important;
+    background:radial-gradient(ellipse 70% 120% at 100% 0,rgba(255,214,92,.55),transparent 60%),linear-gradient(120deg,#ff7a1a 0%,#e0401f 45%,#7b2bd6 100%)!important;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 3px 0 rgba(255,255,255,.35),0 5px 0 #5a1466,0 0 22px rgba(255,122,26,.55)!important;animation:azfc 2.6s ease-in-out infinite}
+  @keyframes azfc{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+  #vTrain .free-card::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-45%;width:26%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:azfs 3.6s ease-in-out infinite;pointer-events:none}
+  @keyframes azfs{0%,55%{left:-45%}100%{left:130%}}
+  #vTrain .free-card .fc-ic img.at-th{width:104px!important;height:76px!important;border-radius:10px!important;outline:3px solid #fff!important;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  #vTrain .free-card b{font-size:25px!important;line-height:1;letter-spacing:.6px;text-shadow:0 3px 0 rgba(0,0,0,.28)}
+  #vTrain .free-card small{display:block;margin-top:5px;font-size:12.5px!important;font-weight:700;line-height:1.2;opacity:1!important}
+  #vTrain .free-card>i{flex:none;margin-left:auto;padding:9px 11px;border-radius:10px;background:#fff;color:#c0351a;font:800 13px/1 var(--display,var(--ui));opacity:1!important;box-shadow:0 3px 0 rgba(0,0,0,.25);font-size:0!important}
+  #vTrain .free-card>i::after{content:"OYNA";font-size:13px;letter-spacing:.6px}
+  html[lang=en] #vTrain .free-card>i::after{content:"PLAY"}
+  #vTrain .tgrid{margin-top:0!important;gap:8px!important}
+  #vTrain .tcard .t-sh{display:none!important}
+  #vTrain .tcard .t-v{font-size:31px}
+  #vTrain .tcard>small{min-height:0!important;margin:1px 0 4px!important;font-size:10.5px}
+  #vTrain .tcard .t-nm{font-size:13.5px}
+  #vTrain .tcard .meter{margin:2px 0 4px}
+  #vTrain .tcard img.at-th{width:48px!important;height:35px!important}
+  #vTrain .sec{display:none}
+  #vTrain .rgrid{margin-top:8px!important}
+  #vTrain .rcard.adrest{min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+  #vTrain .rcard.adrest small{font-size:10.5px;line-height:1.15}`;
+  document.head.appendChild(s);
+})();
