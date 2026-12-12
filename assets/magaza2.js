@@ -99,7 +99,7 @@
     const pose = [T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE];
     if(!dolap()) return `<section class="m2-st ${tr ? "try" : ""}"><div class="m2-pv sm" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><u>⟳</u></div>
       <div class="m2-stx"><b>${tr ? T("DENİYORSUN", "TRYING ON") : T("MAĞAZA", "SHOP")}</b><small>${tr ? T(`Tarz bonusu <i>+%${f1} taraftar</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`, `Style bonus <i>+${f1}% fans</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`) : T("Bir ürüne dokun, almadan üstünde dene.", "Tap an item to try it on before you buy.")}</small>
-        <div class="m2-btns"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button>${tr ? `<button class="m2-b d" data-m2="reset">${T("SIFIRLA", "RESET")}</button>` : `<button class="m2-b d" data-m2="godolap">${T("DOLABIM", "MY LOCKER")} ›</button>`}</div></div></section>`;
+        <div class="m2-btns one">${tr ? `<button class="m2-b d" data-m2="reset">↺ ${T("DENEMEYİ SIFIRLA", "RESET TRY-ON")}</button>` : `<button class="m2-b d" data-m2="godolap">${T("DOLABIMA GİT", "GO TO MY LOCKER")} ›</button>`}</div></div></section>`;
     return `<section class="m2-hero"><div class="m2-pv" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><em class="ok">${T("ÜSTÜNDE", "WEARING")}</em><u>⟳</u><s>${pose}</s></div>
       <div class="m2-slots">${CATS.slice(0, 6).map(([k, nm]) => `<button class="m2-slot ${CAT === k ? "on" : ""}" data-m2cat="${k}">${slotTh(k)}<small>${nm()}</small></button>`).join("")}
         <div class="m2-fan"><span>${T("Tarz bonusu", "Style bonus")}</span><b>+%${f1} ${T("taraftar", "fans")}</b></div>
@@ -129,16 +129,21 @@
     return `<div class="m2-lab">${T("KOMBİNLERİM", "MY OUTFITS")}</div><div class="m2-kom">${K.map((k, i) => `<div class="m2-kc" data-m2k="${i}" role="button"><canvas data-m2kc="${i}" width="160" height="192"></canvas><b>${T("Kombin", "Outfit")} ${i + 1}</b><span>${T("GİY", "WEAR")}</span><u data-m2kdel="${i}">✕</u></div>`).join("")}
       ${K.length < 3 ? `<button class="m2-kc add" data-m2="ksave"><em>＋</em>${T("Üstündekini kaydet", "Save what you wear")}</button>` : ""}</div>`;
   }
+  /* 12 Ara 2026 (kullanıcı: "sahada dene, incele, satın al butonlarını değişelim mağazada"): alt çubuk yeniden. Üstte ürün (çizim, ad, enderlik),
+     altında yan yana üç düğme: İNCELE ve SAHADA DENE (simgeli, çerçeveli), sağda büyük yeşil SATIN AL (fiyat ayrı kutuda). Çubuk enderlik renginde çerçevelenir. */
+  const IC = {look:`<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>`,
+    play:`<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M5 3.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 5 3.2z"/></svg>`};
   function bar(){
     if(!SEL) return ""; const it = find(SEL.cat, SEL.key); if(!it) return "";
     const key = it.cat + ":" + it.key, sub = (it.R.nm ? it.R.nm.charAt(0) + it.R.nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR") + " · " : "") + (it.worn ? (it.multi ? T("açık", "on") : T("üstünde", "wearing")) : it.own ? T("sende", "owned") : it.lock ? it.lock : T("deniyorsun", "trying on"));
     let act;
-    if(it.lock) act = `<span class="m2-b x">🔒</span>`;
-    else if(!it.own) act = ARM === key ? `<button class="m2-b g arm" data-m2="buy">${T("ONAYLA", "CONFIRM")} · ${priceTx(it)}</button>` : `<button class="m2-b g" data-m2="buy">${T("AL", "BUY")} · ${priceTx(it)}</button>`;
-    else if(it.multi) act = `<button class="m2-b ${it.worn ? "x" : ""}" data-m2="wear">${it.worn ? T("KAPAT", "TURN OFF") : T("AÇ", "TURN ON")}</button>`;
+    if(it.lock) act = `<span class="m2-b x">🔒 ${T("KİLİTLİ", "LOCKED")}</span>`;
+    else if(!it.own) act = `<button class="m2-b buy ${ARM === key ? "arm" : ""}" data-m2="buy"><span>${ARM === key ? T("ONAYLA", "CONFIRM") : T("SATIN AL", "BUY")}</span><i>${priceTx(it)}</i></button>`;
+    else if(it.multi) act = `<button class="m2-b ${it.worn ? "x" : "buy"}" data-m2="wear"><span>${it.worn ? T("KAPAT", "TURN OFF") : T("AÇ", "TURN ON")}</span></button>`;
     else if(it.worn) act = it.cat === "ayakkabi" || it.cat === "top" ? `<span class="m2-b x">✓ ${T("ÜSTÜNDE", "ON")}</span>` : `<button class="m2-b x" data-m2="off">${T("ÇIKAR", "TAKE OFF")}</button>`;
-    else act = `<button class="m2-b" data-m2="wear">${T("GİY", "WEAR")}</button>`;
-    return `<div class="m2-bar"><span class="m2-th">${thumb(it, 42)}</span><div><b>${it.nm}</b>${sub}</div>${it.plain && it.own ? `<button class="m2-b l" data-m2="renk">${T("RENK", "COLOUR")}</button>` : ""}<button class="m2-b l" data-m2="incele">${T("İNCELE", "DETAILS")}</button>${act}</div>`;
+    else act = `<button class="m2-b buy" data-m2="wear"><span>${T("GİY", "WEAR")}</span></button>`;
+    return `<div class="m2-bar v2" style="--c:${it.R.c}"><div class="m2-bi"><span class="m2-th">${thumb(it, 42)}</span><div><b>${it.nm}</b>${sub}</div>${it.plain && it.own ? `<button class="m2-b o" data-m2="renk">${T("RENK", "COLOUR")}</button>` : ""}</div>
+      <div class="m2-ba"><button class="m2-b o" data-m2="incele">${IC.look}${T("İNCELE", "DETAILS")}</button><button class="m2-b o" data-m2="saha">${IC.play}${T("SAHADA DENE", "ON COURT")}</button>${act}</div></div>`;
   }
   function html(){
     if(dolap() && CAT === "kutu") CAT = "ayakkabi";
@@ -364,6 +369,19 @@
   .m2-bar .m2-th{flex:none;width:52px} .m2-bar .m2-th img.th{height:38px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))} .m2-bar .m2-th canvas,.m2-bar .m2-th svg{width:38px!important;height:38px!important;border-radius:8px;display:block;margin:0 auto}
   .m2-bar>div{flex:1;min-width:0;font:700 10px/1.25 var(--ui);color:#5a648f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-bar>div b{display:block;font:800 13.5px/1.1 var(--ui);color:#141b3c;overflow:hidden;text-overflow:ellipsis}
   .m2-bar .m2-b{flex:none;padding:11px 9px}
+  .m2-btns.one{grid-template-columns:1fr}
+  .m2-bar.v2{display:block;padding:9px;border-radius:18px;background:linear-gradient(180deg,#222b80,#0f1444);color:#fff;box-shadow:inset 0 0 0 2px var(--c,#3b4ab0),0 5px 0 #070b26,0 -8px 20px rgba(4,8,30,.65)}
+  .m2-bar.v2 .m2-bi{display:flex;align-items:center;gap:8px} .m2-bar.v2 .m2-bi>div{flex:1;min-width:0;font:700 10.5px/1.25 var(--ui);color:#b9c4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m2-bar.v2 .m2-bi>div b{display:block;font:800 15px/1.1 var(--ui);color:#fff;overflow:hidden;text-overflow:ellipsis}
+  .m2-bar.v2 .m2-ba{display:grid;grid-template-columns:1fr 1.25fr 1.45fr;gap:6px;margin-top:8px}
+  .m2-bar.v2 .m2-b{height:44px;padding:0 4px;border-radius:13px;font-size:10.5px;gap:5px;white-space:nowrap}
+  .m2-bar.v2 .m2-b.o{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 2px #5f73e0!important;color:#fff!important}
+  .m2-bar.v2 .m2-bi .m2-b.o{height:32px;padding:0 10px;flex:none}
+  .m2-bar.v2 .m2-b.buy{flex-direction:column;gap:3px;background:linear-gradient(180deg,#48e08d,#1fa863)!important;box-shadow:0 4px 0 #107a45,inset 0 2px 0 rgba(255,255,255,.35)!important;color:#fff!important;font-size:12.5px;letter-spacing:.5px}
+  .m2-bar.v2 .m2-b.buy i{font-style:normal;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.28);font:800 11px/1 var(--ui)} .m2-bar.v2 .m2-b.buy i img{width:12px;height:12px}
+  .m2-bar.v2 .m2-b.buy.arm{background:linear-gradient(180deg,#ffd964,#f0a400)!important;box-shadow:0 4px 0 #a87400!important;color:#3a2600!important}
+  .m2-bar.v2 .m2-b.x{background:#4a5384!important;box-shadow:none!important;color:#dfe6ff!important}
+  .m2.dl .m2-bar.v2 .m2-b.o{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 2px #5f73e0!important} .m2.dl .m2-bar.v2 .m2-b.buy{background:linear-gradient(180deg,#48e08d,#1fa863)!important;box-shadow:0 4px 0 #107a45!important}
   .m2-lab{margin:12px 0 6px;font:800 10.5px/1 var(--ui);letter-spacing:.8px;color:#8f9ad0}
   .m2-kom{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .m2-kc{position:relative;padding:6px;border-radius:12px;background:#141a52;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;font:800 10.5px/1.2 var(--ui);color:#fff;cursor:pointer}

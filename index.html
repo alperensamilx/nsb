@@ -10956,11 +10956,11 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     const head = $q(".thead", v), rg = $q(".rgrid", v), sec = $q(".sec", v), grid = $q(".tgrid", v);
     if(head && rg){
       const row = el('<div class="y2-rec"></div>');
-      $$(".rcard:not(.adrest)", rg).forEach(b => { b.classList.add("y2-rb"); row.append(b); });
+      $$(".rcard", rg).forEach(b => { b.classList.add("y2-rb"); b.classList.remove("adrest"); row.append(b); });
       const dr = $q("[data-drink]", row);
       if(dr && !(S.items.icecek > 0)){   // içecek yoksa karo mağazanın Performans sekmesine götürür
         dr.disabled = false; dr.removeAttribute("data-drink"); dr.classList.add("y2-shop"); dr.dataset.act = "drinkshop";
-        const b = $q("b", dr), sm = $q("small", dr); if(b) b.textContent = Lg("İçecek al", "Buy a drink"); if(sm) sm.textContent = Lg("Mağaza › Performans", "Shop › Boosts"); }
+        const b = $q("b", dr), sm = $q("small", dr); if(b) b.textContent = Lg("İçecek al", "Buy a drink"); if(sm) sm.textContent = Lg("Aşağıda · Performans", "Below · Boosts"); }
       if(row.children.length) head.append(row);
       if(!rg.children.length){ rg.remove(); if(sec) sec.remove(); }
     }
@@ -11107,25 +11107,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=51"></script>
-<script src="assets/saha.js?v=51"></script>
-<script src="assets/mac.js?v=51"></script>
-<script src="assets/hediye.js?v=51"></script>
-<script src="assets/elmas_ayakkabi.js?v=51"></script>
-<script src="assets/magaza.js?v=51"></script>
-<script src="assets/yasam.js?v=51"></script>
-<script src="assets/arayuz.js?v=51"></script>
-<script src="assets/giris.js?v=51"></script>
-<script src="assets/kariyer.js?v=51"></script>
-<script src="assets/gece.js?v=51"></script>
-<script src="assets/top.js?v=51"></script>
-<script src="assets/smac.js?v=51"></script>
-<script src="assets/yenile.js?v=51"></script>
-<script src="assets/magaza2.js?v=51"></script>
-<script src="assets/etkinlik.js?v=51"></script>
-<script src="assets/mahalle33.js?v=51"></script>
-<script src="assets/zorluk.js?v=51"></script>
-<script src="assets/kadin.js?v=51"></script>
-<script src="assets/mini.js?v=51"></script>
+<script src="assets/oyuncu.js?v=52"></script>
+<script src="assets/saha.js?v=52"></script>
+<script src="assets/mac.js?v=52"></script>
+<script src="assets/hediye.js?v=52"></script>
+<script src="assets/elmas_ayakkabi.js?v=52"></script>
+<script src="assets/magaza.js?v=52"></script>
+<script src="assets/yasam.js?v=52"></script>
+<script src="assets/arayuz.js?v=52"></script>
+<script src="assets/giris.js?v=52"></script>
+<script src="assets/kariyer.js?v=52"></script>
+<script src="assets/gece.js?v=52"></script>
+<script src="assets/top.js?v=52"></script>
+<script src="assets/smac.js?v=52"></script>
+<script src="assets/yenile.js?v=52"></script>
+<script src="assets/magaza2.js?v=52"></script>
+<script src="assets/etkinlik.js?v=52"></script>
+<script src="assets/mahalle33.js?v=52"></script>
+<script src="assets/zorluk.js?v=52"></script>
+<script src="assets/kadin.js?v=52"></script>
+<script src="assets/mini.js?v=52"></script>
 </body>
 </html>
