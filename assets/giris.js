@@ -191,9 +191,14 @@
     [...ct.children].forEach(n => { if(n.id !== "cPreview") f.appendChild(n); });
     ct.appendChild(f);
   }
+  const tx0 = (pc, sel) => { const e = pc.querySelector(sel); return e ? e.textContent.trim() : ""; };
   function paintCreate(){
     wrapForm();
-    const pv = $i("cPreview"), pc = pv && pv.querySelector(".pcard"); if(!pc || pv.querySelector(".gz-hero")) return;
+    const pv = $i("cPreview"), pc = pv && pv.querySelector(".pcard"); if(!pc || pv.querySelector(".gz-hero, .kr-hero")) return;
+    /* 12 Ara 2026 (kullanıcı: "kayıttaki karakter kartını da güncelleyelim, kariyerdeki değişince o da değişsin otomatik"): kart artık Kariyer'deki kartın
+       üreticisinden gelir (kariyer.js KR.card); Kariyer kartı değişince burası da kendiliğinden değişir. Eski özel kart yalnızca KR yoksa çizilir. */
+    if(window.KR && KR.card){ try { $i("create").classList.add("gz4"); pv.classList.add("kr-pv");
+        const tr0 = typeof tierOf === "function" ? tierOf(parseFloat(tx0(pc, ".ovr")) || 0)[0] : "bronz"; pv.appendChild(KR.card(pc, tr0)); return; } catch(e){ console.error("[giris] kart", e); } }
     const q = s => pc.querySelector(s), tx = s => (q(s) ? q(s).textContent.trim() : "");
     const tier = pc.dataset.tier || "bronz", tags = q(".pc-tags") ? q(".pc-tags").innerHTML : "", team = q(".pc-name small") ? q(".pc-name small").innerHTML : "";
     const attrs = [...pc.querySelectorAll(".pc-attrs div")].map(d => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;

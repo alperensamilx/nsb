@@ -7,7 +7,7 @@
   if(window.KR || !window.AZ || !AZ.RETRO) return;
   const T = (tr, en) => (typeof Lg === "function" ? Lg(tr, en) : tr);
   const TIER = { bronz: "#b8733f", gumus: "#7f8cab", altin: "#d99a12", platin: "#2f9d98", efsane: "#e0452a", elmas: "#6a5cff" };
-  const R = "#career.az-rt #vHub ";
+  const R = ":is(#career.az-rt #vHub, #cPreview.kr-pv) ";   // 12 Ara 2026 (kullanıcı: "kayıttaki karakter kartını da güncelleyelim, kariyerdeki değişince o da değişsin otomatik"): kayıt ekranı aynı kartı ve aynı stilleri kullanır
   const pn = (img, a, b, c) => `border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:${a}px ${b}px ${c}px;border-image:url(assets/ui/${img}.png) 40 40 56 fill/${a}px ${b}px ${c}px stretch`;
   const W = pn("pn-white", 12, 12, 17), WS = pn("pn-white", 8, 8, 12);
   document.head.insertAdjacentHTML("beforeend", `<style id="krCss">
@@ -206,10 +206,10 @@
   ${R}.kr-hero .tierbar{margin-top:11px!important}
 `);
   const TIERC = { bronz: ["#d08a55", "#ffd2a8", "#8a4f26"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
-  function paint(){
-    const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
+  /* kartın kendisi (portre + ad, takım, bilgi, yetenek kareleri): Kariyer ve kayıt ekranı aynı üreticiyi kullanır */
+  function card(pc, tier0){
     const q = s => pc.querySelector(s), tx = s => (q(s) ? q(s).textContent.trim() : "");
-    const tier = (typeof tierOf === "function" && typeof ovr === "function" && S ? tierOf(ovr())[0] : pc.dataset.tier) || "bronz", tags = q(".pc-tags") ? q(".pc-tags").innerHTML : "", team = q(".pc-name small") ? q(".pc-name small").innerHTML : "";
+    const tier = tier0 || (typeof tierOf === "function" && typeof ovr === "function" && S ? tierOf(ovr())[0] : pc.dataset.tier) || "bronz", tags = q(".pc-tags") ? q(".pc-tags").innerHTML : "", team = q(".pc-name small") ? q(".pc-name small").innerHTML : "";
     const attrs = [...pc.querySelectorAll(".pc-attrs div")].map(d => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
       return `<div><small>${l}</small><b>${n}</b><i style="--v:${Math.max(3, Math.min(100, parseFloat(n) || 0))}%"></i></div>`; }).join("");
     const h = document.createElement("section"); h.className = "kr-hero";    // 12 Ara 2026 (kullanıcı: "oyuncu kartı çok sade, bronz gümüş altın sistemi iyi miydi, geri getirelim mi"): kart seviyenin madeniyle çerçevelenir
@@ -225,6 +225,11 @@
       <div class="kr-id"><b class="kr-name"${tx(".pc-name b").length > 11 ? ` style="font-size:${tx(".pc-name b").length > 14 ? 20 : 23}px"` : ""}>${tx(".pc-name b")}</b><small class="kr-team">${tm2}</small>
         <div class="kr-meta"><span class="kr-tags">${tags}</span>${age ? `<span>${age}</span>` : ""}</div>
         <div class="kr-attrs">${attrs}</div></div>`;
+    return h;
+  }
+  function paint(){
+    const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
+    const h = card(pc);
     pc.parentNode.insertBefore(h, pc);
     /* 12 Ara 2026 (kullanıcı: "eskisi gibi kartın altında gümüş seviyesine şu kadar kaldı diyen şey olsun, elolar ve ona karşılık gelen ligler gözüksün"):
        kartın altında sıradaki seviyeye kalan yetenek ve altı seviyenin ligleriyle şeridi. Dokununca seviye listesi açılır. */
@@ -255,6 +260,6 @@
   }
   const f = window.renderHub;
   if(typeof f === "function") window.renderHub = function(){ const r = f.apply(this, arguments); try { paint(); } catch(e){ console.error("[kariyer]", e); } return r; };
-  window.KR = { v: 1, paint };
+  window.KR = { v: 2, paint, card };
   paint();
 })();

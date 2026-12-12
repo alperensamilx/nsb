@@ -62,7 +62,7 @@
       const d = D(), msg = []; cfg = cfg || {}; fatTick();
       /* baskı anı */
       const close = M.mo && (M.mo.clutch || (d > 0 && M.gt > GAME*0.72 && Math.abs(M.us - M.them) <= 3 + 5*d));
-      if(close && d > 0 && M.type !== "passdrill"){ M.zPr = 0.012 + 0.028*d; const k = 1 - (0.05 + 0.12*d); M.mp *= k; M.dp *= k; msg.push([T("BASKI ANI!", "PRESSURE!"), "#ff5a5f"]); }
+      if(close && d > 0 && M.type !== "passdrill"){ M.zPr = 0.012 + 0.028*d;   /* 12 Ara 2026 (kullanıcı: "şu an hepsi aynı hızda olsun bütün hareketlerde"): baskı anında gösterge artık hızlanmaz */ msg.push([T("BASKI ANI!", "PRESSURE!"), "#ff5a5f"]); }
       /* ikili sıkıştırma */
       if(d >= 0.3 && M.type === "shot" && !M.fast && !M.heave && !cfg.open && !cfg.solo && M.defs.length === 1 && Math.random() < 0.2 + 0.3*d){
         M.zHelp = true; M.shotClock = M.clock0 = Math.min(M.shotClock, 3.7 - d*0.9);
