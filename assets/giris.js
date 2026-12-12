@@ -112,6 +112,12 @@
   #create.gz4 .gz-hero.gz-metal{border-radius:0!important;color:#fff;
     background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 16px),linear-gradient(150deg,color-mix(in srgb,var(--t1) 70%,#10142e) 0%,color-mix(in srgb,var(--tc) 62%,#10142e) 28%,color-mix(in srgb,var(--t2) 55%,#0a0d22) 62%,color-mix(in srgb,var(--t2) 30%,#070918) 100%)!important;
     box-shadow:inset 0 0 0 2px var(--t1),inset 0 0 0 4px var(--t2),inset 0 0 0 5px rgba(16,20,46,.55),0 4px 0 color-mix(in srgb,var(--t2) 60%,#000),0 0 18px color-mix(in srgb,var(--tc) 45%,transparent)!important}
+  #create.gz4 .gz-hero.gz-metal{border-radius:16px!important;
+    background:radial-gradient(ellipse 90% 55% at 18% 0,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 18px),var(--tb)!important;
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 75%,transparent),inset 0 2px 0 rgba(255,255,255,.28),0 5px 0 color-mix(in srgb,var(--t2) 45%,#000),0 12px 24px rgba(0,0,0,.45)!important}
+  #create.gz4 .gz-metal .g4-photo{border-radius:11px!important;box-shadow:0 0 0 2px rgba(16,20,46,.85),0 0 0 3.5px var(--t1),0 6px 12px rgba(0,0,0,.4)!important}
+  #create.gz4 .gz-metal .g4-ovr{border-radius:10px!important;box-shadow:0 0 0 2px rgba(16,20,46,.85),0 0 0 3.5px var(--t1)!important}
+  #create.gz4 .gz-metal .g4-attrs div,#create.gz4 .gz-metal .gz-tags span{border-radius:8px!important;background:rgba(10,13,34,.62)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 38%,transparent)!important}
   #create.gz4 .gz-metal::before{right:auto;top:-10%;bottom:-10%;left:-40%;width:22%;height:auto;border-radius:0;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:gzshine 5.5s ease-in-out infinite}
   @keyframes gzshine{0%,58%{left:-40%}100%{left:140%}}
   #create.gz4 .gz-metal .g4-photo{border-radius:0;background:radial-gradient(ellipse 80% 70% at 50% 8%,color-mix(in srgb,var(--tc) 75%,#fff 0%),transparent 68%),linear-gradient(180deg,#0a0f2c,#161d52);box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--t1)}
@@ -202,8 +208,10 @@
       return `<div style="--bc:${cols[i % 5]}"><b>${n}</b><small>${l}</small><i><u style="width:${Math.max(6, Math.min(100, parseFloat(n) || 0))}%"></u></i></div>`; }).join("");
     h.classList.add("gz-h4");
     /* 12 Ara 2026 (kullanıcı: "oyuncu kurmada hâlâ eski kart gözüküyor"): Kariyer'deki gibi kartın tamamı seviyenin madeninden (yeni oyuncu bronz) */
-    const TC = { bronz: ["#e0955f", "#ffc79a", "#a85f2c"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
+    const TC = { bronz: ["#d08a55", "#ffd2a8", "#8a4f26"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
     const tr = typeof tierOf === "function" ? tierOf(parseFloat(tx(".ovr")) || 0) : ["bronz", "BRONZ"], MC = TC[tr[0]] || TC.bronz;
+    h.style.setProperty("--tb", ({ bronz: "linear-gradient(140deg,#a9683a 0%,#6b3a1d 42%,#2a170c 100%)", gumus: "linear-gradient(140deg,#a3afc8 0%,#4d5874 45%,#1b2033 100%)", altin: "linear-gradient(140deg,#f2c14e 0%,#8a6212 45%,#2e2105 100%)",
+      platin: "linear-gradient(140deg,#bfeee8 0%,#3f8f93 45%,#0c2a30 100%)", elmas: "linear-gradient(140deg,#9fd4ff 0%,#5a4dff 40%,#b14dff 70%,#1a0838 100%)", efsane: "linear-gradient(140deg,#ffd36b 0%,#ff6a2a 35%,#c0102a 65%,#2a0208 100%)" })[tr[0]] || "linear-gradient(140deg,#a9683a 0%,#6b3a1d 42%,#2a170c 100%)");   // 12 Ara 2026: Kariyer kartıyla aynı sıcak bronz zemin
     h.classList.add("gz-metal"); h.style.setProperty("--tc", MC[0]); h.style.setProperty("--t1", MC[1]); h.style.setProperty("--t2", MC[2]);
     h.innerHTML = `<div class="g4-photo">${avatar(C.skin, col, C.num, edit ? S.acc : null)}<i>#${C.num}</i><em class="g4-tier">${tr[1]}</em></div>
       <div class="g4-info"><small class="g4-kick">${LANG === "en" ? "PLAYER CARD" : "OYUNCU KARTI"}</small><b class="gz-name">${tx(".pc-name b")}</b><small class="gz-team">${team}</small>

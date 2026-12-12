@@ -2009,6 +2009,7 @@ const EM = {"🛏":"bed","🏃":"runner","📷":"camera","🛍":"bags","⛵":"sa
   "⚙":"gear","☀":"sun","👑":"crown","💎":"gem","⚔":"swords","☘":"glow-star","👀":"star-struck","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles","🙌":"raising"};
 // 10 Ara 2026: telefon emojisiyle görünen simgeler de 3B (52'si Microsoft Fluent Emoji 3D, MIT; bayraklar oyun için çizildi)
 Object.assign(EM, {"🏃": "runner", "🏟": "stadium", "🙂": "slight-smile", "🏅": "medal", "📊": "bar-chart", "📋": "clipboard", "💡": "bulb", "🛏": "bed", "🔔": "bell", "🏫": "school", "✅": "check", "🏎": "racecar", "💯": "hundred", "🌟": "glow-star", "💳": "credit-card", "🏷": "label", "⚖": "scale", "🐢": "turtle", "📖": "book", "🌱": "seedling", "🌳": "tree", "🚘": "oncoming-car", "🏊": "swimmer", "⛱": "umbrella", "🎨": "palette", "🚪": "door", "❄": "snowflake", "☁": "cloud", "🐓": "rooster", "🍑": "peach", "🏛": "capitol", "🌬": "wind", "🫒": "olive", "🏰": "castle", "⛵": "sailboat", "🎈": "balloon", "🍃": "leaf", "👗": "dress", "🗼": "tower", "🍺": "beer", "🍀": "clover", "🍊": "orange", "🤠": "cowboy", "🎷": "sax", "🌩": "storm-cloud", "🌇": "sunset", "🌙": "moon", "🌄": "sunrise-mountains", "🌅": "sunrise", "🌧": "rain-cloud", "🔀": "shuffle", "🏙": "cityscape", "👆": "point-up", "🎧": "headphones", "🚙": "suv", "⌚": "watch", "💐": "bouquet", "🏝": "island", "🏖": "beach", "🗽": "liberty", "📆": "tear-off-calendar", "🆕": "new", "🏗": "construction", "🎂": "cake", "🎓": "grad-cap", "🐈": "black-cat", "🐾": "paw", "🧶": "yarn", "🇹🇷": "flag-tr", "🇺🇸": "flag-us", "🇪🇺": "flag-eu"});
+/* EM_EK_12ARA */ Object.assign(EM, {"📝":"memo","💔":"pensive","💢":"steam","📞":"phone","❤":"heart","🥈":"medal-2","🥇":"medal-1","🥉":"medal-3","🛥":"sailboat","🎁":"gift","📚":"book","🔓":"unlock","🏥":"hospital","👏":"clap","🪙":"coin","💵":"banknote","🧾":"receipt","🔑":"key","🎀":"bow","🏁":"flag","🚩":"tri-flag","⛈":"storm-cloud","💨":"dash","💦":"sweat","😅":"sweat","😟":"worried","😐":"neutral","😁":"grin","😎":"cool","🤗":"hug","🥵":"hot","🚧":"construction","🛒":"cart","🏢":"office","🐯":"tiger","🐴":"horse","⏳":"hourglass","⏰":"alarm","🔋":"battery","🪫":"low-battery","☝":"point-up","👍":"thumbs-up","✊":"fist","💬":"speech","🗓":"spiral-calendar","🆗":"ok","💼":"briefcase","🎗":"ribbon","🏵":"rosette"});
 const SHOP_PHOTO = [];   // v2.0: kullanıcı fotoğraf gerçekçi araçları beğenmedi, çizimlere dönüldü (PNG dosyaları assets/shop içinde duruyor)
 const shopImg = n => `<img class="shop-img ${["car", "suv", "beetle", "villa", "bighouse", "house", "familycar", "familyhouse", "heli", "motoryacht", "motorcycle"].includes(n) ? "wide" : ""} ${SHOP_PHOTO.includes(n) ? "photo" : ""}" src="assets/shop/${n}.${SHOP_PHOTO.includes(n) ? "png" : "svg"}" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
 const im = (n, cls="em") => `<img class="${cls}" src="assets/em/${n}.png" alt="" draggable="false">`;
@@ -11088,21 +11089,22 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=45"></script>
-<script src="assets/saha.js?v=45"></script>
-<script src="assets/mac.js?v=45"></script>
-<script src="assets/hediye.js?v=45"></script>
-<script src="assets/elmas_ayakkabi.js?v=45"></script>
-<script src="assets/magaza.js?v=45"></script>
-<script src="assets/yasam.js?v=45"></script>
-<script src="assets/arayuz.js?v=45"></script>
-<script src="assets/giris.js?v=45"></script>
-<script src="assets/kariyer.js?v=45"></script>
-<script src="assets/gece.js?v=45"></script>
-<script src="assets/top.js?v=45"></script>
-<script src="assets/smac.js?v=45"></script>
-<script src="assets/yenile.js?v=45"></script>
-<script src="assets/magaza2.js?v=45"></script>
-<script src="assets/etkinlik.js?v=45"></script>
+<script src="assets/oyuncu.js?v=46"></script>
+<script src="assets/saha.js?v=46"></script>
+<script src="assets/mac.js?v=46"></script>
+<script src="assets/hediye.js?v=46"></script>
+<script src="assets/elmas_ayakkabi.js?v=46"></script>
+<script src="assets/magaza.js?v=46"></script>
+<script src="assets/yasam.js?v=46"></script>
+<script src="assets/arayuz.js?v=46"></script>
+<script src="assets/giris.js?v=46"></script>
+<script src="assets/kariyer.js?v=46"></script>
+<script src="assets/gece.js?v=46"></script>
+<script src="assets/top.js?v=46"></script>
+<script src="assets/smac.js?v=46"></script>
+<script src="assets/yenile.js?v=46"></script>
+<script src="assets/magaza2.js?v=46"></script>
+<script src="assets/etkinlik.js?v=46"></script>
+<script src="assets/mahalle33.js?v=46"></script>
 </body>
 </html>

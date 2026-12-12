@@ -187,20 +187,43 @@
   }
   function copy(t){ try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(() => {}); return; } }catch(e){}
     const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); }catch(e){} a.remove(); }
-  function kart(){
-    const cv = document.createElement("canvas"); cv.width = 720; cv.height = 960; const g = cv.getContext("2d"), m = me(), [tid, tnm] = tierOf(m.o);
-    const TC = {bronz:["#c98a4b", "#5a3413"], gumus:["#c9d3e6", "#4a5677"], altin:["#ffc83d", "#7a5200"], platin:["#7ff0e0", "#0e5a57"], elmas:["#8fd8ff", "#1b4d9a"], efsane:["#ff7ad1", "#5a1466"]}[tid] || ["#c98a4b", "#5a3413"];
-    const bg = g.createLinearGradient(0, 0, 720, 960); bg.addColorStop(0, "#1b2270"); bg.addColorStop(1, "#090d2e"); g.fillStyle = bg; g.fillRect(0, 0, 720, 960);
-    const gl = g.createRadialGradient(360, 360, 30, 360, 360, 430); gl.addColorStop(0, TC[0] + "88"); gl.addColorStop(1, "transparent"); g.fillStyle = gl; g.fillRect(0, 0, 720, 960);
-    g.strokeStyle = TC[0]; g.lineWidth = 10; g.strokeRect(18, 18, 684, 924);
-    const old = ctx, [tc, tc2] = teamColors(S.team); ctx = g; try{ g.save(); g.translate(360 - 80*3.1, 60); g.scale(3.1, 3.1); drawPerson(80, 152, tc, S.skin, "pose", String(S.num), tc2, S.acc, 152); g.restore(); }catch(e){ g.restore(); } finally { ctx = old; g.setTransform(1, 0, 0, 1, 0, 0); }
-    const F = (px, w) => `${w || 800} ${px}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = "center";
-    g.fillStyle = TC[0]; g.fillRect(250, 566, 220, 40); g.fillStyle = "#101433"; g.font = F(24); g.fillText(String(tnm).toLocaleUpperCase("tr-TR"), 360, 595);
-    g.fillStyle = "#fff"; g.font = F(64); g.fillText(String(m.n).toLocaleUpperCase("tr-TR"), 360, 676);
-    g.fillStyle = "#c3ccf5"; g.font = F(26, 700); g.fillText((LEAGUES[S.league] ? LEAGUES[S.league].name : "") + " · " + T("Sezon ", "Season ") + S.season, 360, 716);
-    [[T("YETENEK", "SKILL"), m.o], [T("SAYI", "POINTS"), fmtM(m.p)], [T("EN İYİ MAÇ", "BEST GAME"), m.b], [T("TARAFTAR", "FANS"), fmtM(m.f)]].forEach(([l, v], i) => { const x = 60 + i*152;
-      g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x, 752, 142, 108); g.fillStyle = "#ffc83d"; g.font = F(40); g.fillText(String(v), x + 71, 806); g.fillStyle = "#aeb8ee"; g.font = F(17, 700); g.fillText(l, x + 71, 840); });
-    g.fillStyle = "#fff"; g.font = F(26); g.fillText("NEXT STAR BASKETBALL", 360, 908);
+  const KT = { bronz:[["#a9683a", "#6b3a1d", "#2a170c"], "#d08a55", "#ffd2a8", "#8a4f26"], gumus:[["#a3afc8", "#4d5874", "#1b2033"], "#dfe7f2", "#ffffff", "#93a0bd"], altin:[["#f2c14e", "#8a6212", "#2e2105"], "#ffcf40", "#fff1a8", "#d1930c"],
+    platin:[["#bfeee8", "#3f8f93", "#0c2a30"], "#5fe0d8", "#c8fff8", "#1f9a96"], elmas:[["#9fd4ff", "#5a4dff", "#1a0838"], "#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane:[["#ffd36b", "#ff6a2a", "#2a0208"], "#ff6a4a", "#ffc0a0", "#c8281a"] };
+  function kart(){   // Kariyer'deki maden kartın paylaşılabilir resmi
+    const W = 720, H = 800, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), m = me(), [tid, tnm] = tierOf(m.o), K = KT[tid] || KT.bronz, [B, tc, t1, t2] = K;
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const F = (px, w, it) => `${it ? "italic " : ""}${w || 800} ${px}px ${getComputedStyle(document.body).fontFamily}`, up = t => String(t).toLocaleUpperCase(LANG === "en" ? "en-US" : "tr-TR");
+    const fit = (t, px, max, w, it) => { g.font = F(px, w, it); while(g.measureText(t).width > max && px > 14){ px -= 2; g.font = F(px, w, it); } };
+    g.save(); rr(0, 0, W, H, 34); g.clip();
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, B[0]); bg.addColorStop(0.44, B[1]); bg.addColorStop(1, B[2]); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,.05)"; g.lineWidth = 3; for(let x = -H; x < W + H; x += 30){ g.beginPath(); g.moveTo(x, H); g.lineTo(x + H*0.47, 0); g.stroke(); }
+    const gl = g.createRadialGradient(120, 0, 10, 120, 0, 520); gl.addColorStop(0, "rgba(255,255,255,.26)"); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    g.restore(); rr(3, 3, W - 6, H - 6, 32); g.strokeStyle = t1; g.lineWidth = 5; g.stroke();
+    // portre
+    rr(40, 40, 290, 380, 22); g.fillStyle = t1; g.fill(); g.save(); rr(46, 46, 278, 368, 18); g.clip();
+    const sg = g.createLinearGradient(0, 46, 0, 414); sg.addColorStop(0, "#1a2158"); sg.addColorStop(1, "#090d2a"); g.fillStyle = sg; g.fillRect(46, 46, 278, 368);
+    const sl = g.createRadialGradient(185, 70, 10, 185, 70, 250); sl.addColorStop(0, t1 + "aa"); sl.addColorStop(1, t1 + "00"); g.fillStyle = sl; g.fillRect(46, 46, 278, 368);
+    const old = ctx, [c1, c2] = teamColors(S.team); ctx = g; try{ g.save(); g.translate(185 - 80*1.95, 66); g.scale(1.95, 1.95); drawPerson(80, 152, c1, S.skin, "pose", String(S.num), c2, S.acc, 152); g.restore(); }catch(e){ try{ g.restore(); }catch(_){} } finally { ctx = old; }
+    const rb = g.createLinearGradient(46, 0, 324, 0); rb.addColorStop(0, t2); rb.addColorStop(0.5, t1); rb.addColorStop(1, t2); g.fillStyle = rb; g.fillRect(46, 372, 278, 42);
+    g.fillStyle = "#10142e"; g.textAlign = "center"; g.font = F(26, 800, true); g.fillText(up(tnm).split("").join(" "), 185, 402);
+    g.restore(); g.textAlign = "left"; g.fillStyle = "#fff"; g.font = F(34, 800, true); g.fillText("#" + S.num, 60, 88);
+    // yetenek kutusu
+    rr(360, 40, 170, 170, 20); g.fillStyle = "#10142e"; g.fill(); rr(366, 46, 158, 158, 16); const og = g.createLinearGradient(366, 46, 524, 204); og.addColorStop(0, t1); og.addColorStop(0.5, tc); og.addColorStop(1, t2); g.fillStyle = og; g.fill();
+    g.textAlign = "center"; g.fillStyle = "#10142e"; g.font = F(104, 800, true); g.fillText(String(m.o), 445, 150); g.font = F(21); g.fillText(T("YETENEK", "SKILL"), 445, 188);
+    // isim
+    g.textAlign = "left"; g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowOffsetY = 4; fit(up(m.n), 62, 320, 800, true); g.fillText(up(m.n), 360, 290); g.shadowOffsetY = 0; g.shadowColor = "transparent";
+    const tm = (document.querySelector("#vHub .kr-team") || {}).textContent || ""; g.fillStyle = t1; fit(tm.trim(), 25, 320, 700); g.fillText(tm.trim(), 360, 330);
+    const chip = (x, t) => { g.font = F(21, 800); const w = g.measureText(t).width + 26; rr(x, 356, w, 42, 10); g.fillStyle = "rgba(10,13,34,.62)"; g.fill(); g.fillStyle = "#fff"; g.fillText(t, x + 13, 385); return x + w + 10; };
+    chip(chip(360, LEAGUES[S.league] ? LEAGUES[S.league].name : ""), T("Sezon ", "Season ") + S.season);
+    // yetenekler
+    const SK = [["sut", T("ŞUT", "SHOT"), "#ff8a3d"], ["ucluk", T("ÜÇLÜK", "THREE"), "#a57bff"], ["pas", T("PAS", "PASS"), "#58b0ff"], ["savunma", T("SAV", "DEF"), "#3fd08a"], ["hiz", T("HIZ", "SPEED"), "#ffd23d"]];
+    SK.forEach(([k, l, c], i) => { const x = 40 + i*130, v = Math.round((S.skills || {})[k] || 0); rr(x, 446, 120, 118, 14); g.fillStyle = "rgba(10,13,34,.62)"; g.fill(); g.strokeStyle = t1 + "66"; g.lineWidth = 2; g.stroke();
+      g.textAlign = "center"; g.fillStyle = t1; g.font = F(19); g.fillText(l, x + 60, 476); g.fillStyle = c; g.font = F(48); g.fillText(String(v), x + 60, 526);
+      g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x + 14, 540, 92, 8); g.fillStyle = c; g.fillRect(x + 14, 540, 92*Math.min(1, v/99), 8); });
+    // kariyer
+    [[T("KARİYER SAYISI", "CAREER PTS"), fmtM(m.p)], [T("EN İYİ MAÇ", "BEST GAME"), m.b], [T("GALİBİYET", "WINS"), m.w], [T("TARAFTAR", "FANS"), fmtM(m.f)]].forEach(([l, v], i) => { const x = 40 + i*162.5;
+      rr(x, 586, 152.5, 108, 14); g.fillStyle = "rgba(10,13,34,.62)"; g.fill(); g.textAlign = "center"; g.fillStyle = "#ffd15c"; fit(String(v), 44, 136); g.fillText(String(v), x + 76, 640); g.fillStyle = "#dfe6ff"; g.font = F(16, 800); g.fillText(l, x + 76, 674); });
+    g.textAlign = "center"; g.fillStyle = "#fff"; g.font = F(30, 800, true); g.fillText("NEXT STAR BASKETBALL", W/2, 756);
     return cv;
   }
   function kartShow(){
