@@ -4381,7 +4381,7 @@ function setupScene(cfg){
   { // 11 Ara 2026 (kullanıcı: "şut atarken arkada hep iki aynı oyuncu açık oluyor, değişelim"): boştaki arkadaşların forması ve görünüşü her hamlede değişir
     const ix = [0, 1, 2, 6, 7].sort(() => Math.random() - 0.5), sk = ["#8d5a3b", "#b97b4f", "#5e3a24", "#d9a273", "#e8b48a", "#6b4429"].sort(() => Math.random() - 0.5);
     [M.mate, M.mate2].forEach((m, k) => { if(m){ m.num = jn(true, ix[k]); m.sk = sk[k]; } }); }
-  M.mp = METER_PERIOD*BAR_SLOW;   // üst ligde bırakış göstergesi en çok %20 hızlanır;         // bırakış göstergesinin turu (serbest atış çalışmasında daha hızlı)
+  M.mp = DRIVE_PERIOD*BAR_SLOW;   /* tek hiz: sut gostergesi = smac cubugu */   // üst ligde bırakış göstergesi en çok %20 hızlanır;         // bırakış göstergesinin turu (serbest atış çalışmasında daha hızlı)
   M.ball = {x:px+14, y:FLOOR-HAND_Y, vx:0, vy:0, held:true, bounces:0, scored:false, rimHit:false, blocked:false, flightT:0, spin:0, ang:0, lastHit:0};
   if(M.alley){ M.ball.x = M.mate.x + 14; M.lob = null; }
   M.phase = M.type === "drive" ? "drive" : M.type === "defend" ? "defend" : M.type === "passdrill" ? "passdrill" : M.type === "block" ? "block" : "aim";
@@ -4434,7 +4434,7 @@ function setupScene(cfg){
   else if(M.assist){ /* tek hiz */ }   // ilk denemeler: yalnızca gösterge hafif yavaş (sahne normal hızda)
   if(M.heave){ /* tek hiz */ }   // uzaktan atış: nişan göstergesi hafif yavaş
   // 11 Ara 2026 (kullanıcı: "uzaktan şutta topu çalmak için daha geç gelsinler, bar 2 tur dönsün 3.'de gelmeye başlasın"): süre göstergenin 3 turu kadar, savunmacı son turda yaklaşır
-  if(M.heave){ M.shotClock = M.clock0 = M.mp*3 + 0.25; M.warned = false; }
+  if(M.heave){ M.shotClock = M.clock0 = M.mp*2 + 0.25; M.warned = false; }
   if(M.tip){ S.tips[tk] = 1; save(); }
   if(M.tut) M.tip = true;   // eğitim: ipucu, DOKUN halkası ve affedici pas tanıtımı her adımda açık
   /* v1.1: şut rehberi ilk isabetli şuta kadar (en çok 3 deneme, ilk maçlarda) sürer. Kullanıcı: "ilk şut atarken nasıl atacağına dair yardımcı olmuyor".
@@ -11116,25 +11116,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=55"></script>
-<script src="assets/saha.js?v=55"></script>
-<script src="assets/mac.js?v=55"></script>
-<script src="assets/hediye.js?v=55"></script>
-<script src="assets/elmas_ayakkabi.js?v=55"></script>
-<script src="assets/magaza.js?v=55"></script>
-<script src="assets/yasam.js?v=55"></script>
-<script src="assets/arayuz.js?v=55"></script>
-<script src="assets/giris.js?v=55"></script>
-<script src="assets/kariyer.js?v=55"></script>
-<script src="assets/gece.js?v=55"></script>
-<script src="assets/top.js?v=55"></script>
-<script src="assets/smac.js?v=55"></script>
-<script src="assets/yenile.js?v=55"></script>
-<script src="assets/magaza2.js?v=55"></script>
-<script src="assets/etkinlik.js?v=55"></script>
-<script src="assets/mahalle33.js?v=55"></script>
-<script src="assets/zorluk.js?v=55"></script>
-<script src="assets/kadin.js?v=55"></script>
-<script src="assets/mini.js?v=55"></script>
+<script src="assets/oyuncu.js?v=56"></script>
+<script src="assets/saha.js?v=56"></script>
+<script src="assets/mac.js?v=56"></script>
+<script src="assets/hediye.js?v=56"></script>
+<script src="assets/elmas_ayakkabi.js?v=56"></script>
+<script src="assets/magaza.js?v=56"></script>
+<script src="assets/yasam.js?v=56"></script>
+<script src="assets/arayuz.js?v=56"></script>
+<script src="assets/giris.js?v=56"></script>
+<script src="assets/kariyer.js?v=56"></script>
+<script src="assets/gece.js?v=56"></script>
+<script src="assets/top.js?v=56"></script>
+<script src="assets/smac.js?v=56"></script>
+<script src="assets/yenile.js?v=56"></script>
+<script src="assets/magaza2.js?v=56"></script>
+<script src="assets/etkinlik.js?v=56"></script>
+<script src="assets/mahalle33.js?v=56"></script>
+<script src="assets/zorluk.js?v=56"></script>
+<script src="assets/kadin.js?v=56"></script>
+<script src="assets/mini.js?v=56"></script>
 </body>
 </html>
