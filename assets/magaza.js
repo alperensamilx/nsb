@@ -556,6 +556,8 @@
   .mz-sum b.pos{color:#7df0bd}.mz-sum b.neg{color:#ffb199}
   .mz-sum b img{width:15px;height:15px}
   #vShop .stabs.mz-t3{grid-template-columns:repeat(3,1fr)}
+  #vShop .stabs.mz-t2{grid-template-columns:1fr 1fr}
+  .topbar .wal[data-act]{cursor:pointer}
   .mz-own{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 9px;border-radius:12px;background:rgba(6,12,40,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.09)}
   .mz-own>small{flex:0 0 100%;font:800 10.5px/1 var(--ui);letter-spacing:.6px;text-transform:uppercase;color:#aebcf2}
   .mz-own>span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:10px;background:rgba(45,226,230,.1);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.45)}
@@ -784,7 +786,7 @@
   /* 12 Ara 2026 (kullanıcı: "mağaza ve yaşamda neyin nerede olduğu ergonomik değil"; onaylanan yeni yerleşim): Mağaza üç sekme (Performans, Tarz, Elmas).
      Lüks → Yaşam › Varlıklar ve Evim; Sosyal → Yaşam › İlişkiler. Eski bağlantılar (SHOP_TAB = "kendine" / "family") Yaşam'a yönlenir. */
   function trimTabs(v){ const st = v.querySelector(".stabs"); if(!st) return;
-    st.querySelectorAll('[data-stab="kendine"], [data-stab="family"], [data-stab="perf"]').forEach(b => b.remove()); st.classList.add("mz-t3");   // 12 Ara 2026 (kullanıcı: "performans sekmesini antrenmana alabilir miyiz"): Performans artık Antrenman ekranında
+    st.querySelectorAll('[data-stab="kendine"], [data-stab="family"], [data-stab="perf"], [data-stab="gem"]').forEach(b => b.remove()); st.classList.add("mz-t2");   // 12 Ara 2026 (kullanıcı: "performans sekmesini antrenmana alabilir miyiz"): Performans artık Antrenman ekranında
     const a = st.querySelector('[data-stab="acc"]'); if(a){ const t = [...a.querySelectorAll("*")].find(x => !x.children.length && x.textContent.trim()); if(t) t.textContent = T("Mağaza", "Shop"); }
     const go = v.querySelector(".gs-go"); if(go) go.remove();
     v.querySelectorAll('.gs-row[data-g="balls"], .gs-row[data-g="drinks"], .gs-row[data-g="shoe"]').forEach(r => r.remove()); }
@@ -814,6 +816,7 @@
     const v = document.getElementById("vShop"); if(!v || !S) return;
     if(SHOP_TAB === "kendine" || SHOP_TAB === "family"){ const to = SHOP_TAB === "family" ? "ilis" : "var"; SHOP_TAB = "perf";
       if(window.YZ && YZ.seg){ YZ.seg(to); setTab("vLife"); renderShop(); return; } }
+    if(SHOP_TAB === "gem"){ SHOP_TAB = "acc"; renderShop(); if(typeof showGemShop === "function") showGemShop(); return; }   // 12 Ara 2026 (kullanıcı): Elmas sekmesi kalktı, üstteki elmas göstergesinden açılır
     if(SHOP_TAB === "perf"){ SHOP_TAB = "acc"; setTab("vTrain"); try{ renderTrain(); }catch(_){} renderShop();
       setTimeout(() => { const p = document.getElementById("mzPerf"); if(p) p.scrollIntoView({block:"start", behavior:"smooth"}); }, 80); return; }
     const tab = SHOP_TAB;
@@ -834,6 +837,9 @@
     p.querySelectorAll("canvas[data-can]").forEach(c => canArt(c, c.dataset.can));
   }
   { const oT = window.renderTrain; if(typeof oT === "function") window.renderTrain = function(){ const r = oT.apply(this, arguments); try{ trainPerf(); }catch(e){ console.error("[magaza] perf", e); } return r; }; }
+  { const oG = window.showGemShop; if(typeof oG === "function") window.showGemShop = function(){ const r = oG.apply(this, arguments);
+      try{ const el = document.getElementById("gemshop"); if(el){ const fix = () => { el.querySelectorAll('.gs-row[data-g="balls"], .gs-row[data-g="drinks"], .gs-row[data-g="shoe"]').forEach(x => x.remove()); gemIcons(el); };
+        fix(); new MutationObserver(fix).observe(el, {childList:true}); } }catch(e){ console.error("[magaza] elmas", e); } return r; }; }
   const orig = window.renderShop;
   window.renderShop = function(){
     const r = orig.apply(this, arguments);

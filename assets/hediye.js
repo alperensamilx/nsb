@@ -16,14 +16,13 @@
      siliniyordu; adres çubuğundan kopyalanıp paylaşılan bağlantı kodsuz kalıyor, kaydı tutmayan tarayıcılarda (gizli sekme, uygulama içi tarayıcı) da
      kapı "kapalı" sayfasına atıyordu. Bilgi notu yalnızca ilk açılışta gösterilir. */
   if(tq){ let had = false; try { had = localStorage.getItem(TKEY) === TCODE; } catch(e){}
-    if(tq === TCODE){ try { localStorage.setItem(TKEY, TCODE); } catch(e){} if(!had){ say("Deneme modu açık: seçmeler yok, mağazadaki elmas ve altın paketleri ücretsiz."); show(); } }
+    if(tq === TCODE){ try { localStorage.setItem(TKEY, TCODE); } catch(e){} if(!had){ say("Deneme modu açık: mağazadaki elmas ve altın paketleri ücretsiz."); show(); } }
     else { try { localStorage.removeItem(TKEY); } catch(e){} q0.delete("test"); const s0 = q0.toString(); location.replace(location.pathname + (s0 ? "?" + s0 : "")); return; } }
   let TEST = tq === TCODE; try { TEST = TEST || localStorage.getItem(TKEY) === TCODE; } catch(e){}
   /* 12 Ara 2026 (kullanıcı: "web sürümünü de öyle güncelleyelim aynı şekilde"): deneme modu artık hazır bakiye vermez; seçmeler atlanır ve
      aşağıdaki ücretsiz mağaza paketleri açılır (TestFlight'taki gibi). */
-  if(TEST){
-    window.tryIntro = function(){ if(typeof S === "undefined" || !S) return; S.tryWait = 0; S.tutAsked = 1; S.help = S.help || {}; ["shot", "three", "drive", "alley", "block"].forEach(k => { S.help[k] = Math.max(1, S.help[k] || 0); });
-      try { save(); renderCareer(); } catch(e){} }; }
+  /* 12 Ara 2026 (kullanıcı: "girişte seçmeleri tekrar koyalım, 2'şer tane olsun hepsinden"): deneme modunda da seçmeler oynanır (her hamleden 2 deneme, TRY_N);
+     deneme modu artık yalnızca ücretsiz paketleri ve açık topları verir. */
   /* 12 Ara 2026 (kullanıcı: "TestFlight'ta da 5m elmas 5m altın olsun ... ya da mağazadan sınırsız elmas alabilsinler"): uygulama kabuğu yalnızca
      TestFlight yapısında window.NSB_TESTFLIGHT verir (App Store sürümünde vermez). O zaman mağazadaki elmas ve altın paketleri ücretsizdir ve
      istenildiği kadar alınır; fiyatlar gerçek hâliyle görünür ama ödeme penceresi açılmaz, dokununca eklenir. Oyunun geri kalanı aynıdır. */

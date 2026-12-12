@@ -1351,7 +1351,7 @@ if(ok||new URLSearchParams(location.search).get("test")===C)return;document.docu
   <!-- MERKEZ -->
   <section id="career" class="screen">
     <header class="topbar">
-      <div class="wal" aria-label="Para"><img src="assets/em/coin.png" alt=""><b id="tMoney">0</b></div>
+      <div class="wal" data-act="golds" role="button" tabindex="0" aria-label="Para"><img src="assets/em/coin.png" alt=""><b id="tMoney">0</b></div>
       <div class="wal gem" data-act="gems" role="button" tabindex="0" aria-label="Elmas"><img src="assets/em/gem.png" alt=""><b id="tGems">0</b></div>
       <div class="wal" aria-label="Taraftar"><img src="assets/em/megaphone.png" alt=""><b id="tFans">0</b></div>
       <div class="sp"></div>
@@ -1446,7 +1446,7 @@ const LEAGUES = [
 // [Türkçe ad, İngilizce ad, ana renk, ikinci renk, arma ikonu]
 const TEAM_DB = [
   [["Mahalle Kartalları","Block Eagles"],["Sokak Kurtları","Street Wolves"],["Park Şimşekleri","Park Lightning"],["Köprüaltı Boğaları","Bridge Bulls"],
-   ["Çarşı Tilkileri","Bazaar Foxes"],["Liman Yunusları","Harbor Dolphins"]],
+   ["Çarşı Tilkileri","Bazaar Foxes"],["Liman Yunusları","Harbor Dolphins"],["Meydan Aslanları","Square Lions"],["Yokuş Panterleri","Hill Panthers"]],
   [["Sahil Fırtınası","Coast Storm"],["Dağ Kartalları","Mountain Eagles"],["Ova Atları","Plains Stallions"],["Nehir Kaplanları","River Tigers"],
    ["Vadi Ayıları","Valley Bears"],["Göl Martıları","Lake Gulls"],
    ["Orman Şahinleri","Forest Hawks"],["Kanyon Kurtları","Canyon Wolves"]],
@@ -1583,7 +1583,9 @@ const lgUpN = l => l <= 1 ? 1 : LG_UP, lgDnN = l => l <= 2 ? 1 : LG_DOWN;
 /* 11 Ara 2026 (kullanıcı: "12 lig maçı olsun"): 1-4 Eki-Eki, milli ara, 5-8 Kas-Ara, devre arası (6 hafta, yılbaşı), 9-10 Oca,
    milli ara, 11-12 Şub, playoff Mart (yarı final 13 Mar, final 20 Mar). */
 // lig üyelikleri (takımlar yükselip düştükçe değişir); kayıtta yoksa başlangıç listesi
-function lgT(l){ if(!S) return TEAMS[l]; if(!Array.isArray(S.lgT) || S.lgT.length !== TEAMS.length || S.lgT.some((x, i) => !Array.isArray(x) || x.length !== TEAMS[i].length)) S.lgT = TEAMS.map(t => t.slice()); return S.lgT[l]; }
+function lgT(l){ if(!S) return TEAMS[l];
+  if(Array.isArray(S.lgT) && S.lgT.length === TEAMS.length && S.lgT.every(Array.isArray)){ const all = S.lgT.flat(); TEAMS.forEach((ts, i) => ts.forEach(t => { if(!all.includes(t) && S.lgT[i].length < ts.length) S.lgT[i].push(t); })); }   /* lige sonradan eklenen takimlar eski kayda girer */
+  if(!Array.isArray(S.lgT) || S.lgT.length !== TEAMS.length || S.lgT.some((x, i) => !Array.isArray(x) || x.length !== TEAMS[i].length)) S.lgT = TEAMS.map(t => t.slice()); return S.lgT[l]; }
 function lgFix(){   // oyuncunun takımı kendi liginin listesinde olsun (eski kayıt / transfer sonrası)
   if(!S) return; const L = lgT(S.league); if(L.includes(S.team)) return;
   const from = S.lgT.findIndex(x => x.includes(S.team));
@@ -3929,7 +3931,8 @@ function doAct(a, r, ds = {}){
   else if(a === "toluxury"){ SFX.tap(); if(window.YZ && YZ.seg){ YZ.seg("var"); setTab("vLife"); renderShop(); } else { setTab("vShop"); SHOP_TAB = "kendine"; renderShop(); } }   // 12 Ara 2026: Lüks artık Yaşam › Varlıklar   // 10 Ara 2026: Yaşam › Evim'den Yaşam › Varlıklar'e (ev ve araba)
   else if(a === "trophies"){ SFX.tap(); showTrophies(); }
   else if(a === "balls"){ SFX.tap(); showBalls(); }
-  else if(a === "gems"){ SFX.tap(); showGemShop(); }   // 12 Ara 2026: üstteki elmas cüzdanı ve Mağaza'daki satır
+  else if(a === "gems"){ SFX.tap(); showGemShop(); }
+  else if(a === "golds"){ SFX.tap(); showGemShop("gold"); }   // 12 Ara 2026: üstteki elmas cüzdanı ve Mağaza'daki satır
   else if(a === "sound") toggleSound();
   else if(a === "lang") toggleLang();
   else if(a === "speed") liveSpeed();
@@ -4197,7 +4200,7 @@ const BAR_SLOW = 1.22;   // 12 Ara 2026 (kullanıcı: "bar hep biraz daha yavaş
    bırakış ve sürüş göstergeleri ilk sezonun başında ~%30 yavaş, haftalar geçtikçe azar azar hızlanır; ikinci sezonun ortasında normal hıza gelir. */
 // 11 Ara 2026 (kullanıcı: "%30 yavaşlık ilk sezon sonuna kadar yavaş yavaş sıfırlansın"): 1. haftada 1, son lig haftasında 0; 2. sezondan itibaren 0
 const earlyK = () => { if(!S || (S.season || 1) > 1) return 0; return clamp(1 - ((S.week || 1) - 1)/Math.max(1, SEASON_GAMES - 1), 0, 1); };
-const meterSlowK = () => 1 + 0.3*earlyK();
+const meterSlowK = () => 1 + 0.45*earlyK();
 /* 11 Ara 2026 (kullanıcı: "oyuncuya fark ettirmeden yeşile yakınsa tam yeşilde basmış gibi olsun; sarıda basarsa yeşili bekle uyarısı gelsin"):
    kariyer başında yeşilin hemen dışı sessizce yeşil sayılır (pay earlyK ile azalır); daha erken bırakınca kısa "yeşili bekle" uyarısı. */
 const SNAP_K = 0.9;
@@ -9998,8 +10001,9 @@ function gemShopHtml(inTab){
   let h = `${inTab ? "" : `<h3>${Lg("ELMAS MAĞAZASI","GEM STORE")}</h3>`}<div class="gs-bal">${im("gem", "")}<span>${fmtG(S.gems || 0)}</span></div>`;
   h += `<div class="gs-h">${Lg("Elmas paketleri","Gem packs")}</div>`;
   GEM_PACKS.forEach(pk => { h += row("buy:" + pk.id, im("gem", ""), `${fmtG(pk.n)} ${Lg("elmas","gems")}${first ? `<span class="gs-x">×2</span>` : pk.best ? `<span class="gs-x">${Lg("EN İYİ","BEST")}</span>` : ""}`, first ? Lg(`İlk alımda çift: ${fmtG(pk.n*2)} elmas`, `First purchase doubled: ${fmtG(pk.n*2)} gems`) : Lg("Kalıcı, kariyerinde kalır","Kept in your career"), iapPrice(pk.id, pk.p), "p"); });
-  h += `<div class="gs-h">${Lg("Altın paketleri","Gold packs")}</div>`;
+  if(GS_MODE === "gold" && !inTab){ h = `<h3>${Lg("ALTIN MAĞAZASI","GOLD STORE")}</h3><div class="gs-bal">${im("coin", "")}<span>${fmt(S.money)}</span></div><div class="gs-h">${Lg("Altın paketleri","Gold packs")}</div>`;
   GOLD_PACKS.forEach(pk => { h += row("buy:" + pk.id, im("coin", ""), `${fmtM(goldOf(pk))} ${Lg("altın","gold")}${pk.best ? `<span class="gs-x">${Lg("EN İYİ","BEST")}</span>` : ""}`, Lg(`${pk.k} maç ücreti kadar · ligin yükseldikçe artar`, `${pk.k} games' pay · grows with your league`), iapPrice(pk.id, pk.p), "p"); });
+    if(!iap) h += `<p class="gs-note">${Lg("Gerçek parayla satın alma iPhone uygulamasında açılır.","Real-money purchases open in the iPhone app.")}</p>`; return h; }
   if(!noAds()){ h += `<div class="gs-h">${Lg("Reklamsız","No ads")}</div>`;
     h += row("buy:noads", im("sparkles", ""), Lg("Reklamsız + bonus","No ads + bonus"), Lg(`Reklamlar kalkar, ödüller reklamsız gelir · +${NOADS_GEMS} elmas`, `Ads removed, rewards come without ads · +${NOADS_GEMS} gems`), iapPrice("noads", "149,90 ₺"), "p"); }
   if(!iap) h += `<p class="gs-note">${Lg("Gerçek parayla satın alma iPhone uygulamasında açılır.","Real-money purchases open in the iPhone app.")}</p>`;
@@ -10044,9 +10048,10 @@ function gemShopClick(e, re, inSheet){
       toast(Lg(`💎 +${fmtG(n)} elmas eklendi!`, `💎 +${fmtG(n)} gems added!`), "good"); re(); }); } }
   else if(k === "restore"){ try{ window.HoopIAP.restore(() => { toast(Lg("Satın alımlar geri yüklendi.", "Purchases restored."), "good"); re(); }); }catch(e){} }
 }
-function showGemShop(){
-  if(!S) return;
-  showSheet(`<div id="gemshop"></div>`, [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"dolap gems", top:`<span class="tag yellow">${Lg("ELMAS","GEMS")}</span>`,
+let GS_MODE = "gem";
+function showGemShop(mode){
+  if(!S) return; GS_MODE = mode === "gold" ? "gold" : "gem";
+  showSheet(`<div id="gemshop"></div>`, [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"dolap gems", top:`<span class="tag yellow">${GS_MODE === "gold" ? Lg("ALTIN","GOLD") : Lg("ELMAS","GEMS")}</span>`,
     onShow: box => { const el = box.querySelector("#gemshop"), draw = () => { if(el.isConnected) el.innerHTML = emoHtml(gemShopHtml()); }; draw();
       el.addEventListener("click", e => gemShopClick(e, () => { save(); renderCareer(); draw(); }, true)); }});
 }
@@ -11107,25 +11112,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=52"></script>
-<script src="assets/saha.js?v=52"></script>
-<script src="assets/mac.js?v=52"></script>
-<script src="assets/hediye.js?v=52"></script>
-<script src="assets/elmas_ayakkabi.js?v=52"></script>
-<script src="assets/magaza.js?v=52"></script>
-<script src="assets/yasam.js?v=52"></script>
-<script src="assets/arayuz.js?v=52"></script>
-<script src="assets/giris.js?v=52"></script>
-<script src="assets/kariyer.js?v=52"></script>
-<script src="assets/gece.js?v=52"></script>
-<script src="assets/top.js?v=52"></script>
-<script src="assets/smac.js?v=52"></script>
-<script src="assets/yenile.js?v=52"></script>
-<script src="assets/magaza2.js?v=52"></script>
-<script src="assets/etkinlik.js?v=52"></script>
-<script src="assets/mahalle33.js?v=52"></script>
-<script src="assets/zorluk.js?v=52"></script>
-<script src="assets/kadin.js?v=52"></script>
-<script src="assets/mini.js?v=52"></script>
+<script src="assets/oyuncu.js?v=53"></script>
+<script src="assets/saha.js?v=53"></script>
+<script src="assets/mac.js?v=53"></script>
+<script src="assets/hediye.js?v=53"></script>
+<script src="assets/elmas_ayakkabi.js?v=53"></script>
+<script src="assets/magaza.js?v=53"></script>
+<script src="assets/yasam.js?v=53"></script>
+<script src="assets/arayuz.js?v=53"></script>
+<script src="assets/giris.js?v=53"></script>
+<script src="assets/kariyer.js?v=53"></script>
+<script src="assets/gece.js?v=53"></script>
+<script src="assets/top.js?v=53"></script>
+<script src="assets/smac.js?v=53"></script>
+<script src="assets/yenile.js?v=53"></script>
+<script src="assets/magaza2.js?v=53"></script>
+<script src="assets/etkinlik.js?v=53"></script>
+<script src="assets/mahalle33.js?v=53"></script>
+<script src="assets/zorluk.js?v=53"></script>
+<script src="assets/kadin.js?v=53"></script>
+<script src="assets/mini.js?v=53"></script>
 </body>
 </html>

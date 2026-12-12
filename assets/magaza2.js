@@ -158,7 +158,7 @@
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
-    const st = v.querySelector(".stabs"); if(st){ st.classList.add("mz-t3"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.ord("corap"); i.dataset.m2 = 1; i.classList.add("mz-tab"); } } }
+    const st = v.querySelector(".stabs"); if(st){ st.classList.add("mz-t2"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.ord("corap"); i.dataset.m2 = 1; i.classList.add("mz-tab"); } } }
     const bx = v.querySelector(".cz-panel"), slot = v.querySelector("#m2box");
     if(bx){ if(slot) slot.appendChild(bx); else if(v.querySelector(".m2")) bx.remove(); }
     v.querySelectorAll("canvas[data-m2kc]").forEach(c => { const k = (S.kombin || [])[+c.dataset.m2kc]; if(k) person(c, komAcc(k)); });
