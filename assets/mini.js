@@ -11,7 +11,25 @@
   const T = (tr, en) => Lg(tr, en), W = 360, H = 640, FL = 500, RIM = {x:296, y:292};
   const fem = () => !!(window.KADIN && KADIN.f());
   const st = () => (S.mini = S.mini || {}), played = k => st()[k] === absW();
-  const snd = n => { try{ SFX[n](); }catch(e){} }, clampN = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a)*u;
+  /* 12 Ara 2026 (kullanıcı: "bahçede basket oynarken sesler maçtaki gibi olmasın"): bahçedeki bire birde salon sesleri yerine kendi sade sesleri:
+     yumuşak atış hışırtısı, zincir file şıkırtısı, demir çember tıngırtısı, el şaplağı ve arada bir kuş cıvıltısı. */
+  let AC = null; const acx = () => { try { if(!soundOn) return null; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === "suspended") AC.resume(); return AC; } catch(e){ return null; } };
+  const tone = (f0, f1, d, type, v, dl) => { const a = acx(); if(!a) return; const t = a.currentTime + (dl || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, t); if(f1) o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.03); };
+  const hiss = (fq, q, d, v, dl, kind) => { const a = acx(); if(!a) return; const t = a.currentTime + (dl || 0), n = Math.max(1, Math.floor(a.sampleRate*d)), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
+    for(let i = 0; i < n; i++) ch[i] = (Math.random()*2 - 1)*(1 - i/n); const src = a.createBufferSource(); src.buffer = b; const fl = a.createBiquadFilter(); fl.type = kind || "bandpass"; fl.frequency.value = fq; fl.Q.value = q;
+    const g = a.createGain(); g.gain.value = v; src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t); };
+  const YARD = {
+    tap(){ tone(520, 420, .05, "sine", .05); },
+    pass(){ hiss(900, .7, .14, .07, 0, "lowpass"); },
+    swish(){ [0, .045, .1, .17].forEach((dl, i) => hiss(4200 + i*500, 5, .06, .11 - i*.02, dl)); tone(2300, 1700, .09, "triangle", .025, .02); },
+    rim(){ tone(310, 250, .22, "triangle", .12); tone(742, 690, .16, "sine", .05); hiss(2600, 3, .05, .05); },
+    block(){ hiss(1400, 1, .07, .2, 0, "lowpass"); tone(150, 90, .12, "sine", .14); },
+    bird(){ const b = 2600 + Math.random()*900; [0, .11, .22].forEach((dl, i) => tone(b + i*140, b + 420 + i*140, .07, "sine", .022, dl)); }
+  };
+  let birdT = 0;
+  const snd = n => { try{ if(G && G.k === "bire" && YARD[n]) return YARD[n](); SFX[n](); }catch(e){} }, clampN = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a)*u;
   const DEF = {
     luna:  {nm:() => T("Lunapark Atışı", "Carnival Toss"), who:() => T("Sevgilinle", "With your partner"), how:() => T("Sepet tam ortadayken dokun", "Tap when the basket is in the middle"), rw:() => T("+8 moral · sevgilin mutlu olur", "+8 morale · your partner is happy"), col:"#ff5c8a"},
     horse: {nm:() => "H-O-R", who:() => T("Takım arkadaşınla", "With a teammate"), how:() => T("İbre yeşildeyken dokun", "Tap when the marker is in the green"), rw:() => T("+6 takım uyumu · +5 moral", "+6 chemistry · +5 morale"), col:"#58b0ff"},
@@ -222,7 +240,7 @@
 
   /* ---------- akış ---------- */
   function frame(ts){
-    if(!G || !cv) return; const dt = Math.min(.05, (ts - lastT)/1000 || 0); lastT = ts; G.clock += dt; G.msgT = Math.max(0, (G.msgT || 0) - dt);
+    if(!G || !cv) return; const dt = Math.min(.05, (ts - lastT)/1000 || 0); lastT = ts; G.clock += dt; if(G.k === "bire" && G.ph !== "end"){ birdT -= dt; if(birdT <= 0){ birdT = 4 + Math.random()*5; try{ YARD.bird(); }catch(e){} } } G.msgT = Math.max(0, (G.msgT || 0) - dt);
     try{ if(G.ph !== "end") GAMES[G.k].update(dt); const d = cv.width/W; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); GAMES[G.k].draw(); }catch(e){ console.error("[mini]", e); window.__mnErr = String(e && e.stack || e); }
     raf = requestAnimationFrame(frame);
   }

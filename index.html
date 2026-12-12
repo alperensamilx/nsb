@@ -1566,12 +1566,22 @@ NATIONS.forEach(n => { TEAM_EN[n[0]] = n[1]; TEAM_COL[n[0]] = [n[2], n[3]]; TEAM
    Aralar: 7. haftadan sonra milli ara (2 hafta), 10. haftadan sonra devre arası / yılbaşı (4 hafta), 14. haftadan sonra milli ara (2 hafta),
    lig bitince playoff öncesi 1 hafta. Takvim: 3 Eki → 3 Nis. Yurt içi liglerde (Mahalle, Bölgesel, 2. Lig, 1. Lig) ilk 2 takım üst lige çıkar,
    son 2 takım alt lige düşer; Avrupa ve Amerika ligleri kapalı lig (oraya transferle gidilir). */
-const SEASON_GAMES = 12, PO_SEMI = 13, PO_FINAL = 14, DOM_LG = 4, LG_UP = 2, LG_DOWN = 2;
+const DOM_LG = 4, LG_UP = 2, LG_DOWN = 2;
+/* 12 Ara 2026 (kullanıcı: "Evet, 18 maç"): sezon 18 lig haftası, ardından yarı final (19) ve final (20). Yeni kariyerler ve eski kayıtların bir sonraki
+   sezonu 18 maçtır (S.sLen = 18); devam eden eski sezon 12 maçla tamamlanır. Takvim (18): 1-6 Eki-Kas başı, milli ara (2 hafta), 7-10 Kas sonu-Ara,
+   devre arası (3 hafta, yılbaşı), 11-14 Oca-Şub başı, milli ara (2 hafta), 15-18 Şub sonu-Mar, playoff öncesi 1 hafta, yarı final ve final Nisan başı. */
+const sLen = () => { try { return S && S.sLen === 18 ? 18 : 12; } catch(e){ return 12; } };
+const BREAKS_12 = [{after:4, wk:2, k:"nat"}, {after:8, wk:6, k:"winter"}, {after:10, wk:2, k:"nat"}, {after:12, wk:1, k:"po"}];
+const BREAKS_18 = [{after:6, wk:2, k:"nat"}, {after:10, wk:3, k:"winter"}, {after:14, wk:2, k:"nat"}, {after:18, wk:1, k:"po"}];
+Object.defineProperties(window, {
+  SEASON_GAMES:{get:() => sLen()}, PO_SEMI:{get:() => sLen() + 1}, PO_FINAL:{get:() => sLen() + 2},
+  BREAKS:{get:() => sLen() === 18 ? BREAKS_18 : BREAKS_12}, NAT_BREAK_AFTER:{get:() => sLen() === 18 ? 6 : 4}});
+const wkWord = n => Lg(["", "bir", "iki", "üç", "dört", "beş", "altı"][n] || String(n), ["", "one", "two", "three", "four", "five", "six"][n] || String(n));
+const winterWks = () => (BREAKS.find(b => b.k === "winter") || {wk:6}).wk;
 /* 11 Ara 2026 (kullanıcı: "mahalle liginde ve bölgesel ligde birer takım yükselsin düşsün"): Mahalle↔Bölgesel ve Bölgesel↔2. Lig arasında 1, 2. Lig↔1. Lig arasında 2 takım yer değiştirir. */
 const lgUpN = l => l <= 1 ? 1 : LG_UP, lgDnN = l => l <= 2 ? 1 : LG_DOWN;
 /* 11 Ara 2026 (kullanıcı: "12 lig maçı olsun"): 1-4 Eki-Eki, milli ara, 5-8 Kas-Ara, devre arası (6 hafta, yılbaşı), 9-10 Oca,
    milli ara, 11-12 Şub, playoff Mart (yarı final 13 Mar, final 20 Mar). */
-const BREAKS = [{after:4, wk:2, k:"nat"}, {after:8, wk:6, k:"winter"}, {after:10, wk:2, k:"nat"}, {after:12, wk:1, k:"po"}];
 // lig üyelikleri (takımlar yükselip düştükçe değişir); kayıtta yoksa başlangıç listesi
 function lgT(l){ if(!S) return TEAMS[l]; if(!Array.isArray(S.lgT) || S.lgT.length !== TEAMS.length || S.lgT.some((x, i) => !Array.isArray(x) || x.length !== TEAMS[i].length)) S.lgT = TEAMS.map(t => t.slice()); return S.lgT[l]; }
 function lgFix(){   // oyuncunun takımı kendi liginin listesinde olsun (eski kayıt / transfer sonrası)
@@ -2911,7 +2921,7 @@ function finishCreate(){
     Object.assign(S, {name, num:C.num, skin:C.skin}); delete S._legacy;
     save(); enterHub(); toast(Lg("✓ Oyuncu güncellendi","✓ Player updated"), "good"); return;
   }
-  S = newCareer({...C, name}); S.evalWait = 1; S.tryWait = 1; S.tutAsked = 1; S.nation = C.nation || "Türkiye"; setNat();
+  S = newCareer({...C, name}); S.sLen = 18; S.evalWait = 1; S.tryWait = 1; S.tutAsked = 1; S.nation = C.nation || "Türkiye"; setNat();
   S.lgNat = LG_NATS.includes(C.lgNat) ? C.lgNat : "Türkiye"; setLgNat(S.lgNat); delete S.lgT;
   S.team = pick(lgT(0));   // 11 Ara 2026 (kullanıcı: "her başlangıçta aynı takıma atmasın, rastgele versin")   // 10 Ara 2026: koç ilk antrenmanına göre takıma yerleştirir · 11 Ara 2026: önce zorunlu seçmeler, sonra transfer
   save(); enterHub(); setTab("vHub");
@@ -6489,6 +6499,7 @@ function szLeaf(){ const days = szDays(); if(days < 0) return null;
    Haftaya göre: yeşilden sarıya → turuncu → kızıl, yapraklar seyrelir → çıplak dallar (Ocak-Şubat dallarda kar) → tomurcuk →
    pembe çiçek → taze yeşil → gür yaz yeşili. Ağaç ve dalları her zaman aynı (sabit tohum), sadece mevsim değişir. */
 function treeAt(){ const d = szDays();
+  if(freeSnow()) return {leaf:0, col:["#8a5a2b", "#7a4a26"], blos:0, snow:true};   // serbest antrenmanda kar seçildiyse mevsim ne olursa olsun kış ağacı
   if(xmasGame() || (snowFell() && winterWk(S.week))) return {leaf:0, col:["#8a5a2b", "#7a4a26"], blos:0, snow:snowFell()};   // kış: yapraksız; dallarda kar ancak ilk kar yağdıktan sonra
   const G = ["#4f8a3a", "#5d9a40", "#3f7a33"], Y = ["#c9b23a", "#a9b23a", "#d8a630"], O = ["#e08a2a", "#d9662a", "#efaa36"], R = ["#b8441f", "#a0381c", "#c8622a"], B = ["#8a5a2b", "#7a4a26"];
   if(d < 0) return {leaf:1, col:G, blos:0};
@@ -6525,7 +6536,8 @@ const xmasGame = () => { try{ return !!(S && S.week) && xmasDate(seasonDay(clamp
 const winterWk = w => { try{ const d = seasonDay(clamp(w, 1, PO_FINAL)), m = d.getMonth(); return xmasDate(d) || m === 11 || m <= 1; }catch(e){ return false; } };
 const winterPlayed = () => { if(!S || !S.week) return 0; let n = 0; for(let w = 1; w < Math.min(S.week, SEASON_GAMES + 1); w++) if(winterWk(w)) n++; return n; };
 const snowFell = () => window.SNOW_FELL ?? winterPlayed() >= 1;
-const snowK = () => snowFell() ? 1 : M && M.wx === "snow" ? clamp((M.at || 0)/40, 0, 1) : 0;   // ilk karda zemin 40 sn'de beyazlar
+const freeSnow = () => !!(M && M.free && M.wx === "snow");
+const snowK = () => snowFell() || freeSnow() ? 1 : M && M.wx === "snow" ? clamp((M.at || 0)/40, 0, 1) : 0;   // ilk karda zemin 40 sn'de beyazlar
 const xmasDeco = () => window.XMAS_DECO ?? winterPlayed() === 2;
 const xmasOn = () => window.LIFE_XMAS ?? xmasDeco();
 const XBULB = ["#ff4d5e", "#ffd34d", "#4dd98a", "#5aa8ff", "#ff9a3d", "#e889ff"];
@@ -8116,6 +8128,11 @@ function drawGroundWx(ex, ey){
     ctx.fillStyle = "#f4f7fd";
     for(let x = X0; x < BASE_X; x += 26){ ctx.beginPath(); ctx.ellipse(x, top - 2, 15, 3.5 + (Math.abs(x)*7 % 3), 0, Math.PI, 0); ctx.fill(); }   // yan çizgi boyunca küreklenmiş kar
     for(let x = X0 + 13; x < BASE_X; x += 37){ ctx.beginPath(); ctx.ellipse(x, bot + 4, 20, 4, 0, Math.PI, 0); ctx.fill(); }
+    if(freeSnow()){ ctx.save(); ctx.beginPath(); ctx.rect(X0, top, BASE_X - X0, bot - top); ctx.clip();   // serbest antrenman: sahanın üstünde de ince kar, kenarlardan içeri taşan yığınlar
+      ctx.fillStyle = "rgba(236,242,251,.2)"; ctx.fillRect(X0, top, BASE_X - X0, bot - top);
+      for(let i = 0; i < 22; i++){ const x = X0 + hrand(i*5.7 + 2)*(BASE_X - X0), y = top + hrand(i*3.3 + 6)*(bot - top), w = 16 + hrand(i*1.9)*34; ctx.fillStyle = `rgba(244,247,253,${0.3 + hrand(i*7.1)*0.3})`; ctx.beginPath(); ctx.ellipse(x, y, w, w*0.16, 0, 0, Math.PI*2); ctx.fill(); }
+      ctx.fillStyle = "rgba(244,247,253,.8)"; for(let x = X0; x < BASE_X; x += 31){ ctx.beginPath(); ctx.ellipse(x, top, 22, 5 + (Math.abs(x)*5 % 4), 0, 0, Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 15, bot, 24, 5 + (Math.abs(x)*3 % 4), 0, Math.PI, 0); ctx.fill(); }
+      ctx.restore(); }
     ctx.restore();
   }
 }
@@ -10160,7 +10177,6 @@ function myRank(){ try{ return tblSorted(S.league).findIndex(e => e[0] === S.tea
    Rakip sırası opponentName() ile aynı: lig listesinde (bizim takım hariç) S.oppIndex'ten başlayarak birer ilerler. */
 /* 8 Aralık 2026 (kullanıcı: "fikstürde sıradakinden sonrakilerin de tarihleri olsun, kaçıncı hafta olduğu ve milli ara da olsun"):
    sezon takvimi. 1. hafta Ekim'in ilk cumartesisi, maçlar her cumartesi; 5. haftadan sonra iki haftalık milli ara (FIBA penceresi). */
-const NAT_BREAK_AFTER = 4;
 const MON_TR = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], MON_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function seasonDay(w, extra = 0){   // w. haftanın maç günü (Date)
   const y = 2026 + Math.max(0, (S.season || 1) - 1), d = new Date(y, 9, 1); d.setDate(1 + (6 - d.getDay() + 7) % 7);
@@ -10185,7 +10201,7 @@ function fxHtml(){
     const br = BREAKS.find(b => b.after === w);
     if(br){ const a = seasonDay(w, 2), b2 = seasonDay(w, br.wk*7 + 6), rng = `${a.getDate()} ${MON_TR[a.getMonth()]} – ${b2.getDate()} ${MON_TR[b2.getMonth()]}`, rngE = `${MON_EN[a.getMonth()]} ${a.getDate()} – ${MON_EN[b2.getMonth()]} ${b2.getDate()}`;
       const t = br.k === "nat" ? [Lg("MİLLİ ARA","NATIONAL BREAK"), Lg(`${rng} · lige iki hafta ara, milli maçlar oynanır`, `${rngE} · two weeks off for international games`), crest(NAT, 18)]
-        : br.k === "winter" ? [Lg("DEVRE ARASI","WINTER BREAK"), Lg(`${rng} · yılbaşı tatili, altı hafta dinlenme`, `${rngE} · holiday break, six weeks of rest`), "❄️"]
+        : br.k === "winter" ? [Lg("DEVRE ARASI","WINTER BREAK"), Lg(`${rng} · yılbaşı tatili, ${wkWord(winterWks())} hafta dinlenme`, `${rngE} · holiday break, ${wkWord(winterWks())} weeks of rest`), "❄️"]
         : [Lg("PLAYOFF","PLAYOFFS"), Lg("İlk 4 takım: yarı final ve final · sonra yükselme ve düşme", "Top 4: semifinal and final · then promotion and relegation"), "🏆"];
       rows.push(`<tr class="fx-nat"><td colspan="3">${t[2]}<b>${t[0]}</b><small>${t[1]}</small></td></tr>`);
       if(br.k === "nat" && S.natGame && w === S.week - 1) rows.push(`<tr class="me"><td class="fx-w">⭐</td><td class="tn">${crest(S.natGame.opp, 22)}<span>${tname(NAT)} – ${tname(S.natGame.opp)}<small class="fx-d">${Lg("Milli maç · seçildin","International · selected")}</small></span></td><td><span class="fx-r nx">${Lg("SIRADAKİ","NEXT")}</span></td></tr>`); }
@@ -10301,7 +10317,7 @@ function weekEnd(){
       if(!S.natGame && !S.natPend && natRoll()) S.natPend = true;   // 11 Ara 2026: milli arada çağrı (ilk çağrı kesin, yedekten); maç sonucundan sonra açılır
       addNews("⭐", () => Lg(`Lige iki hafta milli ara verildi. Dinlendin (+30 enerji). ${S.week}. hafta maçı ${nx} günü.`, `Two-week international break. You rested (+30 energy). Week ${S.week} is on ${nx}.`)); }
     if(br && br.k === "winter" && S.week <= SEASON_GAMES){ S.energy = 100; S.morale = clamp(S.morale + 6, 5, 100); S.injured = 0;
-      addNews("❄️", () => Lg(`Devre arası! Lig yılbaşı için altı hafta durdu. Ailenle tatil yaptın, enerjin doldu, sakatlıkların geçti. Lig ${nx} günü dönüyor.`, `Winter break! The league stops for six weeks over the holidays. You rested with your family, full energy, injuries healed. The league returns on ${nx}.`)); } }
+      addNews("❄️", () => Lg(`Devre arası! Lig yılbaşı için ${wkWord(winterWks())} hafta durdu. Ailenle tatil yaptın, enerjin doldu, sakatlıkların geçti. Lig ${nx} günü dönüyor.`, `Winter break! The league stops for ${wkWord(winterWks())} weeks over the holidays. You rested with your family, full energy, injuries healed. The league returns on ${nx}.`)); } }
   return {spon, cost, broke};
 }
 
@@ -10523,7 +10539,7 @@ function seasonEnd(){
     () => r.kind === "offers" ? Lg("Üst lig kulüplerinden transfer teklifleri geldi", "Transfer offers arrived from higher-league clubs")
     : r.kind === "up" ? Lg(`Transfer! Yeni takımın ${S.team} (${LEAGUES[S.league].name})`, `Transfer! Your new team: ${tname(S.team)} (${LEAGUES[S.league].name})`)
     : r.kind === "down" ? Lg(`Kulüp değişti: ${S.team}`, `New club: ${tname(S.team)}`) : Lg(`${S.team} ile yeni sezon başlıyor`, `A new season begins with ${tname(S.team)}`));
-  S.season++; S.age++; S.week = 1; S.oppIndex = 1; S.po = null; lgFix(); relSeason();
+  S.season++; S.age++; S.sLen = 18; S.week = 1; S.oppIndex = 1; S.po = null; lgFix(); relSeason();
   ageEffects();
   S.seasonStats = {g:0,w:0,pts:0,made:0,att:0,ast:0,ratingSum:0};
   S.energy = 100;
@@ -11091,25 +11107,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=49"></script>
-<script src="assets/saha.js?v=49"></script>
-<script src="assets/mac.js?v=49"></script>
-<script src="assets/hediye.js?v=49"></script>
-<script src="assets/elmas_ayakkabi.js?v=49"></script>
-<script src="assets/magaza.js?v=49"></script>
-<script src="assets/yasam.js?v=49"></script>
-<script src="assets/arayuz.js?v=49"></script>
-<script src="assets/giris.js?v=49"></script>
-<script src="assets/kariyer.js?v=49"></script>
-<script src="assets/gece.js?v=49"></script>
-<script src="assets/top.js?v=49"></script>
-<script src="assets/smac.js?v=49"></script>
-<script src="assets/yenile.js?v=49"></script>
-<script src="assets/magaza2.js?v=49"></script>
-<script src="assets/etkinlik.js?v=49"></script>
-<script src="assets/mahalle33.js?v=49"></script>
-<script src="assets/zorluk.js?v=49"></script>
-<script src="assets/kadin.js?v=49"></script>
-<script src="assets/mini.js?v=49"></script>
+<script src="assets/oyuncu.js?v=50"></script>
+<script src="assets/saha.js?v=50"></script>
+<script src="assets/mac.js?v=50"></script>
+<script src="assets/hediye.js?v=50"></script>
+<script src="assets/elmas_ayakkabi.js?v=50"></script>
+<script src="assets/magaza.js?v=50"></script>
+<script src="assets/yasam.js?v=50"></script>
+<script src="assets/arayuz.js?v=50"></script>
+<script src="assets/giris.js?v=50"></script>
+<script src="assets/kariyer.js?v=50"></script>
+<script src="assets/gece.js?v=50"></script>
+<script src="assets/top.js?v=50"></script>
+<script src="assets/smac.js?v=50"></script>
+<script src="assets/yenile.js?v=50"></script>
+<script src="assets/magaza2.js?v=50"></script>
+<script src="assets/etkinlik.js?v=50"></script>
+<script src="assets/mahalle33.js?v=50"></script>
+<script src="assets/zorluk.js?v=50"></script>
+<script src="assets/kadin.js?v=50"></script>
+<script src="assets/mini.js?v=50"></script>
 </body>
 </html>

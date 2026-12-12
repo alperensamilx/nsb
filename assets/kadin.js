@@ -28,12 +28,14 @@
   const HB = "#e8bf45", HD = "#c2932a";
   if(typeof av === "function") window.avatar = function(){ let s = av.apply(this, arguments); if(!fem()) return s;
     const R = [
-      ['<ellipse cx="41" cy="54"', `<path d="M38 52c0-20 9-28 22-28s22 8 22 28c0 13 3 24 8 33H30c5-9 8-20 8-33z" fill="${HB}"/><path d="M35 78c3-8 4-16 4-25M85 78c-3-8-4-16-4-25" stroke="${HD}" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="54"`],
+      /* 12 Ara 2026 (kullanıcı: "kız karakterin saçı çok garip duruyor, karakter seçerken sakal gibi duruyor"): saç omuzlara yayılıp çenenin altını dolduruyordu;
+         artık yüzün iki yanından inen, omuza kadar uzanan iki tutam (çenenin altı ve boyun açık) */
+      ['<ellipse cx="41" cy="54" rx="3.6" ry="6" fill="${skin}"/><ellipse cx="79" cy="54" rx="3.6" ry="6" fill="${skin}"/>'.replace(/\$\{skin\}/g, arguments[0]),
+        `<path d="M38 48C38 30 47 23 60 23s22 7 22 25c1 11 6 22 3 35-5 3-10-1-10-8V56H47v22c0 7-5 11-10 8-3-13 2-24 1-38z" fill="${HB}"/><path d="M40 60c0 8-3 14-2 22M80 60c0 8 3 14 2 22M43.500 62v17M76.500 62v17" stroke="${HD}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`],   // kulaklar saçın altında kalır
       ['<ellipse cx="60" cy="51" rx="19" ry="22"', '<ellipse cx="60" cy="51" rx="18" ry="22"'],
       ['c0-13-9-19-19-19z" fill="#1a120d"/>', `c0-13-9-19-19-19z" fill="${HB}"/>`],
       ['<path d="M50.5 50q3.5-1.8 7 0M62.5 50q3.5-1.8 7 0" stroke="#1a120d" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
-        `<path d="M41 50c1-13 8-19 19-19 7 0 13 2 17 8-8-2-17-1-24 3-5 3-9 6-12 8z" fill="${HB}"/><path d="M46 44c5-5 12-8 21-7" stroke="${HD}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-         <path d="M50 49.6q3.6-2.8 7.4-.8M62.6 48.8q3.8-2 7.4.8" stroke="#8a6a24" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        `<path d="M50 49.6q3.6-2.8 7.4-.8M62.6 48.8q3.8-2 7.4.8" stroke="#8a6a24" stroke-width="1.5" fill="none" stroke-linecap="round"/>
          <path d="M51.8 53.4l-2.4-1.5M52.8 52.4l-1.3-2.1M68.2 53.4l2.4-1.5M67.2 52.4l1.3-2.1" stroke="#1a120d" stroke-width="1.1" fill="none" stroke-linecap="round"/>
          <ellipse cx="49.5" cy="60.5" rx="3.6" ry="2.2" fill="#ff6f91" opacity=".28"/><ellipse cx="70.5" cy="60.5" rx="3.6" ry="2.2" fill="#ff6f91" opacity=".28"/>`],
       ['<path d="M55.5 65.5q4.5 2.4 9 0" stroke="#000" stroke-opacity=".4" stroke-width="1.8" fill="none" stroke-linecap="round"/>',

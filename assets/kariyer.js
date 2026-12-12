@@ -146,7 +146,7 @@
   ${R}.kr-elo b{display:block;font:800 italic 11px/1 var(--display);letter-spacing:.6px;color:var(--c)}
   ${R}.kr-elo small{display:block;margin-top:3px;font:700 9px/1.05 var(--ui);color:#dfe6ff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   ${R}.kr-elo em{display:block;margin-top:2px;font:800 9.5px/1 var(--display);font-style:normal;color:#8f9ad0}
-  ${R}.kr-elo .lk{opacity:.5} ${R}.kr-elo .lk i{background:#3a4680}
+  ${R}.kr-elo .lk{opacity:.82} ${R}.kr-elo .lk i{background:#3a4680} ${R}.kr-elo .lk b{filter:saturate(.75)}   /* 12 Ara 2026: kilitli seviyeler okunmuyordu (eskiden %50 soluk) */
   ${R}.kr-elo .cur{box-shadow:inset 0 0 0 2px var(--c),0 0 10px color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 22%,#0d1330)}
   ${R}.kr-elo .cur em{color:#fff}
   ${R}.kr-elo .ok::after{content:"✔";position:absolute;right:2px;top:1px;font:900 8px/1 var(--ui);color:#2fbf71}
@@ -178,7 +178,33 @@
   ${R}.kr-hero[data-tier] .kr-attrs div,${R}.kr-hero[data-tier] .kr-sub span,${R}.kr-hero[data-tier] .tierbar,${R}.kr-hero[data-tier] .kr-elo span{border-radius:8px!important;background:rgba(10,13,34,.62)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 38%,transparent)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
   ${R}.kr-hero[data-tier] .kr-elo .cur{background:color-mix(in srgb,var(--c) 26%,rgba(10,13,34,.7))!important;box-shadow:inset 0 0 0 2px var(--c),0 0 10px color-mix(in srgb,var(--c) 55%,transparent)!important}
   ${R}.kr-hero[data-tier] .kr-attrs small{color:color-mix(in srgb,var(--t1) 70%,#fff)!important}
-  </style>`);
+  /* 12 Ara 2026 (kullanıcı: "en baştan tasarlar mısın"): yeni kart düzeni */
+  ${R}.kr-hero[data-tier]{grid-template-columns:120px 1fr;gap:0 13px;align-items:stretch}
+  ${R}.kr-hero .kr-stage{height:138px}
+  ${R}.kr-hero .kr-stage .kr-ovr{position:absolute;left:6px;top:6px;z-index:3;width:40px;margin:0;padding:3px 0 4px;border-radius:9px!important;box-shadow:0 0 0 1.5px rgba(16,20,46,.9),0 3px 8px rgba(0,0,0,.45)!important}
+  ${R}.kr-hero .kr-stage .avatar{left:57%!important;bottom:19px!important}
+  ${R}.kr-hero .kr-stage .kr-ovr b{font-size:25px;line-height:.95} ${R}.kr-hero .kr-stage .kr-ovr small{font-size:6.5px;letter-spacing:.5px;margin-top:1px}
+  ${R}.kr-hero .kr-id{justify-content:space-between;padding:1px 0 2px}
+  /* 12 Ara 2026 (kullanıcı: "yetenekleri çözmemiz lazım, diğerleri iyi"): kutular koyu ve çubuklu olunca bulanık duruyordu. Her yetenek kendi renginde
+     dolgulu, çerçeveli bir kare; büyük beyaz sayı, altında küçük etiket; ilerleme çubuğu yok. */
+  ${R}.kr-hero .kr-id > .kr-attrs{grid-column:auto;margin:0!important;gap:5px}
+  ${R}.kr-hero[data-tier] .kr-id > .kr-attrs div{aspect-ratio:.9;padding:0 1px!important;display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:3px;min-width:0;border-radius:9px!important;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#fff 0%),color-mix(in srgb,var(--c) 62%,#10142e))!important;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  ${R}.kr-hero[data-tier] .kr-id > .kr-attrs small{font-size:8px;letter-spacing:.3px;white-space:nowrap;color:rgba(255,255,255,.92)!important;line-height:1}
+  ${R}.kr-hero .kr-id > .kr-attrs b{font-size:21px;margin:0;color:#fff!important;filter:none!important;text-shadow:0 2px 0 rgba(0,0,0,.28);line-height:.95}
+  ${R}.kr-hero .kr-id > .kr-attrs i{display:none!important}
+  ${R}.kr-hero .kr-id .kr-name{margin-top:0;padding-top:2px;font-size:27px;line-height:1}   /* 12 Ara 2026 (kullanıcı: "yerlerini beğenmedim yeteneklerin"): ad üstte, yetenek kareleri sağ sütunun dibinde, portrenin alt kenarıyla hizalı */
+  ${R}.kr-hero .kr-id{justify-content:flex-start}
+  ${R}.kr-hero .kr-id > .kr-attrs{margin-top:auto!important}
+  ${R}.kr-hero .kr-id .kr-team{margin-top:5px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  ${R}.kr-hero .kr-meta{display:flex;align-items:center;gap:7px;margin-top:6px;font:800 11.5px/1 var(--ui);color:#fff;opacity:.92;white-space:nowrap}
+  ${R}.kr-hero .kr-meta > span + span::before{content:"·";margin-right:7px;opacity:.7}
+  ${R}.kr-hero .kr-meta .kr-tags{display:inline-flex;flex-direction:row;gap:6px}
+  ${R}.kr-hero .kr-meta .kr-tags span{font:800 11.5px/1 var(--ui);letter-spacing:.4px;padding:0;background:none!important;box-shadow:none!important;color:#fff}
+  ${R}.kr-hero .kr-meta .kr-tags span.tier{display:none}
+  ${R}.kr-hero .tierbar{margin-top:11px!important}
+`);
   const TIERC = { bronz: ["#d08a55", "#ffd2a8", "#8a4f26"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
   function paint(){
     const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
@@ -191,11 +217,14 @@
     { const C = TIERC[tier] || TIERC.bronz; h.dataset.tier = tier; h.style.setProperty("--tc", C[0]); h.style.setProperty("--t1", C[1]); h.style.setProperty("--t2", C[2]); }
     const tnm = (typeof TIERS !== "undefined" && (TIERS.find(x => x.id === tier) || TIERS[0]).nm) || "";
     const av = q("svg.avatar"), lg = (typeof LEAGUES !== "undefined" && S && LEAGUES[S.league]) ? LEAGUES[S.league].name : "";
-    h.innerHTML = `<div class="kr-stage">${av ? av.outerHTML : ""}<i class="kr-no">#${tx(".pc-num")}</i><i class="kr-shine"></i><em class="kr-tier">${tnm}</em></div>
-      <div class="kr-id"><div class="kr-top"><div class="kr-ovr" data-act="skillhelp" role="button"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="kr-tags">${tags}</div></div>
-        <b class="kr-name">${tx(".pc-name b")}</b><small class="kr-team">${team}</small>
-        <div class="kr-sub">${lg ? `<span>${lg}</span>` : ""}${S ? `<span>${T("Sezon", "Season")} <b>${S.season}</b> · ${T("Hafta", "Week")} <b>${S.week}</b></span>` : ""}</div></div>
-      <div class="kr-attrs">${attrs}</div>`;
+    const tmM = team.match(/^([\s\S]*) · ([^·<]+)$/), tm2 = tmM ? tmM[1] : team, age = tmM ? tmM[2].trim() : "";   // yaş, dar kalan takım satırından etiketlere taşındı
+    /* 12 Ara 2026 (kullanıcı: "çok dağınık duruyor, en baştan tasarlar mısın, en iyi nasıl olur bunu düşün"): kart baştan. Tek bakışta üç şey:
+       solda portre (YETENEK rozeti portrenin köşesinde, forma numarası zaten formada), sağda üstte beş kare yetenek, altında ad, takım ve tek satır bilgi.
+       Lig ve sezon/hafta etiketleri kalktı (hemen alttaki lig kutusunda zaten yazıyor). */
+    h.innerHTML = `<div class="kr-stage">${av ? av.outerHTML : ""}<div class="kr-ovr" data-act="skillhelp" role="button"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><i class="kr-shine"></i><em class="kr-tier">${tnm}</em></div>
+      <div class="kr-id"><b class="kr-name"${tx(".pc-name b").length > 11 ? ` style="font-size:${tx(".pc-name b").length > 14 ? 20 : 23}px"` : ""}>${tx(".pc-name b")}</b><small class="kr-team">${tm2}</small>
+        <div class="kr-meta"><span class="kr-tags">${tags}</span>${age ? `<span>${age}</span>` : ""}</div>
+        <div class="kr-attrs">${attrs}</div></div>`;
     pc.parentNode.insertBefore(h, pc);
     /* 12 Ara 2026 (kullanıcı: "eskisi gibi kartın altında gümüş seviyesine şu kadar kaldı diyen şey olsun, elolar ve ona karşılık gelen ligler gözüksün"):
        kartın altında sıradaki seviyeye kalan yetenek ve altı seviyenin ligleriyle şeridi. Dokununca seviye listesi açılır. */
