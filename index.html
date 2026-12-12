@@ -2596,8 +2596,8 @@ function renderTrain(){
 /* --- Mağaza ve sponsorlar --- */
 /* v2.0 (kullanıcı: "market kategori kategori olsun, aksesuar çok altta kalıyor, üstte seçilsin; varsayılan enerji içeceği, antrenman topu, diyetisyen, fizyoterapist;
    diğer alımlar moral başlığında, ailene ev / araba gibi moral verici şeyler de olsun"): mağaza üstte dört sekme. Mağazaya her girişte Performans açılır. */
-let SHOP_TAB = "perf", LIFE_TAB = "ev";   // 10 Ara 2026 (kullanıcı: "C olsun"): Mağaza ve Yaşam ayrı sekmeler, ayrı alt sekmeler
-const SHOP_TABS = [["perf", "bolt", () => Lg("Performans", "Boosts")], ["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["family", "heart", () => Lg("Sosyal", "Social")], ["gem", "gem", () => Lg("Elmas", "Gems")]];   // 12 Ara 2026: Elmas sekmesi (elmas, altın, reklamsız)   // 10 Ara 2026 (kullanıcı): Mağaza'da da Aile sekmesi (Yaşam › Ailem ile aynı hediyeler; anahtar "family", Yaşam'ın "aile"siyle karışmasın)   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme   // 10 Ara 2026: Evim ve Moral Yaşam'a geçti (LIFE_TABS)
+let SHOP_TAB = "acc", LIFE_TAB = "ev";   // 10 Ara 2026 (kullanıcı: "C olsun"): Mağaza ve Yaşam ayrı sekmeler, ayrı alt sekmeler
+const SHOP_TABS = [["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["perf", "bolt", () => Lg("Performans", "Boosts")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["family", "heart", () => Lg("Sosyal", "Social")], ["gem", "gem", () => Lg("Elmas", "Gems")]];   // 12 Ara 2026: Elmas sekmesi (elmas, altın, reklamsız)   // 10 Ara 2026 (kullanıcı): Mağaza'da da Aile sekmesi (Yaşam › Ailem ile aynı hediyeler; anahtar "family", Yaşam'ın "aile"siyle karışmasın)   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme   // 10 Ara 2026: Evim ve Moral Yaşam'a geçti (LIFE_TABS)
 /* 11 Ara 2026 (kullanıcı: "Yaşamda Evim yerinde Mahallem yazsın, Mahallem yerine Mahalle Sahası; yeni ev alınca yeni sekmede gelsin, mahalle yine kalsın"):
    Mahallem = eski kiralık dairenin olduğu sokak (her zaman), Mahalle Sahası = beton saha (çocuklar oynar), Evim = satın alınan ev (alınınca çıkar). */
 const lifeTabs = () => [["mah", "cityscape", () => Lg("Mahallem", "My Block")], ["saha", "ball", () => Lg("Mahalle Sahası", "Street Court")], ...(owns("ev") ? [["ev", "house-garden", () => Lg("Evim", "Home")]] : [])];
@@ -2841,7 +2841,7 @@ setInterval(() => { const on = !!(M && M.wx === "rain" && venueIdx() === 0 && do
 function setTab(id){
   // 10 Ara 2026 (kullanıcı: "C olsun"): Yaşam hep Evim ile, Mağaza hep Performans ile açılır; Sponsorlar Merkez'in alt sayfası (altta Merkez seçili kalır)
   if(id === "vLife" && S && !$("vLife").classList.contains("on") && LIFE_TAB !== lifeHome()){ LIFE_TAB = lifeHome(); renderShop(); }
-  if(id === "vShop" && S && !$("vShop").classList.contains("on") && SHOP_TAB !== "perf"){ SHOP_TAB = "perf"; renderShop(); }
+  if(id === "vShop" && S && !$("vShop").classList.contains("on") && SHOP_TAB !== "acc"){ SHOP_TAB = "acc"; renderShop(); }
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id === id));
   const nb = id === "vSpon" ? "vHub" : id;
   document.querySelectorAll("#nav [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === nb));
@@ -6673,10 +6673,7 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   if(ac("bandana")){   // v1.5 bandana: başı saran kavisli bant, gölge ve parlaklık, ortada logo, arkada rüzgârda dalgalanan iki uç
     glo("bandana"); const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
     const wv = Math.sin(tt*7 + x*0.05)*1.6 + (air > 5 ? 2 : 0);
-    ctx.fillStyle = bc; ctx.beginPath();   // uçlar
-    ctx.moveTo(x-9, y-112); ctx.quadraticCurveTo(x-15, y-111 + wv*0.4, x-20, y-106 + wv); ctx.lineTo(x-18, y-104 + wv); ctx.quadraticCurveTo(x-13, y-107, x-9, y-108.5); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x-9, y-110.5); ctx.quadraticCurveTo(x-14, y-106, x-17, y-100 - wv*0.6); ctx.lineTo(x-15, y-99 - wv*0.6); ctx.quadraticCurveTo(x-12, y-105, x-8.5, y-108); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x-10.6, y-114); ctx.quadraticCurveTo(x, y-116.5, x+10.6, y-114); ctx.lineTo(x+10.4, y-108.6); ctx.quadraticCurveTo(x, y-111, x-10.4, y-108.6); ctx.closePath(); ctx.fill();   // bant
+    ctx.fillStyle = bc; ctx.beginPath(); ctx.moveTo(x-10.6, y-114); ctx.quadraticCurveTo(x, y-116.5, x+10.6, y-114); ctx.lineTo(x+10.4, y-108.6); ctx.quadraticCurveTo(x, y-111, x-10.4, y-108.6); ctx.closePath(); ctx.fill();   // bant
     /* 11 Ara 2026 (kullanıcı: "puantiyeli ve düz bandananın tasarımı çirkin"): nokta ve logo kalktı. Bandın üst ve alt kenarı arasında şeritler:
        Düz: kumaş gölgesi + üst parlaklık · Çizgili: ortada şerit · Kenarlı: üstte ve altta ince kontrast şerit (eski Puantiyeli). */
     const strip = (t0, t1, col) => { const L = (a, b, t) => a + (b - a)*t; ctx.fillStyle = col; ctx.beginPath();
@@ -6685,8 +6682,6 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
     strip(0.68, 1, "rgba(0,0,0,.2)"); strip(0, 0.2, "rgba(255,255,255,.24)");
     if(bm === 1) strip(0.4, 0.6, dark);   // çizgili
     if(bm === 2){ strip(0.04, 0.24, dark); strip(0.76, 0.96, dark); }   // kenarlı
-    ctx.fillStyle = bc; ctx.beginPath(); ctx.ellipse(x - 10, y - 111, 2.6, 3.1, -0.3, 0, Math.PI*2); ctx.fill();   // arkadaki düğüm
-    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(x - 10.4, y - 110.2, 1.6, 2, -0.3, 0, Math.PI*2); ctx.fill();
     glOff();
   }
   if(role !== "pose" && M && M.street && szNow() === "winter"){   // kış: soğukta nefes buharı
@@ -11093,17 +11088,18 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=41"></script>
-<script src="assets/saha.js?v=41"></script>
-<script src="assets/mac.js?v=41"></script>
-<script src="assets/hediye.js?v=41"></script>
-<script src="assets/elmas_ayakkabi.js?v=41"></script>
-<script src="assets/magaza.js?v=41"></script>
-<script src="assets/yasam.js?v=41"></script>
-<script src="assets/arayuz.js?v=41"></script>
-<script src="assets/giris.js?v=41"></script>
-<script src="assets/kariyer.js?v=41"></script>
-<script src="assets/gece.js?v=41"></script>
-<script src="assets/top.js?v=41"></script>
+<script src="assets/oyuncu.js?v=42"></script>
+<script src="assets/saha.js?v=42"></script>
+<script src="assets/mac.js?v=42"></script>
+<script src="assets/hediye.js?v=42"></script>
+<script src="assets/elmas_ayakkabi.js?v=42"></script>
+<script src="assets/magaza.js?v=42"></script>
+<script src="assets/yasam.js?v=42"></script>
+<script src="assets/arayuz.js?v=42"></script>
+<script src="assets/giris.js?v=42"></script>
+<script src="assets/kariyer.js?v=42"></script>
+<script src="assets/gece.js?v=42"></script>
+<script src="assets/top.js?v=42"></script>
+<script src="assets/smac.js?v=42"></script>
 </body>
 </html>

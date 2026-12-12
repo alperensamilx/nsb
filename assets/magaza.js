@@ -322,8 +322,7 @@
     /* ===== AKSESUAR (sade modeller) ===== */
     ayakkabi: () => lg("a", "#ff7a6b,#e02b2b,#8a0f0f") + lg("so", "#ffffff,#cfd6f0") + floor("#ff4d4d", 46) + bob(body("M18 64 V26 Q19 20 26 20 H42 L47 38 Q64 46 88 51 Q106 54 107 64Z", U("a"), {dy:58}) + p("M82 50 Q104 53 107 64 H76Z", U("so")) + c(31, 36, 7, U("so")) + star5(31, 36.4, 4.6, "#e02b2b")
       + ln("M48 40 l-6 6 M56 44 l-6 6 M64 47 l-6 6 M72 49.5 l-6 6", "#fff", 2.6) + ln("M22 28 Q23 23 28 23 H40", "#fff", 1.4, 'opacity=".6"') + body("M12 64 H108 Q112 76 102 76 H18 Q8 76 12 64Z", U("so"), {dark:0, beg:.8}) + ln("M15 69.6 H108", "#e02b2b", 2), 2, 2.6) + tw(100, 24, 6, .2, "#ffd0d0"),
-    bandana: () => lg("a", "#7cc0ff,#2b6bff,#0d2f8a") + floor("#5aa8ff", 44) + `<g>${at("rotate", "-4 98 46;5 98 46;-4 98 46", 2.4)}${p("M98 46 L116 58 L108 66 L94 52Z", "#1a4fd0")}${p("M96 50 L102 76 L91 72 L90 54Z", U("a"))}</g>`
-      + body("M8 38 Q56 14 100 38 V56 Q56 32 8 56Z", U("a"), {dy:50, dk:.16}) + ln("M10 47 Q56 23 98 47", "#fff", 3) + [28, 46, 64, 82].map((x, i) => star5(x, 37 - Math.sin((x - 8)/92*Math.PI)*10 + 8.6, 3, "#ffc83d")).join("") + c(100, 47, 7, U("a")) + c(98, 45, 2, "#fff", 'opacity=".5"') + tw(20, 22, 5, .5, "#d6e4ff"),
+    bandana: () => lg("a", "#7cc0ff,#2b6bff,#0d2f8a") + floor("#5aa8ff", 44) + body("M8 38 Q56 14 100 38 V56 Q56 32 8 56Z", U("a"), {dy:50, dk:.16}) + ln("M10 47 Q56 23 98 47", "#fff", 3) + [28, 46, 64, 82].map((x, i) => star5(x, 37 - Math.sin((x - 8)/92*Math.PI)*10 + 8.6, 3, "#ffc83d")).join("") + tw(20, 22, 5, .5, "#d6e4ff"),
     bileklik: () => lg("a", "#ffffff,#dfe4f8,#aab3d8", 1, 0) + floor("#8fb4ff", 38) + body("M26 24 Q26 18 60 18 Q94 18 94 24 V66 Q94 74 60 74 Q26 74 26 66Z", U("a"), {dy:68, dk:.12}) + e(60, 24, 34, 9, "#cfd6f0") + e(60, 25.4, 26, 5.4, "#5a6390")
       + ln("M26 42 Q60 54 94 42", "#ff4d6a", 4.4) + ln("M26 50 Q60 62 94 50", "#2b6bff", 4.4) + [34, 44, 54, 66, 76, 86].map((x, i) => ln(`M${x} ${33 + (i % 2)*1.4} v4`, "#aab3d8", 1.6)).join("") + star5(60, 66.6, 3.6, "#ffc83d") + tw(100, 30, 6, .3, "#d6e4ff") + tw(18, 60, 4, 1.4),
     corap: () => { const s = (dx, f, beg) => `<g transform="translate(${dx} 0)">${body("M34 6 H54 V46 Q54 52 60 54 L72 60 Q80 64 76 73 Q72 80 60 77 L42 70 Q33 66 33 56Z", f, {dy:70, dk:.12, beg})}${ln("M34 14 H54", "#ff4d6a", 3.6)}${ln("M34 21 H54", "#2b6bff", 3.6)}${p("M64 56 L72 60 Q80 64 76 73 Q74 76.6 69 77.6 Q68 66 64 56Z", "#c3cdf0")}${p("M36 60 Q36 52 44 52 L46 62 Q40 66 36 60Z", "#c3cdf0", 'opacity=".8"')}</g>`;
@@ -476,6 +475,20 @@
   .mz-ea{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:12px;padding:10px 12px;border:0;border-radius:18px;text-align:left;cursor:pointer;font-family:var(--ui);color:#fff;
     background:radial-gradient(90% 140% at 0 50%,rgba(143,243,255,.26),rgba(143,243,255,0) 60%),linear-gradient(120deg,#2a1466,#161046 55%,#0c1238);
     box-shadow:inset 0 0 0 2px rgba(190,170,255,.5),0 5px 0 #070d28}
+  .mz-vit{margin:0 0 12px;padding:10px 0 10px 12px;border-radius:18px;background:linear-gradient(135deg,#2a1c6e,#3b2aa8 55%,#1d4fd6);box-shadow:inset 0 0 0 2px rgba(190,170,255,.45),0 6px 0 rgba(0,0,0,.25)}
+  .mz-vit header{display:flex;align-items:center;justify-content:space-between;padding-right:12px;margin-bottom:8px}
+  .mz-vit header b{display:flex;align-items:center;gap:6px;font:800 italic 18px/1 var(--display,var(--ui));letter-spacing:.8px;color:#fff}
+  .mz-vit header b img{width:20px;height:20px}
+  .mz-vit header button{border:0;border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.16);color:#fff;font:800 12px/1 var(--ui);cursor:pointer}
+  .mz-vrow{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 4px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .mz-vrow::-webkit-scrollbar{display:none}
+  .mz-vc{flex:none;width:132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 6px 8px;border:0;border-radius:14px;cursor:pointer;font-family:var(--ui);color:#fff;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 26%,#141a44),#0f1438);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 75%,#1b2550)}
+  .mz-vc i{align-self:flex-start;font:800 9.5px/1 var(--ui);font-style:normal;letter-spacing:.6px;text-transform:uppercase;color:var(--tc)}
+  .mz-vc img{width:118px;height:79px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.55))}
+  .mz-vc b{font:800 14px/1.1 var(--ui)}
+  .mz-vc em{display:flex;align-items:center;gap:3px;font:800 12px/1 var(--ui);font-style:normal;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.35)}
+  .mz-vc em img{width:13px;height:13px;filter:none}
   .mz-ea .mz-th{flex:none;display:flex}
   .mz-ea .mz-th img{width:66px;height:44px;margin-right:-24px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
   .mz-ea .mz-th img:last-child{margin-right:0}
@@ -665,11 +678,20 @@
       return tierHead(t, l.length*4, l.reduce((a, i) => a + own(i), 0)) + `<div class="mz-sets">${l.map(i => { const s = SHOES[i], n = own(i);
         return `<button class="mz-set${n === 4 ? " full" : ""}" data-mzset="${i}" style="--tc:${E.TIERS[t].c}"><img src="${E.shoeThumb(i)}" alt=""><b>${s.nm}</b><small>${n === 4 ? T("✓ Takım tamam", "✓ Set complete") : n ? T(`${n}/4 parça`, `${n}/4 pieces`) : T("4 parçalı takım", "4-piece set")}</small><em>${n === 4 ? T("GİY", "WEAR") : gemTx(s.gem)}</em></button>`; }).join("")}</div>`; }).join("");
   }
+  /* 12 Ara 2026 (kullanıcı: "ayakkabılar daha göz önünde olsa, o elmas vitrini dediğim şey"): Tarz sekmesinin en üstünde
+     yana kayan ELMAS VİTRİNİ. En nadir ayakkabılar başta; karta dokununca takımı, TÜMÜ'ne dokununca bütün seri açılır. */
+  function vitrin(){
+    const E = window.EA; if(!(E && typeof window.showGemShoes === "function")) return "";
+    const ids = E.gemIds().slice().sort((a, b) => (SHOES[b].tier || 1) - (SHOES[a].tier || 1) || SHOES[b].gem - SHOES[a].gem), full = i => !!(E.pOwns && E.ALLP && E.ALLP.every(p => E.pOwns(p, SHOES[i].fx)));
+    return `<section class="mz-vit"><header><b><img src="assets/em/gem.png" alt="">${T("ELMAS VİTRİNİ", "GEM SHOWCASE")}</b><button data-mz="ea">${T("TÜMÜ", "ALL")} ›</button></header>
+      <div class="mz-vrow">${ids.map(i => { const s = SHOES[i], R = E.TIERS[s.tier || 1] || E.TIERS[1];
+        return `<button class="mz-vc" data-mzset="${i}" style="--tc:${R.c}"><i>${R.nm}</i><img src="${E.shoeThumb(i)}" alt=""><b>${s.nm}</b><em>${full(i) ? T("✓ SENİN", "✓ YOURS") : gemTx(s.gem)}</em></button>`; }).join("")}</div></section>`;
+  }
   function eaBanner(){
     if(!(window.EA && typeof window.showGemShoes === "function")) return "";
     const ids = window.EA.gemIds(), pick = [ids[ids.length - 1], ids[Math.floor(ids.length/2)], ids[0]].filter(x => x != null);
     return `<button class="mz-ea" data-mz="ea"><span class="mz-th">${pick.map(i => `<img src="${window.EA.shoeThumb(i)}" alt="">`).join("")}</span>
-      <span><b>${T("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</b>${T(`${ids.length} tema · ayakkabı, bandana, bileklik, çorap`, `${ids.length} themes · shoes, headband, wristbands, socks`)}</span><i>›</i></button>`;
+      <span><b>${T("ELMAS SERİSİ", "GEM SERIES")}</b>${T(`${ids.length} tema · ayakkabı, bandana, bileklik, çorap`, `${ids.length} themes · shoes, headband, wristbands, socks`)}</span><i>›</i></button>`;
   }
   function lux(){
     const all = LADS.reduce((a, x) => a.concat(x[1]), []).concat(TOYS, DAILY, COLS.reduce((a, C) => a.concat(C.items.map(x => x[0])), []));
@@ -687,13 +709,16 @@
       const sub = a.shoes ? T(`${(st && st.own || []).length + 1}/${SHOES.length + 1} model`, `${(st && st.own || []).length + 1}/${SHOES.length + 1} models`)
         : a.models ? T(`${a.models.length} model · ${ACC_COLS.length} renk`, `${a.models.length} styles · ${ACC_COLS.length} colors`) : T(`${ACC_COLS.length} renk`, `${ACC_COLS.length} colors`);
       return `<div class="pn white mz-card" data-accopen="${a.id}" role="button" tabindex="0">${stage(a.id, "t-acc", on(a) ? `<span class="mz-flag ok">${T("Takılı", "On")}</span>` : "")}<b>${a.nm}</b><small>${sub}</small>
-        <div class="mz-act"><span class="btn ${owned ? "primary" : "green"} sm">${owned ? T("DOLABI AÇ", "OPEN") : fmt(a.price)}</span></div></div>`; }).join("");
+        <div class="mz-act"><span class="btn ${owned ? "primary" : "green"} sm">${owned ? T("DOLABI AÇ", "OPEN") : fmt(a.price)}</span></div></div>`; });
+    { const si = ACC.findIndex(a => a.shoes); if(si > 0) cards.unshift(cards.splice(si, 1)[0]); }   // 12 Ara 2026 (kullanıcı: "ayakkabılar daha göz önünde olsa"): ayakkabı ilk kart
+    const dunk = window.SMAC ? `<div class="pn white mz-card" data-dkopen="1" role="button" tabindex="0"><div class="mz-stage t-acc">${window.SMAC.thumb("spin", 84)}</div><b>${T("Smaç Türleri", "Dunk Styles")}</b><small>${window.SMAC.own()}/${window.SMAC.LIST.length} ${T("açık", "unlocked")}</small>
+      <div class="mz-act"><span class="btn primary sm">${T("SEÇ", "PICK")}</span></div></div>` : "";
     const ball = `<div class="pn white mz-card" data-act="balls" role="button" tabindex="0"><div class="mz-stage t-acc">${ballSvg(ballSkin(), 64)}</div><b>${T("Top Deseni", "Ball Skin")}</b><small>${S.balls.own.length}/${BALLS.length} ${T("açık", "unlocked")}</small>
       <div class="mz-act"><span class="btn primary sm">${T("SEÇ", "PICK")}</span></div></div>`;
-    return `<section class="mz-style"><canvas id="mzPv" width="300" height="330"></canvas><div><small>${T("TARZIN", "YOUR STYLE")}</small><b>+%${pct} <span>${T("taraftar", "fans")}</span></b>
+    return `${vitrin()}<section class="mz-style"><canvas id="mzPv" width="300" height="330"></canvas><div><small>${T("TARZIN", "YOUR STYLE")}</small><b>+%${pct} <span>${T("taraftar", "fans")}</span></b>
       <p>${T("Üstündekiler maç sonu taraftar kazancını artırır ve maçta oyuncunda görünür.", "What you wear adds to the fans you win after a game and shows on your player.")}</p>
       <div class="mz-dots">${ACC.map(a => `<span class="${on(a) ? "on" : ""}">${artImg(a.id)}</span>`).join("")}</div></div></section>
-      ${tierHead(0)}<div class="mz-grid">${cards}${ball}</div>${tierList()}`;
+      ${tierHead(0)}<div class="mz-grid">${cards.join("")}${ball}${dunk}</div>${tierList()}`;   // 12 Ara 2026 (kullanıcı: "elmas serisi yazan bir şey vardı mağazada, onu geri getirelim")
   }
   /* Sosyal: moral kartı ve ilişki metinleri oyunun çizdiğinden alınır (sevgili durumu, kavga uyarısı oradadır); kartlar vitrine çevrilir. */
   function social(v){

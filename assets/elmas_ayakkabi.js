@@ -841,9 +841,6 @@
     if(!K.fur) [-1, 1].forEach(s => spark(c, s*3.9, -2.4*s, 1.3*TW(t, 2 + s), "#ffffff")); }
   function bigBandana(c, fx, t){
     const K = KIT[fx], wv = Math.sin(t*2.2)*0.9, fill = () => fx === "prizma" ? hueG(c, -24, 0, -10, 14, t) : grad(c, 0, -1, 0, 14, K.g), edge = () => { c.strokeStyle = K.fur ? "#fbf6ea" : K.tr; c.lineWidth = 0.34; c.stroke(); };
-    c.beginPath(); c.moveTo(-12.6, -0.6); c.bezierCurveTo(-17, -0.5 + wv*0.3, -20, 3 + wv, -23.6, 8.4 + wv); c.lineTo(-20.6, 10.5 + wv); c.bezierCurveTo(-18, 5.6 + wv*0.6, -15.5, 3.5, -12.2, 3.7); c.closePath(); c.fillStyle = fill(); c.fill(); edge();   // rüzgârda iki uç
-    c.beginPath(); c.moveTo(-12.4, 1.2); c.bezierCurveTo(-15.6, 4, -17.1, 8 - wv*0.5, -18.7, 13.7 - wv); c.lineTo(-15.4, 14.3 - wv); c.bezierCurveTo(-14.4, 9.6, -13, 6, -10.6, 4.3); c.closePath(); c.fillStyle = fill(); c.fill(); edge();
-    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.moveTo(-12.4, 1.2); c.bezierCurveTo(-14.4, 3, -15.6, 5.4, -16.4, 8); c.lineTo(-14.6, 8.6); c.bezierCurveTo(-13.8, 6.4, -12.6, 5, -10.6, 4.3); c.closePath(); c.fill();
     c.save(); c.beginPath(); c.moveTo(-13.2, -0.9); c.quadraticCurveTo(0, -4.6, 13.2, -0.9); c.lineTo(12.8, 4.7); c.quadraticCurveTo(0, 1.2, -12.8, 4.7); c.closePath(); c.clip();
     cloth(c, fx, -13.3, -4.7, 26.6, 9.5, t, true);
     c.fillStyle = grad(c, 0, -4, 0, 5, ["rgba(255,255,255,.22)", "rgba(255,255,255,0)", "rgba(0,0,0,.24)"]); c.fillRect(-13.3, -4.7, 26.6, 9.5);
@@ -851,11 +848,9 @@
     c.beginPath(); c.moveTo(-13.2, -0.5); c.quadraticCurveTo(0, -4.2, 13.2, -0.5); c.moveTo(-12.8, 4.3); c.quadraticCurveTo(0, 0.8, 12.8, 4.3); c.stroke();
     if(K.fur) for(let i = 0; i < 11; i++){ const u = (i + 0.5)/11, x = -12.6 + u*25.2, q = 4*u*(1 - u); [[-0.6 - 3.6*q, 0.3], [4.2 - 3.4*q, 1.87]].forEach(([y, r], k) => { if((i + k) % 2) return; c.fillStyle = "#1c1024"; c.beginPath(); c.ellipse(x, y, 0.15, 0.36, r, 0, Math.PI*2); c.fill(); }); }
     c.restore();
-    c.beginPath(); c.ellipse(-12.9, 1.7, 2.3, 3, -0.3, 0, Math.PI*2); c.fillStyle = fx === "prizma" ? hueG(c, -15, -1, -10, 5, t) : K.g[1]; c.fill(); edge();   // düğüm
-    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(-13.3, 2.5, 1.4, 1.9, -0.3, 0, Math.PI*2); c.fill();
     kitEmb(c, fx, 0, -0.35, 1.08, t, true); spark(c, 8.6, -2.6, 1.7*TW(t, 0.6), "#ffffff"); spark(c, -6.4, 2.2, 1.4*TW(t, 2.9), "#ffffff"); }
   // parçanın çizim kutusu: [sol, üst, sağ, alt]
-  const PBOX = {bandana:[-24.5, -6, 14.5, 15.5], bileklik:[-13.8, -6.6, 13.8, 7], corap:[-12.5, -14.6, 20.5, 13.6]};
+  const PBOX = {bandana:[-15.5, -8.5, 15.5, 8.5], bileklik:[-13.8, -6.6, 13.8, 7], corap:[-12.5, -14.6, 20.5, 13.6]};
   function artPiece(cv, piece, fx, o){
     o = o || {}; const g = cv.getContext("2d"), w = cv.width, h = cv.height, B = PBOX[piece], t = o.t == null ? performance.now()/1000 : o.t;
     const k = Math.min(w/(B[2] - B[0] + 3), h/(B[3] - B[1] + 2.5))*(o.zoom || 1), cx = w/2 - (B[0] + B[2])/2*k, cy = h/2 - (B[1] + B[3])/2*k;

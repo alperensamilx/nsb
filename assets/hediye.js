@@ -12,14 +12,20 @@
   /* 12 Ara 2026 (kullanıcı: "girişte seçmelerin olmadığı ve 3m elmas 3m altın olan bir link atar mısın test için"): deneme modu.
      ?test=KOD bir kez açılınca o cihazda kalıcı olur (?test=kapat ile kapanır): yeni kariyerde seçmeler atlanır, altın ve elmas 3.000.000'un altına düşmez. */
   const TKEY = "nsb_test", TCODE = "ZQFR33UQX5", q0 = new URLSearchParams(location.search), tq = q0.get("test");
-  if(tq){ try { if(tq === TCODE){ localStorage.setItem(TKEY, TCODE); say("Deneme modu açık: seçmeler yok, 3.000.000 altın ve elmas."); } else { localStorage.removeItem(TKEY); say("Deneme modu kapandı."); } } catch(e){}
+  if(tq){ try { if(tq === TCODE){ localStorage.setItem(TKEY, TCODE); say("Deneme modu açık: seçmeler yok, mağazadaki elmas ve altın paketleri ücretsiz."); } else { localStorage.removeItem(TKEY); say("Deneme modu kapandı."); } } catch(e){}
     q0.delete("test"); const s0 = q0.toString(); location.replace(location.pathname + (s0 ? "?" + s0 : "")); return; }
   let TEST = false; try { TEST = localStorage.getItem(TKEY) === TCODE; } catch(e){}
-  if(TEST){ const N = 3000000, top = () => { if(typeof S !== "undefined" && S){ S.money = Math.max(S.money || 0, N); S.gems = Math.max(S.gems || 0, N); } };
-    const eh = window.enterHub; if(typeof eh === "function") window.enterHub = function(){ top(); return eh.apply(this, arguments); };
+  /* 12 Ara 2026 (kullanıcı: "web sürümünü de öyle güncelleyelim aynı şekilde"): deneme modu artık hazır bakiye vermez; seçmeler atlanır ve
+     aşağıdaki ücretsiz mağaza paketleri açılır (TestFlight'taki gibi). */
+  if(TEST){
     window.tryIntro = function(){ if(typeof S === "undefined" || !S) return; S.tryWait = 0; S.tutAsked = 1; S.help = S.help || {}; ["shot", "three", "drive", "alley", "block"].forEach(k => { S.help[k] = Math.max(1, S.help[k] || 0); });
-      top(); try { save(); renderCareer(); } catch(e){} };
-    try { top(); if(typeof S !== "undefined" && S){ save(); if(typeof renderTop === "function") renderTop(); } } catch(e){} }
+      try { save(); renderCareer(); } catch(e){} }; }
+  /* 12 Ara 2026 (kullanıcı: "TestFlight'ta da 5m elmas 5m altın olsun ... ya da mağazadan sınırsız elmas alabilsinler"): uygulama kabuğu yalnızca
+     TestFlight yapısında window.NSB_TESTFLIGHT verir (App Store sürümünde vermez). O zaman mağazadaki elmas ve altın paketleri ücretsizdir ve
+     istenildiği kadar alınır; ödeme penceresi açılmaz. Oyunun geri kalanı aynıdır. */
+  if(window.NSB_TESTFLIGHT || TEST){ const H = window.HoopIAP || {};
+    window.HoopIAP = { buy: (id, ok) => { try { ok && ok(); } catch(e){} }, price: () => (typeof Lg === "function" ? Lg("ÜCRETSİZ", "FREE") : "ÜCRETSİZ"),
+      owned: id => { try { return !!(H.owned && H.owned(id)); } catch(e){ return false; } }, restore: H.restore ? function(){ return H.restore.apply(H, arguments); } : undefined }; }
   const q = new URLSearchParams(location.search), code = q.get("hediye"); if(!code) return;
   const clean = () => { q.delete("hediye"); const s = q.toString(); location.replace(location.pathname + (s ? "?" + s : "")); };
   const g = CODES[code], KEY = "potaYildizi_v1", FLAG = "nsb_hediye_" + code;

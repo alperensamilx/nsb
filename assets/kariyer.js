@@ -138,6 +138,18 @@
   ${R}.kr-ovr{background:linear-gradient(170deg,var(--t1),var(--tc) 45%,var(--t2));color:#10142e;box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--tc),0 0 14px color-mix(in srgb,var(--tc) 70%,transparent);margin:3px 0 0 3px}
   ${R}.kr-ovr b{text-shadow:0 2px 0 rgba(255,255,255,.4)} ${R}.kr-ovr small{color:#10142e!important}
   ${R}.kr-hero[data-tier] .kr-stage .avatar{bottom:10px}
+  ${R}.kr-hero .tierbar{background:rgba(13,19,48,.85)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 55%,#2a3470)!important;margin:8px 0 0!important}
+  ${R}.kr-hero .tierbar .tb-tx{color:#fff;white-space:normal} ${R}.kr-hero .tierbar .tb-go{color:#fff}
+  ${R}.kr-elo{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:100%;margin:6px 0 0;padding:0;border:0;background:none;cursor:pointer;font-family:var(--ui)}
+  ${R}.kr-elo span{position:relative;min-width:0;padding:5px 1px 4px;text-align:center;background:rgba(13,19,48,.85);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,#1b2550)}
+  ${R}.kr-elo i{display:block;height:5px;margin:0 5px 4px;background:linear-gradient(90deg,var(--c2),var(--c1) 50%,var(--c2))}
+  ${R}.kr-elo b{display:block;font:800 italic 11px/1 var(--display);letter-spacing:.6px;color:var(--c)}
+  ${R}.kr-elo small{display:block;margin-top:3px;font:700 9px/1.05 var(--ui);color:#dfe6ff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  ${R}.kr-elo em{display:block;margin-top:2px;font:800 9.5px/1 var(--display);font-style:normal;color:#8f9ad0}
+  ${R}.kr-elo .lk{opacity:.5} ${R}.kr-elo .lk i{background:#3a4680}
+  ${R}.kr-elo .cur{box-shadow:inset 0 0 0 2px var(--c),0 0 10px color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 22%,#0d1330)}
+  ${R}.kr-elo .cur em{color:#fff}
+  ${R}.kr-elo .ok::after{content:"✔";position:absolute;right:2px;top:1px;font:900 8px/1 var(--ui);color:#2fbf71}
   /* 12 Ara 2026 (kullanıcı: "komple bütün dikdörtgeni bronz, gümüş, altın yapsak"): kartın tamamı seviyenin madeninden */
   ${R}.kr-hero[data-tier]{position:relative;border:0!important;border-image:none!important;padding:11px 11px 10px!important;overflow:hidden;
     background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 16px),linear-gradient(150deg,color-mix(in srgb,var(--t1) 70%,#10142e) 0%,color-mix(in srgb,var(--tc) 62%,#10142e) 28%,color-mix(in srgb,var(--t2) 55%,#0a0d22) 62%,color-mix(in srgb,var(--t2) 30%,#070918) 100%)!important;
@@ -169,7 +181,13 @@
         <div class="kr-sub">${lg ? `<span>${lg}</span>` : ""}${S ? `<span>${T("Sezon", "Season")} <b>${S.season}</b> · ${T("Hafta", "Week")} <b>${S.week}</b></span>` : ""}</div></div>
       <div class="kr-attrs">${attrs}</div>`;
     pc.parentNode.insertBefore(h, pc);
-    { const tb = v.querySelector(".tierbar"); if(tb) h.appendChild(tb); }   // seviye ilerlemesi kartın içine taşınır (dokununca seviye listesi yine açılır)
+    /* 12 Ara 2026 (kullanıcı: "eskisi gibi kartın altında gümüş seviyesine şu kadar kaldı diyen şey olsun, elolar ve ona karşılık gelen ligler gözüksün"):
+       kartın altında sıradaki seviyeye kalan yetenek ve altı seviyenin ligleriyle şeridi. Dokununca seviye listesi açılır. */
+    if(!v.querySelector(".tierbar") && typeof tierBar === "function") h.insertAdjacentHTML("beforeend", tierBar());
+    { const tb = v.querySelector(".tierbar"); if(tb) h.appendChild(tb); }
+    if(typeof TIERS !== "undefined" && typeof LEAGUES !== "undefined" && typeof tierIdx === "function"){ const ci = tierIdx(ovr());
+      h.insertAdjacentHTML("beforeend", `<button class="kr-elo" data-act="tiers">${TIERS.map((t, i) => { const C = TIERC[t.id] || TIERC.bronz, lg = LEAGUES[i] ? LEAGUES[i].name.replace(/ Ligi$| League$/, "") : "";
+        return `<span class="${i < ci ? "ok" : i === ci ? "cur" : "lk"}" style="--c:${C[0]};--c1:${C[1]};--c2:${C[2]}"><i></i><b>${t.nm}</b><small>${lg}</small><em>${t.min}+</em></span>`; }).join("")}</button>`); }   // seviye ilerlemesi kartın içine taşınır (dokununca seviye listesi yine açılır)
     { const go = v.querySelector(".y-go"), pb = go && go.querySelector('.btn[data-act="play"]'), sm = pb && pb.querySelector("small");
       if(go && sm && sm.textContent.trim()){ const n = document.createElement("span"); n.className = "kr-note"; n.textContent = sm.textContent.trim(); go.appendChild(n); }
       /* 12 Ara 2026 (kullanıcı: "Pzt Salı Çar kısmı köşede kaldı, maça çık'ı kaldırınca orayı tekrar tasarla"): hafta şeridi kartın tam genişliğinde.

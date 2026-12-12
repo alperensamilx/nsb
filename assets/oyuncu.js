@@ -35,7 +35,8 @@
     const rn = role !== "pose" && !(pose && (pose.stride || pose.k === "hang")) ? runStep(role + "|" + num + "|" + jersey, x) : null;
     const ra = rn && air <= 5 ? rn.amp : 0, sw = ra ? Math.sin(rn.ph) : 0;
     if(ra > 0.05) y -= Math.abs(Math.cos(rn.ph))*1.8*ra;
-    const legs0 = pose && pose.stride ? [[x - 5, y - 48, x - 18, y - 8], [x + 5, y - 48, x + 14, y - 13]]
+    const legs0 = pose && pose.legs ? pose.legs.map(l => [x + l[0], y + l[1], x + l[2], y + l[3]])   // 12 Ara 2026: smaç türleri bacak duruşunu kendisi verir (Bacak Arası)
+      : pose && pose.stride ? [[x - 5, y - 48, x - 18, y - 8], [x + 5, y - 48, x + 14, y - 13]]
       : ra > 0.05 ? [[x - 5, y - 48, x - 6 + sw*12*ra, y - 4 - Math.max(0, sw)*7*ra], [x + 5, y - 48, x + 6 - sw*12*ra, y - 4 - Math.max(0, -sw)*7*ra]]
       : [[x - 5, y - 48, x - 8 + tuck, y - 4], [x + 5, y - 48, x + 8 - tuck, y - 4 + tuck/2]];
     /* bacaklar: kalça → diz → ayak */
@@ -172,18 +173,14 @@
       c.beginPath(); c.arc(hx - dir*3, hy - 12.4, 3.4, 0, Math.PI*2); c.fill(); }
     if(ac("bandana")){ const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
       const wv = Math.sin(tt*7 + x*0.05)*1.6 + (air > 5 ? 2 : 0);
-      c.fillStyle = bc; c.beginPath();
-      c.moveTo(x - 9, y - 112); c.quadraticCurveTo(x - 15, y - 111 + wv*0.4, x - 20, y - 106 + wv); c.lineTo(x - 18, y - 104 + wv); c.quadraticCurveTo(x - 13, y - 107, x - 9, y - 108.5); c.fill();
-      c.beginPath(); c.moveTo(x - 9, y - 110.5); c.quadraticCurveTo(x - 14, y - 106, x - 17, y - 100 - wv*0.6); c.lineTo(x - 15, y - 99 - wv*0.6); c.quadraticCurveTo(x - 12, y - 105, x - 8.5, y - 108); c.fill();
-      c.beginPath(); c.moveTo(x - 10.6, y - 114); c.quadraticCurveTo(x, y - 116.5, x + 10.6, y - 114); c.lineTo(x + 10.4, y - 108.6); c.quadraticCurveTo(x, y - 111, x - 10.4, y - 108.6); c.closePath(); c.fill();
+      c.fillStyle = bc; c.beginPath(); c.moveTo(x - 10.6, y - 114); c.quadraticCurveTo(x, y - 116.5, x + 10.6, y - 114); c.lineTo(x + 10.4, y - 108.6); c.quadraticCurveTo(x, y - 111, x - 10.4, y - 108.6); c.closePath(); c.fill();   // 12 Ara 2026: düz saç bandı, arkada düğüm ve sarkan uç yok
       const strip = (t0, t1, col) => { const L = (a, b, t) => a + (b - a)*t; c.fillStyle = col; c.beginPath();
         c.moveTo(x - 10.55, L(y - 114, y - 108.6, t0)); c.quadraticCurveTo(x, L(y - 116.5, y - 111, t0), x + 10.55, L(y - 114, y - 108.6, t0));
         c.lineTo(x + 10.45, L(y - 114, y - 108.6, t1)); c.quadraticCurveTo(x, L(y - 116.5, y - 111, t1), x - 10.45, L(y - 114, y - 108.6, t1)); c.closePath(); c.fill(); };
       strip(0.68, 1, "rgba(0,0,0,.2)"); strip(0, 0.2, "rgba(255,255,255,.24)");
       if(bm === 1) strip(0.4, 0.6, dark);
       if(bm === 2){ strip(0.04, 0.24, dark); strip(0.76, 0.96, dark); }
-      c.fillStyle = bc; c.beginPath(); c.ellipse(x - 10, y - 111, 2.6, 3.1, -0.3, 0, Math.PI*2); c.fill();
-      c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath(); c.ellipse(x - 10.4, y - 110.2, 1.6, 2, -0.3, 0, Math.PI*2); c.fill(); }
+      }
     if(role !== "pose" && M && M.street && szNow() === "winter"){
       const ph = ((M.at || 0)*0.75 + (hs % 100)/60) % 1.8;
       if(ph < 0.8){ const q = ph/0.8; c.fillStyle = `rgba(236,242,255,${0.45*(1 - q)})`;
