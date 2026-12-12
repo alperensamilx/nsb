@@ -12,7 +12,10 @@
   if(!window.EA || !window.MZ || !window.AZ || typeof renderShop !== "function" || !EA.pBuy) return;
   const E = window.EA, T = (tr, en) => Lg(tr, en), C0 = "#58b8ff", PCS = ["bandana", "bileklik", "corap"];
   const CATS = [["ayakkabi", () => T("Ayakkabı", "Shoes")], ["bandana", () => T("Bandana", "Headband")], ["bileklik", () => T("Bileklik", "Wristbands")], ["corap", () => T("Çorap", "Socks")],
-    ["top", () => T("Top", "Ball")], ["smac", () => T("Smaç", "Dunk")], ["kutu", () => T("Kutular", "Boxes")]];
+    ["top", () => T("Top", "Ball")], ["smac", () => T("Smaç", "Dunk")], ["dovme", () => T("Dövme", "Tattoo")], ["kutu", () => T("Kutular", "Boxes")]];
+  /* 12 Ara 2026 (kullanıcı: "dövme olsun, birkaç seçenek olsun, maçta kolunda gözüksün"): dövmeler S.acc.dovme = {own:[..], on, k}; desenler oyuncu.js DOVME */
+  const dv = () => { const a = S.acc.dovme = S.acc.dovme || {own:[], on:false, k:""}; a.own = a.own || []; return a; };
+  const dvTh = (D, s) => `<svg viewBox="-16 -16 32 32" width="${s}" height="${s}" style="display:block;margin:0 auto"><rect x="-9" y="-16" width="18" height="32" rx="8" fill="${S.skin || "#e0ac7e"}"/><rect x="-9" y="-16" width="5" height="32" rx="2.5" fill="#000" opacity=".1"/><path d="${D.d}" transform="scale(${.82*(D.z || 1)})" fill-rule="${D.eo ? "evenodd" : "nonzero"}" ${D.st ? `fill="none" stroke="${D.col || "#1d2a44"}" stroke-width="2.2" stroke-linecap="round"` : `fill="${D.col || "#1d2a44"}"`} opacity=".86"/></svg>`;
   let CAT = "ayakkabi", FIL = "all", SEL = null, TRY = {}, ARM = "", POSE = 0, SH = null;
   const dolap = () => SHOP_TAB === "dolap";
   const isKit = st => !!(st && typeof st.c === "string" && st.c.indexOf("ea:") === 0);
@@ -41,6 +44,8 @@
         lock:own || b.gem ? "" : b.how ? b.how() : T(`${si + 1}. sezon sonu`, `After season ${si + 1}`), ds:T("Kendi efekti, izi ve basket patlaması var", "Has its own effect, trail and score burst")}; });
     if(cat === "smac" && window.SMAC) return SMAC.LIST.map(x => ({cat, key:x.k, nm:x.nm(), html:s => SMAC.thumb(x.k, s), R:{c:x.gem >= 1000 ? E.TIERS[4].c : x.gem >= 700 ? E.TIERS[3].c : x.gem >= 350 ? E.TIERS[2].c : x.gem ? E.TIERS[1].c : C0, nm:""},
       own:dk().own.includes(x.k), worn:dk().own.includes(x.k) && !dk().off.includes(x.k), gem:x.gem, ds:x.ds(), multi:true}));
+    if(cat === "dovme" && window.DOVME){ const a = dv(); return DOVME.map(D => ({cat, key:D.k, nm:T(D.tr, D.en), html:s => dvTh(D, s), R:{c:D.gem >= 250 ? E.TIERS[3].c : D.gem ? E.TIERS[2].c : C0, nm:""}, own:a.own.includes(D.k), worn:!!a.on && a.k === D.k, gem:D.gem || 0, coin:D.coin || 0,
+      ds:T("Ön kolunda, bileğinin üstünde; maçta ve her yerde görünür", "On your forearm above the wrist; shows in games and everywhere")})); }
     return [];
   }
   // 12 Ara 2026: günün fırsatı / haftanın takımı indirimi (etkinlik.js) fiyatın üstüne işlenir
@@ -55,6 +60,7 @@
     PCS.forEach(c => { const v = TRY[c]; if(v == null) return; const a = p[c] || {};
       if(v === "plain"){ const pc = a.pc || (a.c != null && !isKit(a) ? a : null); p[c] = pc ? {...a, on:true, c:pc.c, m:pc.m || 0, tc:pc.tc} : {...a, on:true, c:2, m:0, tc:teamColors(S.team)[0]}; }
       else p[c] = {...a, on:true, c:v, m:0, tc:E.KIT[v.slice(3)].a}; });
+    if(TRY.dovme != null) p.dovme = {...(p.dovme || {}), on:true, k:TRY.dovme};
     return p;
   }
   const fansOf = acc => { const o = S.acc; S.acc = acc; try{ return Math.round(accFans()*100); } finally { S.acc = o; } };
@@ -94,12 +100,12 @@
       </div></section>`;
   }
   function chips(){
-    const l = dolap() ? CATS.slice(0, 6) : CATS;
+    const l = dolap() ? CATS.slice(0, 7) : CATS;
     return `<div class="m2-chips">${l.map(([k, nm]) => { const a = k === "kutu" ? [] : items(k), n = k === "kutu" ? 3 : dolap() ? a.filter(x => x.own).length : a.length;
       return `<button class="${CAT === k ? "on" : ""}" data-m2cat="${k}">${nm()} <i>${n}</i></button>`; }).join("")}</div>`;
   }
   function filters(list){
-    if(dolap() || CAT === "top" || CAT === "smac" || CAT === "kutu") return "";
+    if(dolap() || CAT === "top" || CAT === "smac" || CAT === "dovme" || CAT === "kutu") return "";
     const F = [["all", T("Tümü", "All"), ""], ["own", T("Sende", "Owned") + " " + list.filter(x => x.own).length, ""], ["0", T("Sıradan", "Common"), C0]].concat([1, 2, 3, 4].map(t => [String(t), E.TIERS[t].nm.charAt(0) + E.TIERS[t].nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR"), E.TIERS[t].c]));
     return `<div class="m2-fil">${F.map(([k, t, c]) => `<button class="${FIL === k ? "on" : ""}" data-m2fil="${k}" ${c ? `style="--c:${c}"` : ""}>${t}</button>`).join("")}</div>`;
   }
@@ -129,7 +135,7 @@
     if(dolap() && CAT === "kutu") CAT = "ayakkabi";
     let list = CAT === "kutu" ? [] : items(CAT);
     if(dolap()) list = list.filter(x => x.own);
-    else if(FIL === "own") list = list.filter(x => x.own); else if(FIL !== "all" && !(CAT === "top" || CAT === "smac")) list = list.filter(x => String(x.R.t) === FIL);
+    else if(FIL === "own") list = list.filter(x => x.own); else if(FIL !== "all" && !(CAT === "top" || CAT === "smac" || CAT === "dovme")) list = list.filter(x => String(x.R.t) === FIL);
     const all = CAT === "kutu" ? [] : items(CAT);
     const grid = CAT === "kutu" ? `<div id="m2box"></div>`
       : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Tarz</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Style</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
@@ -153,6 +159,7 @@
       if(it.plain){ if(isKit(a) && a.pc) Object.assign(a, {on:true, c:a.pc.c, m:a.pc.m || 0, tc:a.pc.tc}); else a.on = true; }
       else E.pWear(it.cat, it.fx); }
     else if(it.cat === "top") S.balls.on = it.key;
+    else if(it.cat === "dovme") Object.assign(dv(), {on:true, k:it.key});
     else if(it.cat === "smac"){ const d = dk(), i = d.off.indexOf(it.key);
       if(i >= 0) d.off.splice(i, 1); else { if(d.own.filter(k => !d.off.includes(k)).length <= 1){ toast(T("En az bir smaç açık kalmalı.", "At least one dunk must stay on."), "bad"); return; } d.off.push(it.key); } }
     delete TRY[it.cat]; try{ SFX.tap(); }catch(e){} done();
@@ -173,6 +180,8 @@
     else if(it.plain){ S.money -= it.coin; const a = S.acc[it.cat] = S.acc[it.cat] || {}; Object.assign(a, {on:true, m:0, c:2, tc:teamColors(S.team)[0]}); delete a.pc;
       addNews("👟", () => Lg(`${it.nm} aldın.`, `You bought ${it.nm}.`)); ok(T(`<b>${it.nm}</b> artık senin!`, `<b>${it.nm}</b> is yours!`)); }
     else if(it.cat === "top"){ if(!gemSpend(it.gem)) return; S.balls.own.push(it.key); S.balls.on = it.key; ok(T(`🏀 <b>${it.nm}</b> top deseni senin!`, `🏀 <b>${it.nm}</b> ball skin unlocked!`)); }
+    else if(it.cat === "dovme"){ if(it.gem){ if(!gemSpend(it.gem)) return; } else S.money -= it.coin; const a = dv(); a.own.push(it.key); Object.assign(a, {on:true, k:it.key});
+      addNews("✨", () => Lg(`${it.nm} dövmesi yaptırdın.`, `You got the ${it.nm} tattoo.`)); ok(T(`<b>${it.nm}</b> dövmen hazır: maçta kolunda görünecek!`, `Your <b>${it.nm}</b> tattoo is done: it shows on your arm in games!`)); }
     else if(it.cat === "smac"){ if(!gemSpend(it.gem)) return; dk().own.push(it.key); ok(T(`💥 <b>${it.nm}</b> smacı senin!`, `💥 <b>${it.nm}</b> dunk unlocked!`)); }
   }
   function pick(it){

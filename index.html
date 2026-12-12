@@ -1423,7 +1423,7 @@ if(ok||new URLSearchParams(location.search).get("test")===C)return;document.docu
 const LANG_KEY = "potaYildizi_lang", VERSION = "v1.0";   // 10 Ara 2026: mağazadaki sürümle aynı (App Store ve Google Play 1.0)
 let LANG = "tr";
 try{ if(localStorage.getItem(LANG_KEY) === "en") LANG = "en"; }catch(e){}
-const Lg = (tr, en) => LANG === "en" ? en : tr;
+const Lg = (tr, en) => { const v = LANG === "en" ? en : tr; return window.LgF ? window.LgF(v) : v; };   // LgF: kadin.js
 const TEAM_EN = {"Mahalle Kartalları":"Block Eagles","Sokak Kurtları":"Street Wolves","Park Şimşekleri":"Park Lightning","Köprüaltı Boğaları":"Bridge Bulls",
   "Çarşı Tilkileri":"Bazaar Foxes","Liman Yunusları":"Harbor Dolphins","Sahil Fırtınası":"Coast Storm","Dağ Kartalları":"Mountain Eagles","Ova Atları":"Plains Stallions",
   "Nehir Kaplanları":"River Tigers","Vadi Ayıları":"Valley Bears","Göl Martıları":"Lake Gulls","Demir Yumruk":"Iron Fist","Kızıl Yıldız":"Red Star","Gece Baykuşları":"Night Owls",
@@ -11091,23 +11091,24 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=47"></script>
-<script src="assets/saha.js?v=47"></script>
-<script src="assets/mac.js?v=47"></script>
-<script src="assets/hediye.js?v=47"></script>
-<script src="assets/elmas_ayakkabi.js?v=47"></script>
-<script src="assets/magaza.js?v=47"></script>
-<script src="assets/yasam.js?v=47"></script>
-<script src="assets/arayuz.js?v=47"></script>
-<script src="assets/giris.js?v=47"></script>
-<script src="assets/kariyer.js?v=47"></script>
-<script src="assets/gece.js?v=47"></script>
-<script src="assets/top.js?v=47"></script>
-<script src="assets/smac.js?v=47"></script>
-<script src="assets/yenile.js?v=47"></script>
-<script src="assets/magaza2.js?v=47"></script>
-<script src="assets/etkinlik.js?v=47"></script>
-<script src="assets/mahalle33.js?v=47"></script>
-<script src="assets/zorluk.js?v=47"></script>
+<script src="assets/oyuncu.js?v=48"></script>
+<script src="assets/saha.js?v=48"></script>
+<script src="assets/mac.js?v=48"></script>
+<script src="assets/hediye.js?v=48"></script>
+<script src="assets/elmas_ayakkabi.js?v=48"></script>
+<script src="assets/magaza.js?v=48"></script>
+<script src="assets/yasam.js?v=48"></script>
+<script src="assets/arayuz.js?v=48"></script>
+<script src="assets/giris.js?v=48"></script>
+<script src="assets/kariyer.js?v=48"></script>
+<script src="assets/gece.js?v=48"></script>
+<script src="assets/top.js?v=48"></script>
+<script src="assets/smac.js?v=48"></script>
+<script src="assets/yenile.js?v=48"></script>
+<script src="assets/magaza2.js?v=48"></script>
+<script src="assets/etkinlik.js?v=48"></script>
+<script src="assets/mahalle33.js?v=48"></script>
+<script src="assets/zorluk.js?v=48"></script>
+<script src="assets/kadin.js?v=48"></script>
 </body>
 </html>

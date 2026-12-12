@@ -49,7 +49,8 @@
     if(G.passes > 0){ const fr = ms.filter(q => A(tm, q.x) < 300), to = (fr.length ? fr : ms)[Math.floor(rnd()*(fr.length || ms.length))]; G.passes--; pass(h, to, rnd() < .09); return; }
     if(a > 105 && rnd() < .5){ G.drive = true; G.next = G.clock + 2.2; h.tz = rnd() < .5 ? .3 : -.3; } else shoot(h, false);
   }
-  function step(dt){ G.time += dt; G.clock += dt; const tm = G.off, b = G.ball, h = G.holder != null ? P[G.holder] : null;
+  /* 12 Ara 2026 (kullanıcı: "saha yenilendikçe çocuklar zıplayıp sevinsin"): kutlama sürerken oyun durur, altı çocuk sırayla zıplar (yenile.js başlatır) */
+  function step(dt){ if(G.party > G.time){ G.time += dt; return; } G.time += dt; G.clock += dt; const tm = G.off, b = G.ball, h = G.holder != null ? P[G.holder] : null;
     /* kararlar */
     if(h && G.st === "play" && grounded(h)){ if(G.drive){ if(A(tm, h.x) < 62) shoot(h, true); else if(G.clock >= G.next) shoot(h, false); } else if(G.clock >= G.next) decide(h); }
     if(h && G.st === "shot" && G.time >= G.rel) release(h);
@@ -93,9 +94,10 @@
       else if(f && f.to === p.k && f.t/f.dur > .45) pose = {k:"grab", tx:lx, ty:ly};   // gelen pasa ya da ribaunda uzanır
       else if(p.up && air) pose = {k:"up"};
       else if(p.cheer > G.time) pose = {k:"fist"};
+      let hop = 0; if(G.party > G.time){ const u = (G.time*1.9 + p.k*.31) % 1; hop = Math.sin(Math.PI*Math.min(1, u/.62))*(20 + (p.k % 3)*5)*Math.min(1, (G.party - G.time)/.5); pose = {k:(Math.floor(G.time*1.9 + p.k*.31) + p.k) % 2 ? "cheer" : "up"}; }
       else if(h && p.tm !== G.off && man(p.k) === h.k && !air) pose = {k:"guard"};
       ctx.save(); ctx.translate(p.x, y0); ctx.scale(s*p.face, s); ctx.translate(-p.x, -FLOOR);
-      drawPerson(p.x, FLOOR - p.jump/s, K.j, K.s, "mate", "", K.sh, undefined, FLOOR, pose); ctx.restore(); });
+      drawPerson(p.x, FLOOR - (p.jump + hop)/s, K.j, K.s, "mate", "", K.sh, undefined, FLOOR, pose); ctx.restore(); });
   }
   let last = null;
   window.drawKidsGame = function(t){
@@ -103,5 +105,5 @@
     const n = Math.max(1, Math.ceil(dt/.02)); for(let i = 0; i < n && dt > 0; i++) step(dt/n);
     draw();
   };
-  window.__kids = {G, P, step};
+  window.__kids = {G, P, step, party:sec => { G.party = G.time + (sec || 6); }};
 })();

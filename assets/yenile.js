@@ -80,6 +80,7 @@
       if(cLv != null && lv > cLv){ const oldLv = cLv, off = document.createElement("canvas"); off.width = cv.width; off.height = cv.height;
         try{ const lit = oldLv >= 4; scenePreview(off, {v:0, wx:"clear", lv:oldLv, fans:true, y0:126, full:true, hour:lit ? 20.1 : 18.6, tod:lit ? "night" : "evening", kids:true, dt:0.066}); }catch(e){}
         const fin = after; after = null;
+        try{ if(window.__kids && __kids.party) __kids.party(7); }catch(e){}   // 12 Ara 2026: yenilenen sahada çocuklar zıplayıp sevinir (mahalle33.js)
         reveal(cv.parentElement, cv, (g, w, h) => g.drawImage(off, 0, 0, w, h), T("YENİLENDİ!", "RENOVATED!"), COURT_UP[lv - 1].nm(), fin); }
       else if(after){ const f = after; after = null; f(); }
       cLv = lv; }

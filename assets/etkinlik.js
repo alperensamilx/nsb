@@ -189,7 +189,85 @@
     const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); }catch(e){} a.remove(); }
   const KT = { bronz:[["#a9683a", "#6b3a1d", "#2a170c"], "#d08a55", "#ffd2a8", "#8a4f26"], gumus:[["#a3afc8", "#4d5874", "#1b2033"], "#dfe7f2", "#ffffff", "#93a0bd"], altin:[["#f2c14e", "#8a6212", "#2e2105"], "#ffcf40", "#fff1a8", "#d1930c"],
     platin:[["#bfeee8", "#3f8f93", "#0c2a30"], "#5fe0d8", "#c8fff8", "#1f9a96"], elmas:[["#9fd4ff", "#5a4dff", "#1a0838"], "#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane:[["#ffd36b", "#ff6a2a", "#2a0208"], "#ff6a4a", "#ffc0a0", "#c8281a"] };
-  function kart(){   // Kariyer'deki maden kartın paylaşılabilir resmi
+  /* 12 Ara 2026 (kullanıcı: "kariyerini görebileceğin bir yer olsun; toplam sayıların, üçlüklerin falan gözüktüğü, arkadaşlarla paylaşmalık; yeteneklerin de gözüksün"):
+     kart(true) = KARİYERİM: aynı kartın uzun hâli, altında on iki kariyer istatistiği ve kupa/rozet satırı. */
+  /* 12 Ara 2026 (kullanıcı: "istatistik ekranını beğenmedim, çok basit oldu"): KARİYERİM baştan çizildi. Uzun, koyu bir poster:
+     oyuncu ve yetenek, yetenek ağı (beşgen) + çubuklar, kariyer toplamları, bu sezonun halkaları, lig yolculuğu, kupalar. */
+  function kariyer(){
+    const W = 720, H = 1560, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), m = me(), [tid, tnm] = tierOf(m.o), K = KT[tid] || KT.bronz, tc = K[1], t1 = K[2], t2 = K[3];
+    const [c1, c2] = teamColors(S.team), c = S.career || {}, t = S.tstats || {}, ss = S.seasonStats || {}, gN = c.g || 0, en = LANG === "en";
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const FF = getComputedStyle(document.body).fontFamily, F = (px, w, it) => `${it ? "italic " : ""}${w || 800} ${px}px ${FF}`, up = v => String(v).toLocaleUpperCase(en ? "en-US" : "tr-TR");
+    const fit = (tx, px, max, w, it) => { g.font = F(px, w, it); while(g.measureText(tx).width > max && px > 12){ px -= 1; g.font = F(px, w, it); } };
+    const tx = (s0, x, y, px, col, al, w, it, max) => { g.textAlign = al || "left"; g.fillStyle = col; if(max) fit(s0, px, max, w, it); else g.font = F(px, w, it); g.fillText(s0, x, y); };
+    const dec = v => v.toFixed(1).replace(".", en ? "." : ",");
+    const panel = (x, y, w, h, r) => { rr(x, y, w, h, r || 18); g.fillStyle = "rgba(255,255,255,.055)"; g.fill(); g.strokeStyle = "rgba(255,255,255,.09)"; g.lineWidth = 1.5; g.stroke(); };
+    const sec = (y, s0) => { g.fillStyle = tc; rr(40, y - 17, 6, 22, 3); g.fill(); tx(s0, 56, y, 22, "#fff", "left", 800); const w = g.measureText(s0).width; const lg = g.createLinearGradient(70 + w, 0, 680, 0); lg.addColorStop(0, tc + "88"); lg.addColorStop(1, tc + "00"); g.fillStyle = lg; g.fillRect(70 + w, y - 8, 610 - w, 2); };
+    /* zemin */
+    g.save(); rr(0, 0, W, H, 36); g.clip();
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#141b52"); bg.addColorStop(.45, "#0b1034"); bg.addColorStop(1, "#05071a"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const g1 = g.createRadialGradient(140, 120, 10, 140, 120, 560); g1.addColorStop(0, c1 + "66"); g1.addColorStop(1, c1 + "00"); g.fillStyle = g1; g.fillRect(0, 0, W, 700);
+    const g2 = g.createRadialGradient(660, 60, 10, 660, 60, 420); g2.addColorStop(0, tc + "44"); g2.addColorStop(1, tc + "00"); g.fillStyle = g2; g.fillRect(0, 0, W, 520);
+    g.strokeStyle = "rgba(255,255,255,.028)"; g.lineWidth = 2; for(let x = -H; x < W + H; x += 26){ g.beginPath(); g.moveTo(x, H); g.lineTo(x + H*.5, 0); g.stroke(); }
+    g.fillStyle = c1; g.beginPath(); g.moveTo(0, 0); g.lineTo(230, 0); g.lineTo(0, 150); g.closePath(); g.globalAlpha = .5; g.fill(); g.globalAlpha = 1;
+    g.restore(); rr(3, 3, W - 6, H - 6, 34); const bd = g.createLinearGradient(0, 0, W, H); bd.addColorStop(0, t1); bd.addColorStop(.5, t2); bd.addColorStop(1, t1); g.strokeStyle = bd; g.lineWidth = 5; g.stroke();
+    /* oyuncu */
+    rr(40, 40, 250, 340, 24); g.fillStyle = t1; g.fill(); g.save(); rr(45, 45, 240, 330, 20); g.clip();
+    const sg = g.createLinearGradient(0, 45, 0, 375); sg.addColorStop(0, "#232c78"); sg.addColorStop(1, "#080b24"); g.fillStyle = sg; g.fillRect(45, 45, 240, 330);
+    const sl = g.createRadialGradient(165, 60, 10, 165, 60, 240); sl.addColorStop(0, "rgba(255,255,255,.4)"); sl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = sl; g.fillRect(45, 45, 240, 330);
+    g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(165, 352, 70, 10, 0, 0, Math.PI*2); g.fill();
+    const old = ctx; ctx = g; try{ g.save(); g.translate(165 - 80*1.8, 76); g.scale(1.8, 1.8); drawPerson(80, 152, c1, S.skin, "pose", String(S.num), c2, S.acc, 152); g.restore(); }catch(e){ try{ g.restore(); }catch(_){} } finally { ctx = old; }
+    g.restore(); tx("#" + S.num, 58, 84, 32, "#fff", "left", 800, true);
+    tx(T("KARİYER KARTI", "CAREER CARD").split("").join(" "), 318, 68, 17, tc, "left", 800);
+    g.shadowColor = "rgba(0,0,0,.5)"; g.shadowOffsetY = 4; tx(up(m.n), 316, 128, 60, "#fff", "left", 800, true, 366); g.shadowOffsetY = 0; g.shadowColor = "transparent";
+    const tm = ((document.querySelector("#vHub .kr-team") || {}).textContent || "").trim(); tx(tm, 318, 164, 23, t1, "left", 700, false, 362);
+    let cx = 318; [LEAGUES[S.league] ? LEAGUES[S.league].name : "", T("Sezon ", "Season ") + S.season].forEach(s0 => { if(!s0) return; g.font = F(19, 800); const w = Math.min(230, g.measureText(s0).width + 24); rr(cx, 184, w, 38, 10); g.fillStyle = "rgba(255,255,255,.1)"; g.fill(); tx(s0, cx + 12, 210, 19, "#fff", "left", 800, false, w - 20); cx += w + 8; });
+    /* yetenek rozeti */
+    rr(318, 244, 170, 136, 20); const og = g.createLinearGradient(318, 244, 488, 380); og.addColorStop(0, t1); og.addColorStop(.5, tc); og.addColorStop(1, t2); g.fillStyle = og; g.fill();
+    tx(String(m.o), 403, 332, 92, "#10142e", "center", 800, true); tx(up(tnm) + " · " + T("YETENEK", "SKILL"), 403, 364, 16, "#10142e", "center", 800, false, 150);
+    [[T("TARAFTAR", "FANS"), fmtM(m.f)], [T("MİLLİ MAÇ", "NATIONAL CAPS"), (S.nat && S.nat.caps) || 0]].forEach(([l, v], i) => { panel(500, 244 + i*71, 180, 65, 16); tx(String(v), 590, 244 + i*71 + 36, 30, "#ffd15c", "center", 800, false, 160); tx(l, 590, 244 + i*71 + 56, 14, "#c3ccf5", "center", 800); });
+    /* yetenekler: ağ + çubuklar */
+    sec(432, T("YETENEKLER", "SKILLS"));
+    const SK = [["sut", T("ŞUT", "SHOT"), "#ff8a3d"], ["ucluk", T("ÜÇLÜK", "THREE"), "#a57bff"], ["pas", T("PAS", "PASS"), "#58b0ff"], ["savunma", T("SAVUNMA", "DEFENCE"), "#3fd08a"], ["hiz", T("HIZ", "SPEED"), "#ffd23d"]], sv = SK.map(([k]) => Math.round((S.skills || {})[k] || 0));
+    panel(40, 452, 640, 270, 22); const RX = 190, RY = 596, RR = 96, pt = (i, r) => [RX + Math.sin(i*Math.PI*2/5)*r, RY - Math.cos(i*Math.PI*2/5)*r];
+    [.25, .5, .75, 1].forEach(q => { g.beginPath(); for(let i = 0; i < 5; i++){ const [x, y] = pt(i, RR*q); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.strokeStyle = q === 1 ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.12)"; g.lineWidth = 1.5; g.stroke(); });
+    for(let i = 0; i < 5; i++){ const [x, y] = pt(i, RR); g.beginPath(); g.moveTo(RX, RY); g.lineTo(x, y); g.strokeStyle = "rgba(255,255,255,.1)"; g.stroke(); }
+    g.beginPath(); sv.forEach((v, i) => { const [x, y] = pt(i, RR*Math.max(.08, Math.min(1, v/99))); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fillStyle = tc + "55"; g.fill(); g.strokeStyle = t1; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+    sv.forEach((v, i) => { const [x, y] = pt(i, RR*Math.max(.08, Math.min(1, v/99))); g.beginPath(); g.arc(x, y, 5, 0, Math.PI*2); g.fillStyle = SK[i][2]; g.fill(); const [lx, ly] = pt(i, RR + 22); tx(SK[i][1].slice(0, 3), lx, ly + 6, 15, "#c3ccf5", "center", 800); });
+    SK.forEach(([k, l, col], i) => { const y = 492 + i*44, v = sv[i]; tx(l, 360, y, 17, "#dfe6ff", "left", 800); tx(String(v), 656, y + 2, 26, col, "right", 800);
+      rr(360, y + 10, 296, 10, 5); g.fillStyle = "rgba(255,255,255,.1)"; g.fill(); rr(360, y + 10, Math.max(10, 296*Math.min(1, v/99)), 10, 5); const bg2 = g.createLinearGradient(360, 0, 656, 0); bg2.addColorStop(0, col + "99"); bg2.addColorStop(1, col); g.fillStyle = bg2; g.fill(); });
+    /* kariyer toplamları */
+    sec(766, T("KARİYER", "CAREER"));
+    [[T("TOPLAM SAYI", "TOTAL POINTS"), fmtM(c.pts || 0), "#ffd15c"], [T("MAÇ", "GAMES"), gN, "#fff"], [T("GALİBİYET", "WINS"), c.w || 0, "#3fd08a"]].forEach(([l, v, col], i) => { const x = 40 + i*218; panel(x, 786, 204, 124, 20);
+      rr(x, 786, 204, 6, 3); g.fillStyle = col; g.fill(); tx(String(v), x + 102, 858, 62, col, "center", 800, true, 186); tx(l, x + 102, 892, 16, "#c3ccf5", "center", 800); });
+    [[T("ASİST", "ASSISTS"), c.ast || 0, "#58b0ff"], [T("ÜÇLÜK", "THREES"), t.threes || 0, "#a57bff"], [T("SMAÇ", "DUNKS"), t.dunks || 0, "#ff6a4a"], [T("TOP ÇALMA", "STEALS"), t.steals || 0, "#3fd08a"], [T("BLOK", "BLOCKS"), t.blocks || 0, "#5fe0d8"], [T("EN İYİ MAÇ", "BEST GAME"), c.best || 0, "#ffd15c"]]
+      .forEach(([l, v, col], i) => { const x = 40 + i*108.4; panel(x, 922, 98, 92, 16); tx(fmtM(v), x + 49, 964, 34, col, "center", 800, false, 86); tx(l, x + 49, 996, 13, "#c3ccf5", "center", 800, false, 88); });
+    /* bu sezon: halkalar */
+    sec(1058, T("BU SEZON", "THIS SEASON") + " · " + (ss.g || 0) + " " + T("maç", "games"));
+    panel(40, 1078, 640, 170, 22);
+    const sg0 = ss.g || 0, ppg = sg0 ? ss.pts/sg0 : 0, pct = ss.att ? ss.made/ss.att : 0, avg = sg0 ? ss.ratingSum/sg0 : 0, wr = sg0 ? ss.w/sg0 : 0;
+    [[T("MAÇ BAŞI SAYI", "POINTS / GAME"), sg0 ? dec(ppg) : "-", ppg/30, "#ff8a3d"], [T("ŞUT İSABETİ", "SHOOTING"), ss.att ? "%" + Math.round(pct*100) : "-", pct, "#a57bff"], [T("MAÇ NOTU", "RATING"), sg0 ? dec(avg) : "-", avg/10, "#58b0ff"], [T("GALİBİYET", "WIN RATE"), sg0 ? "%" + Math.round(wr*100) : "-", wr, "#3fd08a"]]
+      .forEach(([l, v, q, col], i) => { const x = 120 + i*160, y = 1146; g.lineWidth = 11; g.lineCap = "round"; g.strokeStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.arc(x, y, 46, 0, Math.PI*2); g.stroke();
+        if(q > 0){ g.strokeStyle = col; g.beginPath(); g.arc(x, y, 46, -Math.PI/2, -Math.PI/2 + Math.PI*2*Math.max(.02, Math.min(1, q))); g.stroke(); }
+        tx(String(v), x, y + 11, 30, "#fff", "center", 800, false, 74); tx(l, x, y + 80, 14, "#c3ccf5", "center", 800, false, 150); });
+    /* lig yolculuğu */
+    sec(1292, T("LİG YOLCULUĞU", "LEAGUE JOURNEY"));
+    const LX = i => 80 + i*112, LY = 1336; g.lineCap = "round"; g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(LX(0), LY); g.lineTo(LX(5), LY); g.stroke();
+    if(S.league > 0){ g.strokeStyle = tc; g.beginPath(); g.moveTo(LX(0), LY); g.lineTo(LX(S.league), LY); g.stroke(); }
+    LEAGUES.forEach((L, i) => { const on = i <= S.league, cur = i === S.league; if(cur){ const gl = g.createRadialGradient(LX(i), LY, 2, LX(i), LY, 34); gl.addColorStop(0, tc + "aa"); gl.addColorStop(1, tc + "00"); g.fillStyle = gl; g.fillRect(LX(i) - 34, LY - 34, 68, 68); }
+      g.beginPath(); g.arc(LX(i), LY, cur ? 17 : 12, 0, Math.PI*2); g.fillStyle = on ? (cur ? t1 : tc) : "#1b2152"; g.fill(); g.strokeStyle = on ? "#10142e" : "rgba(255,255,255,.2)"; g.lineWidth = 2; g.stroke();
+      tx(String(i + 1), LX(i), LY + (cur ? 7 : 5), cur ? 19 : 14, on ? "#10142e" : "#7f89c0", "center", 800);
+      tx(L.name.replace(/^Kadınlar |^Women's /, ""), LX(i), LY + 44, cur ? 15 : 13, cur ? "#fff" : on ? "#c3ccf5" : "#5d6699", "center", 800, false, 108); });
+    /* kupalar */
+    sec(1424, T("KUPALAR", "TROPHIES"));
+    const AW = typeof AWARDS !== "undefined" ? AWARDS : [], bdN = typeof BADGES !== "undefined" ? BADGES.filter(b => { try{ return b.ok(); }catch(e){ return false; } }).length : 0, bdT = typeof BADGES !== "undefined" ? BADGES.length : 0;
+    AW.slice(0, 5).forEach((A, i) => { const n = (S.trophies || []).filter(x => x.id === A.id).length, x = 40 + i*108.4; panel(x, 1442, 98, 70, 16); g.globalAlpha = n ? 1 : .28; tx(A.ic, x + 30, 1478, 30, "#fff", "center", 800); tx("×" + n, x + 68, 1476, 22, n ? "#ffd15c" : "#c3ccf5", "center", 800); g.globalAlpha = 1; tx(A.nm(), x + 49, 1502, 12, n ? "#fff" : "#7f89c0", "center", 800, false, 90); });
+    panel(582, 1442, 98, 70, 16); tx(bdN + "/" + bdT, 631, 1478, 24, "#ffd15c", "center", 800, false, 88); tx(T("ROZET", "BADGES"), 631, 1502, 12, "#fff", "center", 800);
+    tx("NEXT STAR BASKETBALL", W/2, 1542, 22, "rgba(255,255,255,.75)", "center", 800, true);
+    return cv;
+  }
+  function kart(full){   // Kariyer'deki maden kartın paylaşılabilir resmi
+    if(full) return kariyer();
     const W = 720, H = 800, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), m = me(), [tid, tnm] = tierOf(m.o), K = KT[tid] || KT.bronz, [B, tc, t1, t2] = K;
     const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
     const F = (px, w, it) => `${it ? "italic " : ""}${w || 800} ${px}px ${getComputedStyle(document.body).fontFamily}`, up = t => String(t).toLocaleUpperCase(LANG === "en" ? "en-US" : "tr-TR");
@@ -226,12 +304,12 @@
     g.textAlign = "center"; g.fillStyle = "#fff"; g.font = F(30, 800, true); g.fillText("NEXT STAR BASKETBALL", W/2, 756);
     return cv;
   }
-  function kartShow(){
-    const cv = kart(), url = cv.toDataURL("image/png");
+  function kartShow(full){
+    const cv = kart(full), url = cv.toDataURL("image/png");
     showSheet(`<div class="et-sheet"><img class="et-kart" src="${url}" alt=""><p class="et-how sm">${T("Paylaş düğmesi çalışmazsa resme basılı tutup kaydedebilirsin.", "If sharing doesn't work, press and hold the image to save it.")}</p></div>`,
       [{t:T("PAYLAŞ", "SHARE"), cls:"green", f:() => { try{ cv.toBlob(b => { const f = new File([b], "nsb-kart.png", {type:"image/png"});
         if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:"Next Star Basketball"}).catch(() => {}); else { const a = document.createElement("a"); a.href = url; a.download = "nsb-kart.png"; a.click(); } }); }catch(e){} }}, {t:T("KAPAT", "CLOSE"), cls:"ghost"}],
-      {cls:"dolap", top:`<span class="tag yellow">${T("OYUNCU KARTIM", "MY PLAYER CARD")}</span>`});
+      {cls:"dolap", top:`<span class="tag yellow">${full ? T("KARİYERİM", "MY CAREER") : T("OYUNCU KARTIM", "MY PLAYER CARD")}</span>`});
   }
 
   /* ================= sayfalar ve bağlama ================= */
@@ -257,6 +335,7 @@
       S.dost = (S.dost || []).filter(x => x.n !== f.n); if(S.dost.length >= 30) S.dost.shift(); S.dost.push(f); if(inp) inp.value = ""; save(); toast(T(`<b>${f.n}</b> tabloya eklendi.`, `<b>${f.n}</b> added.`), "good"); }
     else if(d.et === "kod"){ copy(enc(me())); toast(T("Kodun kopyalandı; arkadaşına gönder.", "Code copied; send it to a friend."), "good"); return; }
     else if(d.et === "kart"){ OPEN = null; closeModalNow(); setTimeout(kartShow, 80); return; }
+    else if(d.et === "ozet"){ tap(); kartShow(true); return; }
     else if(d.et === "gc"){ try{ HN.post({t:"gcui"}); }catch(e){} return; }
     repaint();
   });
@@ -268,7 +347,8 @@
     t.insertAdjacentHTML("afterend", `<div class="et-row">
       <button data-et="yol"><span>⭐</span><b>${T("SEZON YOLU", "SEASON PASS")}</b><small>${T("Basamak", "Level")} ${l}/${YL}</small><div class="et-bar"><i style="width:${l < YL ? y.xp - l*YXP : 100}%"></i></div>${yr ? `<i class="n">${yr}</i>` : ""}</button>
       <button data-et="hafta"><span>📋</span><b>${T("GÖREVLER", "QUESTS")}</b><small>${T("Haftalık", "Weekly")} ${dn}/3</small><div class="et-bar"><i style="width:${100*h.q.reduce((s, q) => s + q.p/q.n, 0)/3}%"></i></div>${wr ? `<i class="n">${wr}</i>` : ""}</button>
-      <button data-et="sira"><span>🏅</span><b>${T("SIRALAMA", "RANKING")}</b><small>${(S.dost || []).length ? T(`${(S.dost || []).length} arkadaş`, `${(S.dost || []).length} friends`) : T("Arkadaş ekle", "Add friends")}</small></button></div>`);
+      <button data-et="sira"><span>🏅</span><b>${T("SIRALAMA", "RANKING")}</b><small>${(S.dost || []).length ? T(`${(S.dost || []).length} arkadaş`, `${(S.dost || []).length} friends`) : T("Arkadaş ekle", "Add friends")}</small></button>
+      <button data-et="ozet" class="et-wide"><span>📊</span><div><b>${T("KARİYERİM", "MY CAREER")}</b><small>${T(`${S.career.g || 0} maç · ${fmtM(S.career.pts || 0)} sayı · ${fmtM((S.tstats || {}).threes || 0)} üçlük · paylaş`, `${S.career.g || 0} games · ${fmtM(S.career.pts || 0)} pts · ${fmtM((S.tstats || {}).threes || 0)} threes · share`)}</small></div><u>›</u></button></div>`);
     const row = v.querySelector(".et-row"); try{ row.innerHTML = emoHtml(row.innerHTML); }catch(e){}
   }
   ["renderCareer", "renderHub"].forEach(fn => { const o = window[fn]; if(typeof o === "function") window[fn] = function(){ const r = o.apply(this, arguments); try{ hubRow(); }catch(e){ console.error("[etkinlik]", e); } return r; }; });
@@ -276,6 +356,7 @@
   const css = document.createElement("style");
   css.textContent = `
   .et-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}
+  .et-row button.et-wide{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:9px 12px;text-align:left} .et-row button.et-wide>div{flex:1;min-width:0} .et-row button.et-wide b{margin:0;font-size:14px} .et-row button.et-wide small{margin:3px 0 0;overflow:hidden;text-overflow:ellipsis} .et-row button.et-wide u{text-decoration:none;font:800 22px/1 var(--ui);color:#ffd15c}
   .et-row button{position:relative;padding:9px 6px 8px;border:0;border-radius:14px;background:linear-gradient(180deg,#27318a,#161c5a);box-shadow:inset 0 0 0 2px #3b4ab0,0 4px 0 #070b26;color:#fff;font-family:var(--ui);text-align:center;cursor:pointer;min-width:0}
   .et-row button>span{display:block;font-size:22px;line-height:1.1} .et-row button>span img{width:24px;height:24px}
   .et-row b{display:block;margin-top:3px;font:800 12px/1.1 var(--display,var(--ui));letter-spacing:.3px;white-space:nowrap} .et-row small{display:block;margin:2px 0 5px;font:700 10px/1 var(--ui);color:#c3ccf5;white-space:nowrap}

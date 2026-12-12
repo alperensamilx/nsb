@@ -30,7 +30,7 @@
   const GONE = ["at", "altinAraba", "elmasSaat"];
   const PERF = [[() => T("ANTRENMAN", "TRAINING"), ["top", "sutmak", "kosu", "agirlik", "video", "hoca"]], [() => T("TOPARLANMA VE SAĞLIK", "RECOVERY & HEALTH"), ["yatak", "diyet", "buz", "fizyo"]]];
   const LADS = [[() => T("GARAJ", "GARAGE"), ["araba", "sporaraba", "suv", "hiper"]], [() => T("EV", "HOME"), ["ev", "buyukev", "villa"]], [() => T("TEKNE", "BOATS"), ["yat", "motoryat"]]];
-  const TOYS = ["motor", "jetski", "tablo", "studyo", "salon", "heli", "jet", "ada"];
+  const TOYS = ["motor", "jetski", "tablo", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "heli", "jet", "ada"];
   const DAILY = ["scooter", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
   const SOC = ["kiz", "aile", "dost"];
 
@@ -41,6 +41,12 @@
     {id:"jetski", ic:"🌊", price:16000, fans:140, mo:1, up:80, tr:["Jet Ski", "+140 taraftar, her hafta +1 moral"], en:["Jet Ski", "+140 fans, +1 morale every week"]},
     {id:"studyo", ic:"🎙", price:45000, fans:300, mo:2, tr:["Müzik Stüdyosu", "+300 taraftar, her hafta +2 moral"], en:["Music Studio", "+300 fans, +2 morale every week"]},
     {id:"salon", ic:"🥊", price:90000, fans:450, mo:3, up:600, tr:["Özel Spor Salonu", "+450 taraftar, her hafta +3 moral"], en:["Private Gym", "+450 fans, +3 morale every week"]},
+    /* 12 Ara 2026 (kullanıcı: "mülklerde yazlık olsun, mülklere daha fazla seçenek gelsin") */
+    {id:"kafem", ic:"☕", price:35000, fans:250, mo:1, tr:["Kendi Kafen", "+250 taraftar, her hafta +1 moral"], en:["Your Own Cafe", "+250 fans, +1 morale every week"]},
+    {id:"yazlik", ic:"🏖️", price:60000, fans:350, mo:3, tr:["Yazlık", "Deniz kenarında: +350 taraftar, her hafta +3 moral"], en:["Summer House", "By the sea: +350 fans, +3 morale every week"]},
+    {id:"dagevi", ic:"🏔️", price:110000, fans:500, mo:3, up:300, tr:["Dağ Evi", "+500 taraftar, her hafta +3 moral"], en:["Mountain Cabin", "+500 fans, +3 morale every week"]},
+    {id:"ciftlik", ic:"🌾", price:180000, fans:800, mo:4, up:500, tr:["Çiftlik Evi", "+800 taraftar, her hafta +4 moral"], en:["Farmhouse", "+800 fans, +4 morale every week"]},
+    {id:"rezidans", ic:"🏙️", price:260000, fans:1200, mo:5, up:1500, tr:["Rezidans Dairesi", "Şehrin tepesinde: +1.200 taraftar, her hafta +5 moral"], en:["Penthouse", "Top of the city: +1,200 fans, +5 morale every week"]},
     {id:"hiper", ic:"🏎️", need:"suv", price:140000, fans:700, mo:3, up:1200, tr:["Hiper Araba", "+700 taraftar, her hafta +8 moral"], en:["Hypercar", "+700 fans, +8 morale every week"]},
   ];
   const COLS = [
@@ -139,6 +145,25 @@
       + tw(100, 16, 7, 0, "#fff3b0") + tw(18, 20, 5, 1, "#fff3b0") + tw(60, 6, 4, 1.8, "#fff"),
   ];
 
+  /* 12 Ara 2026 (kullanıcı: "erkek arkadaş olsun, erkeklere alınan hediyeler olsun"): kadın kariyerde mücevherlerin yerine gelen hediyeler (sıra JEWELS ile aynı; adlar kadin.js) */
+  const KF = () => !!(window.KADIN && KADIN.f());
+  const JWM = [
+    () => lg("s", "#3a4266,#12183a") + lg("a", "#ffffff,#c3cdf0,#6a7399") + rg("d", "#1f2a52,#070b1e") + watch({glow:"#8fb4ff", mk:"#fff", sec:"#19e0ff", tw:"#d6e4ff"}),
+    () => lg("a", "#bfe6ff,#3f8fe0,#123a8a") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#5aa8ff", 34) + bob(r(52, 8, 16, 9, 2, U("g")) + r(55, 16, 10, 6, 1, "#12183a") + body("M38 26 Q38 22 42 22 H78 Q82 22 82 26 V72 Q82 78 76 78 H44 Q38 78 38 72Z", U("a"), {dy:66})
+        + r(46, 40, 28, 22, 2, "#0b1640", 'opacity=".7"') + ln("M50 47 H70 M50 52 H66 M50 57 H70", "#bfe6ff", 1.2) + r(41, 26, 5, 48, 2.5, "#fff", 'opacity=".35"'), 1.6, 3)
+      + [[88, 30, 0], [94, 24, .5], [92, 36, 1]].map(([x, y, b]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#dff6ff" opacity="0">${an("opacity", "0;1;0", 1.8, b)}</circle>`).join("") + tw(24, 22, 6, .2, "#dcebff") + tw(100, 60, 4, 1.3, "#dcebff"),
+    () => lg("a", "#3a4266,#0b0e20") + lg("ln", "#ffb86a,#ff4d8a,#7b3ad6") + floor("#ff8a5c", 42) + bob(ln("M18 36 Q10 34 6 26 M102 36 Q110 34 114 26", "#12183a", 3.4) + body("M16 34 Q16 30 20 30 H54 Q58 30 58 34 V44 Q58 60 37 60 Q16 60 16 44Z", U("ln"), {dark:0})
+        + body("M62 34 Q62 30 66 30 H100 Q104 30 104 34 V44 Q104 60 83 60 Q62 60 62 44Z", U("ln"), {dark:0, beg:.5}) + ln("M56 36 Q60 31 64 36", "#12183a", 3.4)
+        + ln("M16 34 Q16 30 20 30 H54 Q58 30 58 34 V44 Q58 60 37 60 Q16 60 16 44Z M62 34 Q62 30 66 30 H100 Q104 30 104 34 V44 Q104 60 83 60 Q62 60 62 44Z", "#12183a", 2.6) + ln("M22 37 L30 35 M68 37 L76 35", "#fff", 1.8, 'opacity=".7"'), 1.6, 3)
+      + tw(96, 16, 6, .2, "#ffe1c8") + tw(22, 16, 5, 1.1, "#ffe1c8"),
+    () => lg("a", "#4a5690,#1b2148") + floor("#b46bff", 44) + bob(body("M22 40 Q22 28 36 28 H84 Q98 28 98 40 L106 66 Q108 78 98 76 Q90 74 82 60 H38 Q30 74 22 76 Q12 78 14 66Z", U("a"), {dy:62})
+        + r(32, 40, 5, 15, 1.4, "#0b0e20") + r(27, 45, 15, 5, 1.4, "#0b0e20") + c(78, 42, 3.2, "#ff4d6a") + c(86, 48, 3.2, "#2ee59d") + c(70, 48, 3.2, "#19e0ff") + c(78, 54, 3.2, "#ffc83d") + c(48, 56, 5, "#0b0e20") + c(66, 60, 5, "#0b0e20") + c(48, 55, 2.6, "#6a7399") + c(66, 59, 2.6, "#6a7399")
+        + r(55, 32, 10, 3, 1.5, "#19e0ff") + pulse(60, 33.5, 2, "#19e0ff", 1.6), 1.6, 3) + tw(100, 18, 6, .3, "#e6d0ff") + tw(18, 22, 5, 1.2, "#e6d0ff"),
+    () => lg("g", "#fff3b0,#ffc83d,#b8740a") + floor("#ffc83d", 36) + bob(Array.from({length: 17}, (_, k) => { const t = .03 + k*.94/16, x = (1 - t)*(1 - t)*18 + 2*(1 - t)*t*60 + t*t*102, y = (1 - t)*(1 - t)*6 + 2*(1 - t)*t*92 + t*t*6, a = k % 2 ? 0 : 90;
+        return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="2.8" fill="none" stroke="url(#g)" stroke-width="2.4" transform="rotate(${a + (t - .5)*-80} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join("")
+        + r(52, 52, 16, 22, 2.4, U("g")) + r(54.6, 55, 10.8, 16, 1.4, "#a86a0a", 'opacity=".45"') + ln("M56 60 H64 M56 64 H62", "#fff3b0", 1.4), 1.6, 3) + tw(96, 40, 6, .2, "#fff3b0") + tw(24, 40, 5, 1.2, "#fff3b0") + tw(60, 20, 4, 2, "#fff"),
+    () => lg("s", "#ffc83d,#a86a0a") + lg("a", "#fff3b0,#ffc83d,#b8740a") + rg("d", "#1a5a3a,#06200f") + watch({glow:"#ffc83d", mk:"#fff3b0", sec:"#fff", tw:"#fff3b0"}),
+  ];
   const A = {
     /* ===== PERFORMANS ===== */
     /* 12 Ara 2026 (kullanıcı: "antrenman topu görselini güncelleyelim, turuncu top olsun") */
@@ -272,6 +297,29 @@
       + ln("M38 70 H96 M50 58 V70 M82 58 V70", U("ch"), 2.6) + pulse(98, 46, 2.6, "#ff3b5c", .9) + c(98, 46, 1.4, "#fff"), 2.6, 2.4) + tw(110, 26, 5, .3, "#fff3b0"),
     jet: () => lg("a", "#ffffff,#cfd6f0,#8f9bc8") + lg("t", "#19e0ff,#2b6bff") + floor("#19e0ff", 50) + [0, .5, 1].map((b, i) => `<rect x="${-10}" y="${40 + i*5}" width="26" height="1.6" rx=".8" fill="#fff" opacity="0">${an("opacity", "0;.7;0", 1.4, b)}${an("x", "10;-22", 1.4, b)}</rect>`).join("")
       + bob(`<g transform="rotate(-6 60 46)">${p("M20 40 L12 14 H26 L42 39Z", U("t"))}${r(30, 29, 24, 10, 5, U("ch"))}${c(31, 34, 4, "#12183a")}${body("M8 48 Q14 38 40 38 H88 Q110 40 116 48 Q110 56 88 56 H26 Q10 56 8 48Z", U("a"), {dy:50})}${p("M98 40.6 Q108 42 112.6 47 H98Z", "#12183a")}${[52, 60, 68, 76, 84].map(x => r(x, 42.6, 4.6, 4.6, 2.3, "#12183a")).join("")}${ln("M14 51.5 H108", U("t"), 2)}${p("M48 52 H78 L54 76 H40Z", U("a"))}${p("M48 52 H78 L74 56 H46Z", "#12183a", 'opacity=".25"')}${pulse(54, 75, 2.2, "#ff3b5c", .8)}</g>`, 2.4, 3) + tw(100, 18, 5, .4, "#d6f6ff"),
+    yazlik: () => lg("a", "#ffffff,#dfe6ff") + lg("rf", "#ff9a6a,#d2502a") + lg("sd", "#fff0b0,#ffc060") + c(100, 15, 15, "#fff3b0", `opacity=".35" ${BL}`) + c(100, 15, 7.5, "#fff3b0") + waves(66)
+      + body("M0 74 Q44 60 120 68 V90 H0Z", U("sd"), {dy:82, dk:.1}) + body("M20 68 V42 H74 V68Z", U("a"), {dy:63}) + p("M15 43 L47 23 L79 43Z", U("rf")) + p("M15 43 L47 23 L51 25.5 L23 43Z", "#fff", 'opacity=".2"')
+      + win(28, 47, 9, 10, 0) + win(58, 47, 9, 10, .8) + [24.4, 37.6, 54.4, 67.6].map(x => r(x, 46, 3, 12, .6, "#2b8fe0")).join("") + r(42, 51, 10, 17, 1.2, "#2b6bd6") + c(50, 60, .9, "#ffe08a") + r(40, 68, 14, 2, .6, "#c9b494")
+      + ln("M98 72 Q95 56 99 42", "#8a5a2b", 2.8) + `<g>${at("rotate", "-4 99 42;4 99 42;-4 99 42", 3.6)}${ln("M99 42 Q107 35 116 41 M99 42 Q91 34 82 40 M99 42 Q105 31 110 27 M99 42 Q93 31 88 28", "#2a9f62", 2.8)}</g>`
+      + r(82, 70, 12, 2, 1, "#e8507a") + ln("M88 70 V62", "#8a5a2b", 1) + p("M80 62 Q88 54 96 62Z", "#ff8ad0") + tw(18, 16, 5, .4, "#fff3b0") + tw(64, 12, 4, 1.4, "#fff"),
+    dagevi: () => lg("a", "#c9824a,#7a4420") + lg("sn", "#ffffff,#cfe6ff") + floor("#dff6ff", 48) + p("M-4 78 L26 26 L50 78Z", "#3a4a8a") + p("M26 26 L18 40 L24 37 L27 42 L31 37 L35 41Z", U("sn")) + p("M62 78 L96 20 L126 78Z", "#2f3d78") + p("M96 20 L86 37 L93 33 L97 39 L102 33 L107 38Z", U("sn"))
+      + body("M32 76 L60 28 L88 76Z", U("a"), {dy:66}) + ln("M32 76 L60 28 L88 76", "#3a2010", 2.6) + p("M32 76 L60 28 L64 31 L39 76Z", "#fff", 'opacity=".12"') + win(54, 46, 12, 11, 0) + ln("M60 46 V57 M54 51.5 H66", "#7a4420", 1) + r(55, 62, 10, 14, 1, "#3a2010") + c(63, 69.4, .9, "#ffe08a")
+      + r(70, 40, 5, 12, .8, "#5a3a22") + [[72.5, 36, 0], [74, 30, .7], [71, 25, 1.4]].map(([x, y, b]) => `<circle cx="${x}" cy="${y}" r="3" fill="#dfe6ff" opacity="0">${an("opacity", "0;.7;0", 2.4, b)}${an("cy", `${y};${y - 8}`, 2.4, b)}</circle>`).join("")
+      + [[14, 78], [102, 78], [22, 80]].map(([x, y]) => p(`M${x} ${y} V${y - 6} L${x - 6} ${y - 6} L${x} ${y - 16} L${x - 3} ${y - 16} L${x + 1.5} ${y - 24} L${x + 6} ${y - 16} L${x + 3} ${y - 16} L${x + 9} ${y - 6} L${x + 3} ${y - 6} V${y}Z`, "#1f6b4a")).join("") + tw(46, 14, 5, .3, "#fff") + tw(110, 12, 4, 1.5, "#fff"),
+    ciftlik: () => lg("a", "#ff7a6a,#b0261c") + lg("fd", "#9be08a,#3d9a52") + c(22, 16, 14, "#fff3b0", `opacity=".35" ${BL}`) + c(22, 16, 7, "#fff3b0") + floor("#7be08a", 50) + p("M0 80 Q30 58 64 66 Q92 56 120 70 V90 H0Z", U("fd"))
+      + body("M30 76 V46 L52 28 L74 46 V76Z", U("a"), {dy:68}) + ln("M28 47 L52 27 L76 47", "#fff", 2.4) + r(44, 54, 16, 22, 1, "#8f1a14") + ln("M44 54 L60 76 M60 54 L44 76 M44 54 H60 V76 H44Z", "#fff", 1.3) + r(47, 36, 10, 8, 1, "#3a1410") + ln("M52 36 V44 M47 40 H57", "#fff", .9)
+      + r(80, 36, 14, 40, 3, "#c9cde6") + p("M80 38 Q87 26 94 38Z", "#8f9bc8") + ln("M80 46 H94 M80 56 H94 M80 66 H94", "#8f9bc8", 1) + r(81.4, 38, 3, 38, 1.5, "#fff", 'opacity=".4"')
+      + ln("M2 74 H26 M2 78.6 H26 M6 71 V82 M14 71 V82 M22 71 V82", "#f1e3cf", 1.6) + ln("M98 76 H118 M98 80.6 H118 M102 73 V84 M110 73 V84", "#f1e3cf", 1.6) + e(104, 70, 6, 4, "#ffd76a") + ln("M100 70 H108", "#c98a12", .8) + tw(70, 14, 5, .6, "#fff3b0") + tw(104, 22, 4, 1.6, "#fff"),
+    rezidans: () => lg("a", "#9ad4ff,#2b4fb0") + lg("dk", "#3a4472,#161c40") + floor("#7df0ff", 46) + r(8, 40, 22, 38, 1.4, U("dk")) + r(90, 30, 24, 48, 1.4, U("dk")) + r(26, 52, 14, 26, 1.2, "#232a58") + r(80, 48, 12, 30, 1.2, "#232a58")
+      + [[12, 46], [20, 46], [12, 56], [20, 62], [95, 36], [104, 36], [95, 48], [104, 56], [95, 64]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="5" height="5" rx=".8" fill="#ffd76a">${an("opacity", ".35;1;.35", 2.6 + (i % 3)*.6, i*.3)}</rect>`).join("")
+      + body("M42 78 V14 H78 V78Z", U("a"), {dy:70, dk:.2}) + [20, 28, 36, 44, 52, 60, 68].map(y => ln(`M42 ${y} H78`, "#1a3a8a", .8, 'opacity=".6"')).join("") + ln("M51 14 V78 M60 14 V78 M69 14 V78", "#1a3a8a", .8, 'opacity=".6"')
+      + [[43.4, 29, 0], [61.4, 37, .9], [52.4, 53, 1.6], [70.4, 61, .4], [43.4, 69, 2]].map(([x, y, b]) => `<rect x="${x}" y="${y}" width="7.2" height="6.4" fill="#fff6c0">${an("opacity", ".2;.95;.2", 3.4, b)}</rect>`).join("")
+      + r(38, 10, 44, 5, 1.6, "#eaf4ff") + r(46, 4, 28, 7, 1.4, "#cfe6ff") + win(50, 5.4, 8, 4.4, 0) + win(62, 5.4, 8, 4.4, .7) + ln("M60 4 V-4", "#c9cde6", 1.2) + pulse(60, -3, 2.4, "#ff4d6a", 1.4) + tw(24, 24, 5, .3, "#fff") + tw(98, 18, 4, 1.3, "#dff6ff"),
+    kafem: () => lg("a", "#ffe9c0,#d99a5a") + floor("#ffb86a", 48) + body("M16 76 V30 H104 V76Z", U("a"), {dy:68}) + r(30, 12, 60, 14, 3, "#12183a") + r(31.4, 13.4, 57.2, 11.2, 2.2, "none", 'stroke="#ff8ad0" stroke-width="1"')
+      + p("M52 17 h12 v3.4 q0 3.6 -4 3.6 h-4 q-4 0 -4 -3.6z", "#fff3e0") + ln("M64 18 q4 0 4 2.4 t-4 2.4", "#fff3e0", 1.2) + [[55, 0], [59, .6]].map(([x, b]) => `<path d="M${x} 15.4 q1.6 -2 0 -4" fill="none" stroke="#ff8ad0" stroke-width="1" stroke-linecap="round" opacity="0">${an("opacity", "0;1;0", 2, b)}</path>`).join("")
+      + [0, 1, 2, 3, 4, 5, 6, 7].map(i => p(`M${14 + i*11.5} 28 h11.5 v6 q-5.75 5 -11.5 0z`, i % 2 ? "#fff3e0" : "#e8507a")).join("") + r(22, 44, 42, 24, 1.4, "#12183a") + win(24, 46, 38, 20, 0) + ln("M43 46 V66", "#d99a5a", 1.2)
+      + r(30, 58, 8, 1.4, .6, "#8a5a2b") + r(33.4, 59.4, 1.2, 6, 0, "#8a5a2b") + p("M48 55 h5 l-.6 5 h-3.8z", "#c8401a") + r(72, 42, 20, 34, 1.4, "#7a2c16") + r(74.6, 45, 14.8, 14, .8, "#fff0d0") + p("M74.6 59 L82 45 H85 L77.6 59Z", "#fff", 'opacity=".3"') + c(89, 62, 1.1, "#ffe08a")
+      + e(106, 72, 7, 1.8, "#8a5a2b") + r(105.2, 72, 1.6, 6, 0, "#12183a") + tw(16, 18, 5, .5, "#fff3b0") + tw(104, 16, 4, 1.5, "#ffd0e6"),
     ada: () => lg("sd", "#fff0b0,#ffc060") + c(96, 16, 16, "#fff3b0", `opacity=".35" ${BL}`) + c(96, 16, 8, "#fff3b0") + waves(64) + e(60, 70, 46, 9, "#7df0ff", `opacity=".3" ${BL}`) + body("M18 72 Q60 38 102 72Z", U("sd"), {dy:68, dk:.12})
       + r(64, 54, 16, 10, 1.6, "#fff") + p("M61 55 L72 46 L83 55Z", "#ff7a5c") + win(68, 57, 5, 5, .5)
       + ln("M46 64 Q42 42 50 24", "#8a5a2b", 3.6) + ln("M46.6 60 Q43.4 44 50 28", "#c98a4b", 1) + `<g>${at("rotate", "-3 50 24;3 50 24;-3 50 24", 4)}${p("M50 24 Q36 15 26 24 Q38 20 50 24 Q42 6 30 8 Q46 10 50 24 Q54 6 68 10 Q58 12 50 24 Q64 17 70 28 Q62 22 50 24Z", "#3db85a")}${c(49, 26, 2.4, "#8a5a2b")}${c(53, 27, 2.2, "#8a5a2b")}</g>`
@@ -286,7 +334,7 @@
       + p("M60 58 L52.4 50 Q49 44 54.6 43.2 Q58 43.2 60 46.6 Q62 43.2 65.4 43.2 Q71 44 67.6 50Z", "#ff3b5c") + p("M60 58 L52.4 50 Q49 44 54.6 43.2 Q58 43.2 60 46.6 Q62 43.2 65.4 43.2 Q71 44 67.6 50Z", "#ff3b5c", `opacity=".7" ${BL}`)
       + r(104, 44, 5, 26, 1.6, "#fff6dc") + `<path d="M106.5 43 Q102.5 37 106.5 30 Q110.5 37 106.5 43Z" fill="url(#f)">${an("d", "M106.5 43 Q102.5 37 106.5 30 Q110.5 37 106.5 43Z;M106.5 43 Q103.5 36 107.5 31 Q110 38 106.5 43Z;M106.5 43 Q102.5 37 106.5 30 Q110.5 37 106.5 43Z", .8)}</path>` + c(106.5, 38, 7, "#ffc83d", `opacity=".4" ${BL}`)
       + r(10, 44, 5, 26, 1.6, "#fff6dc") + `<path d="M12.5 43 Q8.5 37 12.5 30 Q16.5 37 12.5 43Z" fill="url(#f)">${an("d", "M12.5 43 Q8.5 37 12.5 30 Q16.5 37 12.5 43Z;M12.5 43 Q9.5 36 11.5 31 Q16 38 12.5 43Z;M12.5 43 Q8.5 37 12.5 30 Q16.5 37 12.5 43Z", .9)}</path>` + c(12.5, 38, 7, "#ffc83d", `opacity=".4" ${BL}`),
-    kizHediye: () => lg("a", "#ff9ac2,#f0428a,#a81860") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#ff6fa0", 40) + body("M26 42 H94 V74 Q94 78 90 78 H30 Q26 78 26 74Z", U("a"), {dy:70}) + r(54, 42, 12, 36, 0, U("g"))
+    kizHediye: () => lg("a", KF() ? "#8fc4ff,#2b6bd6,#12307a" : "#ff9ac2,#f0428a,#a81860") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor(KF() ? "#5aa8ff" : "#ff6fa0", 40) + body("M26 42 H94 V74 Q94 78 90 78 H30 Q26 78 26 74Z", U("a"), {dy:70}) + r(54, 42, 12, 36, 0, U("g"))
       + bob(body("M20 30 Q20 26 24 26 H96 Q100 26 100 30 V42 H20Z", U("a"), {dark:0, beg:.6}) + r(54, 26, 12, 16, 0, U("g")) + e(48, 19, 11, 6.4, U("g"), 'transform="rotate(-24 48 19)"') + e(72, 19, 11, 6.4, U("g"), 'transform="rotate(24 72 19)"') + e(48, 19, 5.6, 2.6, "#a86a0a", 'opacity=".5" transform="rotate(-24 48 19)"') + e(72, 19, 5.6, 2.6, "#a86a0a", 'opacity=".5" transform="rotate(24 72 19)"') + c(60, 22, 5, U("g")), 2.4, 2.2)
       + [34, 44, 76, 86].map((x, i) => c(x, 56 + (i % 2)*8, 2, "#fff", 'opacity=".5"')).join("") + tw(104, 20, 6, 0, "#ffd0e4") + tw(14, 40, 5, .9, "#fff3b0") + tw(100, 60, 4, 1.7),
     kizTatil: () => lg("sk", "#ff9a5c,#ff4d8a,#7b3ad6") + lg("sd", "#ffe9a6,#ffb86a") + r(8, 6, 104, 62, 10, U("sk"), 'opacity=".9"') + c(60, 50, 16, "#fff3b0") + c(60, 50, 22, "#fff3b0", `opacity=".4" ${BL}`) + r(8, 50, 104, 18, 0, "#2b6bff", 'opacity=".75"')
@@ -294,7 +342,7 @@
       + ln("M22 70 Q20 44 28 26", "#5a3214", 3) + `<g>${at("rotate", "-3 28 26;3 28 26;-3 28 26", 4)}${p("M28 26 Q16 18 8 26 Q18 23 28 26 Q22 10 12 12 Q25 14 28 26 Q32 10 44 14 Q35 16 28 26 Q40 20 46 30 Q38 25 28 26Z", "#1f6b4a")}</g>`
       + ln("M98 72 Q100 48 92 30", "#5a3214", 3) + `<g>${at("rotate", "3 92 30;-3 92 30;3 92 30", 4.4)}${p("M92 30 Q104 22 112 30 Q102 27 92 30 Q98 14 108 16 Q95 18 92 30 Q88 14 76 18 Q85 20 92 30 Q80 24 74 34 Q82 29 92 30Z", "#1f6b4a")}</g>` + ln("M28 52 Q60 66 92 54", "#fff", 1.6) + p("M44 58 Q60 68 78 59 L76 63 Q60 71 46 62Z", "#ff4d6a"),
     /* 12 Ara 2026 (kullanıcı: "pırlanta kolye alınca yerine başka bir mücevher gelsin"): altı mücevher, sıradaki çizilir */
-    kizKolye: () => JW[typeof jewelIx === "function" ? jewelIx() : 0](),
+    kizKolye: () => (KF() ? JWM : JW)[typeof jewelIx === "function" ? jewelIx() : 0](),
     anneCicek: () => lg("a", "#ffe9d0,#f0b88a") + lg("pk", "#ffb3d1,#ff5c9a") + floor("#ff6fa0", 34) + ln("M52 44 L57 62 M68 44 L63 62 M60 40 V62", "#3db85a", 2.2) + p("M34 46 Q26 38 34 28 Q44 34 44 46Z", "#3db85a") + p("M86 46 Q94 38 86 28 Q76 34 76 46Z", "#3db85a")
       + [[44, 32, U("pk"), 0], [76, 32, U("pk"), .5], [60, 22, "#ffd76a", 1], [52, 40, "#fff", 1.5], [68, 40, "#c9a8ff", 2]].map(([x, y, f, b]) => `<g>${at("rotate", `-4 ${x} ${y + 30};4 ${x} ${y + 30};-4 ${x} ${y + 30}`, 3.4, b)}${[0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 6}" rx="4.6" ry="6.4" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`).join("")}${c(x, y, 3.6, "#ff9a1a")}${c(x - 1, y - 1, 1.2, "#fff3b0")}</g>`).join("")
       + body("M34 48 H86 L68 82 H52Z", U("a"), {dy:74, dk:.12}) + ln("M60 48 V82 M34 48 L52 82 M86 48 L68 82", "#c98a5a", .8, 'opacity=".5"') + bowR(60, 62, "#ff3b5c") + tw(98, 20, 5, .2, "#ffd0e4") + tw(22, 20, 4, 1.4, "#fff3b0"),
@@ -806,7 +854,7 @@
     const one = kind => { const a = document.createElement("canvas"); a.width = 200; a.height = 230; canArt(a, kind);
       const b = document.createElement("canvas"); b.width = b.height = 190; b.getContext("2d").drawImage(a, 5, 28, 190, 190, 0, 0, 190, 190); return b.toDataURL("image/png"); };
     const st = document.createElement("style"); st.id = "mzCanCss";
-    st.textContent = `img[src$="assets/shop/drink.svg"]{content:url("${one("ene")}")} img[src$="assets/shop/superdrink.svg"]{content:url("${one("sup")}")}`;
+    st.textContent = `img[src$="assets/em/drink.png"],img[src$="assets/shop/drink.svg"]{content:url("${one("ene")}")} img[src$="assets/shop/superdrink.svg"]{content:url("${one("sup")}")}`;
     document.head.appendChild(st);
   } catch(e){} })();
   window.MZ = {paint, canArt, GONE, A, artUrl, tabUrl, T_ART, NEW, COLS, kit, seg:k => { SEG = k; },

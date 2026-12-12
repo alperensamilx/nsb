@@ -20,6 +20,24 @@
   const joint = (ax, ay, bx, by, l, sgn) => { const dx = bx - ax, dy = by - ay, D = Math.hypot(dx, dy) || 0.01; if(D >= l*2) return [(ax + bx)/2, (ay + by)/2];
     const h = Math.sqrt(Math.max(0, l*l - D*D/4)); return [(ax + bx)/2 - dy/D*h*sgn, (ay + by)/2 + dx/D*h*sgn]; };
 
+  /* 12 Ara 2026 (kullanıcı: "dövme olsun, yaptırılan dövme oyunda kolunda gözüksün, birkaç seçenek olsun; sağ koluna, bileğine, maçta gözükecek yerinde"):
+     dövme öndeki kolun ön kolunda, bilekliğin hemen üstünde çizilir. Desenler 20 birimlik kutuda SVG yolu; mağaza küçük resmi de aynı yolu kullanır. */
+  window.DOVME = [
+    {k:"yildiz", tr:"Yıldız", en:"Star", coin:2500, d:"M0 -9 L2.6 -3 L9 -2.6 L4 1.6 L5.6 8 L0 4.4 L-5.6 8 L-4 1.6 L-9 -2.6 L-2.6 -3Z"},
+    {k:"bant", tr:"Çifte Bant", en:"Double Band", coin:3000, d:"M-10 -7 H10 V-2.4 H-10Z M-10 1.6 H10 V4.4 H-10Z M-10 7 H10 V8.4 H-10Z"},
+    {k:"top", tr:"Basket Topu", en:"Basketball", coin:4000, st:1, d:"M0 -8 A8 8 0 1 0 0.01 -8Z M-8 0 H8 M0 -8 V8 M-5.6 -5.6 Q0 0 -5.6 5.6 M5.6 -5.6 Q0 0 5.6 5.6"},
+    {k:"simsek", tr:"Şimşek", en:"Lightning", coin:6000, d:"M3 -13 L-6 1 H-1 L-4 13 L7 -3 H1.5Z"},
+    {k:"tac", tr:"Taç", en:"Crown", gem:150, d:"M-9 7 L-9 -4 L-4.5 1.4 L0 -8 L4.5 1.4 L9 -4 L9 7Z M-9 9 H9 V11 H-9Z"},
+    {k:"alev", tr:"Alev", en:"Flame", gem:200, col:"#a82a18", d:"M0 -13 Q8 -4 6 4 Q5 10 0 12 Q-6 10 -7 4 Q-7 -2 -2.4 -5.4 Q-2.4 -1 0 0 Q2.4 -6 0 -13Z"},
+    {k:"kanat", tr:"Kanat", en:"Wing", gem:250, d:"M-8 10 Q-10 -6 7 -12 Q3 -7 5 -6 Q1 -3 4 -2 Q-1 1 2 2 Q-3 4 -1 6 Q-5 7 -8 10Z"},
+    /* 12 Ara 2026 (kullanıcı: "dövmeler arasında boğa, aslan, kartal dövmesi olsun") */
+    {k:"boga", tr:"Boğa", en:"Bull", gem:300, eo:1, d:"M-5 -4 L5 -4 L6.4 2 L3.2 10 Q0 12 -3.2 10 L-6.4 2Z M-5 -3 Q-11.4 -3 -10 -11.6 Q-8 -6.4 -4 -6.4Z M5 -3 Q11.4 -3 10 -11.6 Q8 -6.4 4 -6.4Z M-6.2 -1 L-10.4 0 L-6.4 2.2Z M6.2 -1 L10.4 0 L6.4 2.2Z M-3.6 -0.6 L-1.6 0.4 L-3.4 1.2Z M3.6 -0.6 L1.6 0.4 L3.4 1.2Z M-2.2 7 A1 1 0 1 0 -2.19 7Z M2.2 7 A1 1 0 1 0 2.21 7Z"},
+    {k:"aslan", tr:"Aslan", en:"Lion", gem:350, eo:1, d:"M0.0 -11.0 L2.1 -7.9 L5.5 -9.5 L5.8 -5.8 L9.5 -5.5 L7.9 -2.1 L11.0 -0.0 L7.9 2.1 L9.5 5.5 L5.8 5.8 L5.5 9.5 L2.1 7.9 L0.0 11.0 L-2.1 7.9 L-5.5 9.5 L-5.8 5.8 L-9.5 5.5 L-7.9 2.1 L-11.0 0.0 L-7.9 -2.1 L-9.5 -5.5 L-5.8 -5.8 L-5.5 -9.5 L-2.1 -7.9Z M0 -6.2 A6.2 6.2 0 1 0 0.01 -6.2Z M-4 -2.4 L-1.4 -1.4 L-3.6 -0.4Z M4 -2.4 L1.4 -1.4 L3.6 -0.4Z M-1.9 1 H1.9 L0 3.2Z M-0.5 3.2 H0.5 V4.6 H-0.5Z M-2.8 4.4 Q0 6.4 2.8 4.4 L2.8 5.2 Q0 7.4 -2.8 5.2Z"},
+    {k:"kartal", tr:"Kartal", en:"Eagle", gem:400, z:.84, d:"M0 -5 L-3 -7 Q-8 -10 -12 -6 L-9.5 -6 L-12 -3 L-9 -3.4 L-11 -0.4 L-7.6 -1.4 L-8.6 1.6 L-4 -0.6 L-2.6 3 L-4.6 9 L-1.6 7.4 L0 10 L1.6 7.4 L4.6 9 L2.6 3 L4 -0.6 L8.6 1.6 L7.6 -1.4 L11 -0.4 L9 -3.4 L12 -3 L9.5 -6 L12 -6 Q8 -10 3 -7Z M-1.6 -6 Q-2 -10.6 1 -10.6 Q3 -10.6 3.2 -8.8 L5.6 -8 L3 -7.2 Q2.6 -5.6 1.6 -5Z"}];
+  window.dovmeDraw = function(c, k, sc){ const D = window.DOVME.find(x => x.k === k); if(!D) return;
+    c.save(); c.scale(sc*(D.z || 1), sc*(D.z || 1)); c.globalAlpha *= .92; const pth = new Path2D(D.d);
+    if(D.st){ c.strokeStyle = D.col || "#1d2a44"; c.lineWidth = 2.2; c.lineCap = "round"; c.stroke(pth); } else { c.fillStyle = D.col || "#1d2a44"; c.fill(pth, D.eo ? "evenodd" : "nonzero"); }
+    c.restore(); };
   window.drawPerson = function(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
     const c = ctx;
     c.save();
@@ -135,6 +153,12 @@
       part(arms, t0, t1, bc, w);
       part(arms, t0, t0 + 0.025, "rgba(0,0,0,.2)", w); part(arms, t1 - 0.025, t1, "rgba(255,255,255,.35)", w);
       if(m === 2) part(arms, (t0 + t1)/2 - 0.015, (t0 + t1)/2 + 0.015, ac2("bileklik"), w); }
+    if(acc && acc.dovme && acc.dovme.on && acc.dovme.k){ let i = arms0.findIndex(a => (a[0] < x) !== (dir > 0)); if(i < 0) i = 0;   // dövme: öndeki kolun ön kolu
+      if(arms0.length > 1 && Math.hypot(arms0[i][2] - arms0[i][0], arms0[i][3] - arms0[i][1]) < 16) i = 1 - i;   // öndeki kol topun arkasında katlıysa (top eldeyken) görünen kola geçer
+      const a = arms[i], t = ac("bileklik") ? 0.62 : 0.7, px = a[0] + (a[2] - a[0])*t, py = a[1] + (a[3] - a[1])*t;
+      c.save(); c.translate(px, py); c.rotate(Math.atan2(a[3] - a[1], a[2] - a[0]) - Math.PI/2); try { window.dovmeDraw(c, acc.dovme.k, 0.27); } catch(e){} c.restore();
+      const s0 = arms0[i], el = elbows[i];   // aynı desen üst kolda da (pazı): uzaktan da seçilsin
+      c.save(); c.translate(s0[0] + (el[0] - s0[0])*.56, s0[1] + (el[1] - s0[1])*.56); c.rotate(Math.atan2(el[1] - s0[1], el[0] - s0[0]) - Math.PI/2); try { window.dovmeDraw(c, acc.dovme.k, 0.33); } catch(e){} c.restore(); }
     arms0.forEach((a, i) => { const e = elbows[i], D = Math.hypot(a[2] - e[0], a[3] - e[1]) || 1, fl = flick && i === 0 && role === "me", ux = fl ? .8 : (a[2] - e[0])/D, uy = fl ? .6 : (a[3] - e[1])/D, hx = a[2] + ux*(fl ? 2.6 : 1.6), hy = a[3] + uy*(fl ? 2.6 : 1.6);   // el: avuç ve başparmak (şuttan sonra bilek öne eğik)
       c.fillStyle = (a[0] < x) === (dir > 0) ? skinD : skin; c.beginPath(); c.ellipse(hx, hy, 3.7, 3.1, Math.atan2(uy, ux), 0, Math.PI*2); c.fill();
       c.beginPath(); c.arc(hx - uy*2.6*dir - ux*.6, hy + ux*2.6*dir - uy*.6, 1.5, 0, Math.PI*2); c.fill(); });
@@ -162,7 +186,20 @@
     /* saç */
     const st = mine ? 0 : hs % 6, hc = mine ? "#222" : HAIR[(hs >> 3) % 4];
     c.fillStyle = hc;
-    if(mine){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); }
+    /* 12 Ara 2026 (kullanıcı: "kadın karakter olsun ... karakterler kadın olsun"): kadın kariyerde bütün oyuncular kadın saçlarıyla çizilir (kadin.js) */
+    if(window.KADIN && KADIN.f()){ const b = -dir, tt = M ? M.t : performance.now()/1000, sw2 = Math.sin(tt*5 + x*.05)*1.3 + (air > 5 ? 2.4 : 0), fs = mine ? 0 : hs % 5;
+      c.beginPath(); c.arc(hx, hy - 4, 10.3, Math.PI, 0); c.fill();   // tepe
+      c.beginPath(); c.moveTo(hx + b*10.3, hy - 4); c.quadraticCurveTo(hx + b*11, hy + 2.6, hx + b*7.6, hy + 5.2); c.quadraticCurveTo(hx + b*6.6, hy + .2, hx + b*4.6, hy - 4); c.closePath(); c.fill();   // ense
+      c.beginPath(); c.moveTo(hx + dir*10.3, hy - 4); c.quadraticCurveTo(hx + dir*9, hy - 7.4, hx + dir*2.4, hy - 6.2); c.lineTo(hx + dir*2.4, hy - 4); c.closePath(); c.fill();   // kâkül
+      const tail = (x0, y0, len, w, up) => { c.strokeStyle = hc; c.lineCap = "round"; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + b*len*.6, y0 - (up || 0), x0 + b*(len*.5 + sw2), y0 + len); c.stroke();
+        c.strokeStyle = mine ? "#ff7a1a" : "rgba(255,255,255,.75)"; c.lineWidth = w + .6; c.lineCap = "butt"; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + b*1.6, y0 + (up ? -.6 : .5)); c.stroke(); c.lineCap = "round"; };
+      if(fs === 0) tail(hx + b*9.4, hy - 7, 15, 4.8, 2);   // at kuyruğu
+      else if(fs === 1){ c.beginPath(); c.arc(hx + b*8.2, hy - 12.6, 5.2, 0, Math.PI*2); c.fill(); }   // topuz
+      else if(fs === 2){ c.beginPath(); c.moveTo(hx + b*3.6, hy - 11); c.quadraticCurveTo(hx + b*14, hy - 9, hx + b*(12.4 + sw2*.5), hy + 13); c.quadraticCurveTo(hx + b*8.6, hy + 15.4, hx + b*5.6, hy + 12); c.quadraticCurveTo(hx + b*7.8, hy + 2, hx + b*4.6, hy - 4); c.closePath(); c.fill(); }   // uzun düz
+      else if(fs === 3){ c.beginPath(); c.moveTo(hx + b*3, hy - 11); c.quadraticCurveTo(hx + b*13.4, hy - 9, hx + b*11.8, hy + 6.6); c.lineTo(hx + b*5.6, hy + 7); c.quadraticCurveTo(hx + b*7, hy + .4, hx + b*4.6, hy - 4); c.closePath(); c.fill(); }   // küt
+      else tail(hx + b*5.4, hy - 13.2, 17, 4.4, 7);   // tepeden at kuyruğu
+      c.fillStyle = hc; }
+    else if(mine){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); }
     else if(st === 0 || st === 5){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); c.beginPath(); c.moveTo(hx - dir*10, hy - 4); c.quadraticCurveTo(hx - dir*10.6, hy + 2.6, hx - dir*7.4, hy + 5.4); c.quadraticCurveTo(hx - dir*6.6, hy + .4, hx - dir*4.6, hy - 4); c.closePath(); c.fill();   // kısa: tepe ve ense
       c.beginPath(); c.moveTo(hx + dir*10, hy - 4); c.quadraticCurveTo(hx + dir*8.4, hy - 5.6, hx + dir*4, hy - 5.2); c.lineTo(hx + dir*4, hy - 4); c.closePath(); c.fill();   // alın çizgisi
       if(st === 5){ c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(hx - 9, hy - 6.4, 18, 1.1); } }
