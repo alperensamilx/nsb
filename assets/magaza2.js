@@ -1,0 +1,342 @@
+/* magaza2.js — 12 Ara 2026 (kullanıcı: "mağaza en önemli yerimiz olacak; yeniden bir UI/UX tasarımı yap, kullanışlı olsun, hiçbir şey gizli
+   kalmasın; dolap, satın alma yeri, deneme yeri hepsini yenileyelim; üstünde nasıl durduğu gözüksün, alınanlara detaylı bakılabilsin";
+   taslak onayı: "harika oldu, kur")
+   Mağaza › TARZ ve yeni DOLABIM sekmesi. Her şey tek ekranda:
+     üstte oyuncu + altı yuva (ayakkabı, bandana, bileklik, çorap, top, smaç) → kategori şeridi → süzgeç → ürün ızgarası → alttaki işlem çubuğu.
+   Ürüne dokununca satın almadan oyuncunun üstünde denenir. İNCELE ayrıntı sayfasını açar (büyük çizim, üç duruş, takım parçaları).
+   SAHADA DENE denenen kombinle sokak sahasında serbest çalışma açar; çıkınca eski hâline döner (kayda yazılmaz).
+   DOLABIM yalnızca sahip olunanları gösterir, dokununca giyilir; kombin kaydedilir (S.kombin, en çok 3).
+   magaza.js / arayuz.js / elmas_ayakkabi.js / smac.js'ten sonra yüklenir. */
+(function(){
+  "use strict";
+  if(!window.EA || !window.MZ || !window.AZ || typeof renderShop !== "function" || !EA.pBuy) return;
+  const E = window.EA, T = (tr, en) => Lg(tr, en), C0 = "#58b8ff", PCS = ["bandana", "bileklik", "corap"];
+  const CATS = [["ayakkabi", () => T("Ayakkabı", "Shoes")], ["bandana", () => T("Bandana", "Headband")], ["bileklik", () => T("Bileklik", "Wristbands")], ["corap", () => T("Çorap", "Socks")],
+    ["top", () => T("Top", "Ball")], ["smac", () => T("Smaç", "Dunk")], ["kutu", () => T("Kutular", "Boxes")]];
+  let CAT = "ayakkabi", FIL = "all", SEL = null, TRY = {}, ARM = "", POSE = 0, SH = null;
+  const dolap = () => SHOP_TAB === "dolap";
+  const isKit = st => !!(st && typeof st.c === "string" && st.c.indexOf("ea:") === 0);
+  const gem = n => gemTx(n), up = s => String(s).toLocaleUpperCase(LANG === "en" ? "en-US" : "tr-TR");
+  const dk = () => { if(!S.dk || !Array.isArray(S.dk.own)) S.dk = {own:["power"], off:[]}; S.dk.off = S.dk.off || []; return S.dk; };
+  const shoeSt = () => S.acc.ayakkabi;
+  const shoeOwn = m => m < 0 || !!(shoeSt() && shoeSt().own && shoeSt().own.includes(m));
+  const plainOwn = p => { const a = S.acc[p]; return !!(a && ((a.c != null && !isKit(a)) || a.pc)); };
+
+  /* ---------- ürünler ---------- */
+  const tierR = t => ({c:E.TIERS[t].c, nm:E.TIERS[t].nm, t});
+  const R0 = () => ({c:C0, nm:T("SIRADAN", "COMMON"), t:0});
+  function items(cat){
+    if(cat === "ayakkabi"){ const st = shoeSt(), on = st && st.on ? st.m : -1, gi = E.gemIds();
+      const com = SHOES.map((s, i) => i).filter(i => !SHOES[i].gem && !gi.includes(i) && (!SHOES[i].sig || shoeOwn(i)));
+      const g = gi.slice().sort((a, b) => (SHOES[b].tier || 1) - (SHOES[a].tier || 1) || SHOES[b].gem - SHOES[a].gem);
+      return g.map(i => ({cat, key:i, nm:SHOES[i].nm, th:E.shoeThumb(i), R:tierR(SHOES[i].tier || 1), own:shoeOwn(i), worn:on === i, gem:SHOES[i].gem, ds:SHOES[i].ds, fx:SHOES[i].fx}))
+        .concat(com.map(i => ({cat, key:i, nm:SHOES[i].nm, th:AZ.ordShoe(i), R:R0(), own:shoeOwn(i), worn:on === i, gem:SHOES[i].gem || 0, coin:SHOES[i].gem ? 0 : SHOES[i].price, ds:SHOES[i].ds || T("Sade günlük ayakkabı", "A plain everyday sneaker")})))
+        .concat([{cat, key:-1, nm:STREET_SHOE.nm, th:AZ.streetShoe(), R:R0(), own:true, worn:on === -1, ds:T("Her şeyin başladığı ayakkabı", "The shoes it all began with")}]); }
+    if(PCS.includes(cat)){ const a = S.acc[cat], A = ACC.find(x => x.id === cat), kw = a && a.on && isKit(a) ? a.c.slice(3) : null;
+      return E.kitFx().slice().sort((x, y) => E.fxTier(y) - E.fxTier(x) || E.pPrice(cat, y) - E.pPrice(cat, x))
+        .map(fx => ({cat, key:"ea:" + fx, fx, nm:SHOES[SHOES.findIndex(s => s.fx === fx)].nm, th:E.pThumb(cat, fx), R:tierR(E.fxTier(fx)), own:E.pOwns(cat, fx), worn:kw === fx, gem:E.pPrice(cat, fx), ds:(E.KIT[fx].ds || [])[LANG === "en" ? 1 : 0] || ""}))
+        .concat([{cat, key:"plain", nm:T("Düz ", "Plain ") + A.nm, th:AZ.ord(cat), R:R0(), own:plainOwn(cat), worn:!!(a && a.on && !isKit(a)), coin:A.price, plain:true, ds:T("Dokuz renkten birini seç; renk Dolabım'dan değişir", "Pick one of nine colours; change it in My Locker")}]); }
+    if(cat === "top") return BALLS.map((b, i) => { const si = BALL_SEASON.indexOf(i), own = S.balls.own.includes(i);
+      return {cat, key:i, nm:b.nm(), html:s => ballSvg(b, s), R:{c:b.gem ? E.TIERS[2].c : b.how ? E.TIERS[3].c : C0, nm:""}, own, worn:(S.balls.on || 0) === i, gem:b.gem || 0,
+        lock:own || b.gem ? "" : b.how ? b.how() : T(`${si + 1}. sezon sonu`, `After season ${si + 1}`), ds:T("Kendi efekti, izi ve basket patlaması var", "Has its own effect, trail and score burst")}; });
+    if(cat === "smac" && window.SMAC) return SMAC.LIST.map(x => ({cat, key:x.k, nm:x.nm(), html:s => SMAC.thumb(x.k, s), R:{c:x.gem >= 1000 ? E.TIERS[4].c : x.gem >= 700 ? E.TIERS[3].c : x.gem >= 350 ? E.TIERS[2].c : x.gem ? E.TIERS[1].c : C0, nm:""},
+      own:dk().own.includes(x.k), worn:dk().own.includes(x.k) && !dk().off.includes(x.k), gem:x.gem, ds:x.ds(), multi:true}));
+    return [];
+  }
+  const find = (cat, key) => items(cat).find(x => String(x.key) === String(key));
+  const thumb = (it, s) => it.html ? it.html(s) : `<img class="th" src="${it.th}" alt="" draggable="false">`;
+
+  /* ---------- denenen kombin ---------- */
+  function pvAcc(){
+    const p = {}; for(const k in S.acc) p[k] = {...S.acc[k]};
+    if(TRY.ayakkabi != null){ const m = TRY.ayakkabi; p.ayakkabi = {...(p.ayakkabi || {}), on:m >= 0, m:Math.max(0, m)}; if(m >= 0 && SHOES[m].c === "team" && !shoeOwn(m)) delete p.ayakkabi.tc; }
+    PCS.forEach(c => { const v = TRY[c]; if(v == null) return; const a = p[c] || {};
+      if(v === "plain"){ const pc = a.pc || (a.c != null && !isKit(a) ? a : null); p[c] = pc ? {...a, on:true, c:pc.c, m:pc.m || 0, tc:pc.tc} : {...a, on:true, c:2, m:0, tc:teamColors(S.team)[0]}; }
+      else p[c] = {...a, on:true, c:v, m:0, tc:E.KIT[v.slice(3)].a}; });
+    return p;
+  }
+  const fansOf = acc => { const o = S.acc; S.acc = acc; try{ return Math.round(accFans()*100); } finally { S.acc = o; } };
+  const trying = () => Object.keys(TRY).length > 0;
+
+  /* ---------- oyuncu çizimi ---------- */
+  function person(cv, acc, mode, bare){
+    const g = cv.getContext("2d"), old = ctx, [tc, tc2] = teamColors(S.team), W = cv.width, H = cv.height, k = H/165;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+    if(!bare){ const bg = g.createRadialGradient(W/2, H*0.55, 10, W/2, H*0.55, H*0.75); bg.addColorStop(0, "#39449a"); bg.addColorStop(1, "#11163a"); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+    g.fillStyle = "rgba(255,255,255,.09)"; g.beginPath(); g.ellipse(W/2, H*0.925, W*0.34, H*0.03, 0, 0, 7); g.fill();
+    ctx = g; try{ g.setTransform(k, 0, 0, k, 0, 0); const x = W/k/2, num = String(S.num);
+      if(mode === 1) drawPerson(x - 2, 152, tc, S.skin, "pose", num, tc2, acc, 152, {k:"dribble", stride:true, tx:x + 22, ty:100});
+      else if(mode === 3){ const z = 2.3; g.setTransform(k*z, 0, 0, k*z, 0, 0); drawPerson(W/k/z/2, 66, tc, S.skin, "pose", num, tc2, acc, 66); }   // yakın: ayakkabı ve çorap
+      else if(mode === 2) drawPerson(x - 4, 138, tc, S.skin, "pose", num, tc2, acc, 158, {k:"to", both:true, tx:x + 6, ty:2});
+      else drawPerson(x, 152, tc, S.skin, "pose", num, tc2, acc, 152);
+    }catch(e){} finally { ctx = old; g.setTransform(1, 0, 0, 1, 0, 0); }
+  }
+  setInterval(() => { if(document.hidden) return;
+    const pv = document.getElementById("m2pv"); if(pv && pv.offsetParent) person(pv, pvAcc(), POSE);
+    if(SH){ document.querySelectorAll("#modal canvas[data-m2p]").forEach(c => person(c, SH.acc, +c.dataset.m2p));
+      const a = document.querySelector("#modal canvas[data-m2art]"); if(a){ try{ if(SH.it.cat === "ayakkabi") E.shoeArt(a, SH.it.key); else E.artPiece(a, SH.it.cat, SH.it.fx); }catch(e){} } }
+  }, 66);
+
+  /* ---------- ekran ---------- */
+  const slotTh = cat => { const acc = pvAcc();
+    if(cat === "ayakkabi"){ const a = acc.ayakkabi, m = a && a.on ? a.m : -1; return `<img class="th" src="${m < 0 ? AZ.streetShoe() : SHOES[m].fx ? E.shoeThumb(m) : AZ.ordShoe(m)}" alt="">`; }
+    if(PCS.includes(cat)){ const a = acc[cat]; if(!a || !a.on) return `<img class="th off" src="${AZ.ord(cat)}" alt="">`; return `<img class="th" src="${isKit(a) ? E.pThumb(cat, a.c.slice(3)) : AZ.ord(cat)}" alt="">`; }
+    if(cat === "top") return ballSvg(BALLS[TRY.top != null ? TRY.top : (S.balls.on || 0)] || BALLS[0], 30);
+    const on = SMAC.LIST.filter(x => dk().own.includes(x.k) && !dk().off.includes(x.k)); return window.SMAC ? SMAC.thumb(TRY.smac || (on[on.length - 1] || SMAC.LIST[0]).k, 30) : ""; };
+  function hero(){
+    const f0 = fansOf(S.acc), f1 = fansOf(pvAcc()), tr = trying();
+    return `<section class="m2-hero"><div class="m2-pv" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas>${tr ? `<em>${T("DENİYORSUN", "TRYING ON")}</em>` : `<em class="ok">${T("ÜSTÜNDE", "WEARING")}</em>`}<u>⟳</u><s>${[T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE]}</s></div>
+      <div class="m2-slots">${CATS.slice(0, 6).map(([k, nm]) => `<button class="m2-slot ${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}">${slotTh(k)}<small>${nm()}</small></button>`).join("")}
+        <div class="m2-fan"><span>${T("Tarz bonusu", "Style bonus")}</span><b>+%${f1} ${T("taraftar", "fans")}${tr && f1 !== f0 ? `<i>${f1 > f0 ? "▲" : "▼"}</i>` : ""}</b></div>
+        <div class="m2-btns"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button>${tr ? `<button class="m2-b d" data-m2="reset">${T("SIFIRLA", "RESET")}</button>` : dolap() ? `<button class="m2-b d" data-m2="ksave">${T("KOMBİN KAYDET", "SAVE OUTFIT")}</button>` : `<button class="m2-b d" data-m2="godolap">${T("DOLABIM", "MY LOCKER")}</button>`}</div>
+      </div></section>`;
+  }
+  function chips(){
+    const l = dolap() ? CATS.slice(0, 6) : CATS;
+    return `<div class="m2-chips">${l.map(([k, nm]) => { const a = k === "kutu" ? [] : items(k), n = k === "kutu" ? 3 : dolap() ? a.filter(x => x.own).length : a.length;
+      return `<button class="${CAT === k ? "on" : ""}" data-m2cat="${k}">${nm()} <i>${n}</i></button>`; }).join("")}</div>`;
+  }
+  function filters(list){
+    if(dolap() || CAT === "top" || CAT === "smac" || CAT === "kutu") return "";
+    const F = [["all", T("Tümü", "All"), ""], ["own", T("Sende", "Owned") + " " + list.filter(x => x.own).length, ""], ["0", T("Sıradan", "Common"), C0]].concat([1, 2, 3, 4].map(t => [String(t), E.TIERS[t].nm.charAt(0) + E.TIERS[t].nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR"), E.TIERS[t].c]));
+    return `<div class="m2-fil">${F.map(([k, t, c]) => `<button class="${FIL === k ? "on" : ""}" data-m2fil="${k}" ${c ? `style="--c:${c}"` : ""}>${t}</button>`).join("")}</div>`;
+  }
+  const priceTx = it => it.gem ? gem(it.gem) : it.coin ? fmt(it.coin) : "";
+  function cell(it){
+    const sel = SEL && SEL.cat === it.cat && String(SEL.key) === String(it.key), tr = TRY[it.cat] != null && String(TRY[it.cat]) === String(it.key);
+    const tag = it.worn ? `<small class="w">${it.multi ? T("AÇIK", "ON") : T("ÜSTÜNDE", "WEARING")}</small>` : it.own ? `<small class="ok">${it.multi ? T("KAPALI", "OFF") : T("SENDE", "OWNED")}</small>` : it.lock ? `<small class="lk">🔒 ${it.lock}</small>` : `<small>${priceTx(it)}</small>`;
+    return `<button class="m2-it ${sel ? "sel" : ""} ${it.lock ? "lock" : ""}" style="--c:${it.R.c}" data-m2it="${it.key}">${it.R.nm ? `<i>${it.R.nm}</i>` : ""}${tr ? `<u>${T("DENE", "TRY")}</u>` : ""}<span class="m2-th">${thumb(it, 46)}</span><b>${it.nm}</b>${tag}</button>`;
+  }
+  function kombin(){
+    const K = S.kombin || [];
+    return `<div class="m2-lab">${T("KOMBİNLERİM", "MY OUTFITS")}</div><div class="m2-kom">${K.map((k, i) => `<div class="m2-kc" data-m2k="${i}" role="button"><canvas data-m2kc="${i}" width="160" height="192"></canvas><b>${T("Kombin", "Outfit")} ${i + 1}</b><span>${T("GİY", "WEAR")}</span><u data-m2kdel="${i}">✕</u></div>`).join("")}
+      ${K.length < 3 ? `<button class="m2-kc add" data-m2="ksave"><em>＋</em>${T("Üstündekini kaydet", "Save what you wear")}</button>` : ""}</div>`;
+  }
+  function bar(){
+    if(!SEL) return ""; const it = find(SEL.cat, SEL.key); if(!it) return "";
+    const key = it.cat + ":" + it.key, sub = (it.R.nm ? it.R.nm.charAt(0) + it.R.nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR") + " · " : "") + (it.worn ? (it.multi ? T("açık", "on") : T("üstünde", "wearing")) : it.own ? T("sende", "owned") : it.lock ? it.lock : T("deniyorsun", "trying on"));
+    let act;
+    if(it.lock) act = `<span class="m2-b x">🔒</span>`;
+    else if(!it.own) act = ARM === key ? `<button class="m2-b g arm" data-m2="buy">${T("ONAYLA", "CONFIRM")} · ${priceTx(it)}</button>` : `<button class="m2-b g" data-m2="buy">${T("AL", "BUY")} · ${priceTx(it)}</button>`;
+    else if(it.multi) act = `<button class="m2-b ${it.worn ? "x" : ""}" data-m2="wear">${it.worn ? T("KAPAT", "TURN OFF") : T("AÇ", "TURN ON")}</button>`;
+    else if(it.worn) act = it.cat === "ayakkabi" || it.cat === "top" ? `<span class="m2-b x">✓ ${T("ÜSTÜNDE", "ON")}</span>` : `<button class="m2-b x" data-m2="off">${T("ÇIKAR", "TAKE OFF")}</button>`;
+    else act = `<button class="m2-b" data-m2="wear">${T("GİY", "WEAR")}</button>`;
+    return `<div class="m2-bar"><span class="m2-th">${thumb(it, 42)}</span><div><b>${it.nm}</b>${sub}</div>${it.plain && it.own ? `<button class="m2-b l" data-m2="renk">${T("RENK", "COLOUR")}</button>` : ""}<button class="m2-b l" data-m2="incele">${T("İNCELE", "DETAILS")}</button>${act}</div>`;
+  }
+  function html(){
+    if(dolap() && CAT === "kutu") CAT = "ayakkabi";
+    let list = CAT === "kutu" ? [] : items(CAT);
+    if(dolap()) list = list.filter(x => x.own);
+    else if(FIL === "own") list = list.filter(x => x.own); else if(FIL !== "all" && !(CAT === "top" || CAT === "smac")) list = list.filter(x => String(x.R.t) === FIL);
+    const all = CAT === "kutu" ? [] : items(CAT);
+    const grid = CAT === "kutu" ? `<div id="m2box"></div>`
+      : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Tarz</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Style</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
+    return `<div class="m2">${hero()}${chips()}${filters(all)}${grid}${dolap() ? kombin() : ""}${bar()}</div>`;
+  }
+  function after(){
+    const v = document.getElementById("vShop"); if(!v || !S) return;
+    const st = v.querySelector(".stabs"); if(st){ st.classList.remove("mz-t3"); st.classList.add("m2-t4"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.ord("corap"); i.dataset.m2 = 1; i.classList.add("mz-tab"); } } }
+    const bx = v.querySelector(".cz-panel"), slot = v.querySelector("#m2box");
+    if(bx){ if(slot) slot.appendChild(bx); else if(v.querySelector(".m2")) bx.remove(); }
+    v.querySelectorAll("canvas[data-m2kc]").forEach(c => { const k = (S.kombin || [])[+c.dataset.m2kc]; if(k) person(c, komAcc(k)); });
+    const pv = document.getElementById("m2pv"); if(pv) person(pv, pvAcc(), POSE);
+  }
+
+  /* ---------- işlemler ---------- */
+  const done = () => { ARM = ""; save(); renderCareer(); };
+  const need = n => { toast(T(`Yeterli elmasın yok (${gem(n)} gerekiyor).`, `Not enough gems (${gem(n)} needed).`), "bad"); showGemShop(); };
+  function wear(it){
+    if(it.cat === "ayakkabi"){ const st = S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; if(it.key < 0) st.on = false; else Object.assign(st, {on:true, m:it.key}); }
+    else if(PCS.includes(it.cat)){ const a = S.acc[it.cat];
+      if(it.plain){ if(isKit(a) && a.pc) Object.assign(a, {on:true, c:a.pc.c, m:a.pc.m || 0, tc:a.pc.tc}); else a.on = true; }
+      else E.pWear(it.cat, it.fx); }
+    else if(it.cat === "top") S.balls.on = it.key;
+    else if(it.cat === "smac"){ const d = dk(), i = d.off.indexOf(it.key);
+      if(i >= 0) d.off.splice(i, 1); else { if(d.own.filter(k => !d.off.includes(k)).length <= 1){ toast(T("En az bir smaç açık kalmalı.", "At least one dunk must stay on."), "bad"); return; } d.off.push(it.key); } }
+    delete TRY[it.cat]; try{ SFX.tap(); }catch(e){} done();
+  }
+  function buy(it){
+    const key = it.cat + ":" + it.key;
+    if(it.gem && (S.gems || 0) < it.gem) return need(it.gem);
+    if(it.coin && S.money < it.coin){ toast(T(`Yeterli altının yok (${fmt(it.coin)} gerekiyor).`, `Not enough gold (${fmt(it.coin)} needed).`), "bad"); return; }
+    if(ARM !== key){ ARM = key; try{ SFX.tap(); }catch(e){} renderShop(); return; }
+    ARM = ""; delete TRY[it.cat];
+    if(it.cat === "ayakkabi" && it.gem && it.fx){ E.pBuy("ayakkabi", it.fx); return; }
+    if(PCS.includes(it.cat) && !it.plain){ E.pBuy(it.cat, it.fx); return; }
+    const ok = msg => { save(); renderCareer(); try{ SFX.buy(); buzz(15); confetti(70); }catch(e){} toast(msg, "good"); };
+    if(it.cat === "ayakkabi"){ if(it.gem){ if(!gemSpend(it.gem)) return; } else S.money -= it.coin;
+      const st = S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; st.own = [...new Set([...(st.own || []), it.key])]; Object.assign(st, {on:true, m:it.key}); if(SHOES[it.key].c === "team") st.tc = teamColors(S.team).slice();
+      addNews("👟", () => Lg(`${it.nm} ayakkabısını aldın.`, `You bought the ${it.nm} sneakers.`)); ok(T(`👟 <b>${it.nm}</b> artık senin!`, `👟 <b>${it.nm}</b> is yours!`)); }
+    else if(it.plain){ S.money -= it.coin; const a = S.acc[it.cat] = S.acc[it.cat] || {}; Object.assign(a, {on:true, m:0, c:2, tc:teamColors(S.team)[0]}); delete a.pc;
+      addNews("👟", () => Lg(`${it.nm} aldın.`, `You bought ${it.nm}.`)); ok(T(`<b>${it.nm}</b> artık senin!`, `<b>${it.nm}</b> is yours!`)); }
+    else if(it.cat === "top"){ if(!gemSpend(it.gem)) return; S.balls.own.push(it.key); S.balls.on = it.key; ok(T(`🏀 <b>${it.nm}</b> top deseni senin!`, `🏀 <b>${it.nm}</b> ball skin unlocked!`)); }
+    else if(it.cat === "smac"){ if(!gemSpend(it.gem)) return; dk().own.push(it.key); ok(T(`💥 <b>${it.nm}</b> smacı senin!`, `💥 <b>${it.nm}</b> dunk unlocked!`)); }
+  }
+  function pick(it){
+    SEL = {cat:it.cat, key:it.key}; ARM = "";
+    if(it.lock){ delete TRY[it.cat]; }
+    else if(it.multi){ if(!it.own) TRY.smac = it.key; else delete TRY.smac; }
+    else if(it.worn) delete TRY[it.cat];
+    else if(dolap()){ wear(it); return; }
+    else TRY[it.cat] = it.key;
+    try{ SFX.tap(); }catch(e){} renderShop();
+  }
+
+  /* ---------- kombinler ---------- */
+  const komAcc = k => { const p = {}; for(const c in S.acc) p[c] = {...S.acc[c], on:false}; for(const c in k.acc) p[c] = {...(p[c] || {}), ...k.acc[c]}; return p; };
+  function komSave(){
+    S.kombin = S.kombin || []; if(S.kombin.length >= 3){ toast(T("En çok 3 kombin saklanır; önce birini sil.", "You can keep 3 outfits; delete one first."), "bad"); return; }
+    const acc = {}; ["ayakkabi"].concat(PCS).forEach(c => { const a = S.acc[c]; if(a) acc[c] = {on:!!a.on, m:a.m || 0, c:a.c, tc:a.tc}; });
+    S.kombin.push({acc, ball:S.balls.on || 0}); try{ SFX.buy(); }catch(e){} toast(T("Kombin kaydedildi.", "Outfit saved."), "good"); done();
+  }
+  function komWear(i){
+    const k = (S.kombin || [])[i]; if(!k) return;
+    for(const c in k.acc){ const a = S.acc[c], s = k.acc[c]; if(!a) continue; a.on = s.on; if(s.on){ a.m = s.m; if(c !== "ayakkabi"){ if(isKit(s) && !isKit(a) && a.c != null) a.pc = {c:a.c, m:a.m || 0, tc:a.tc}; a.c = s.c; a.tc = s.tc; } } }
+    if(S.balls.own.includes(k.ball)) S.balls.on = k.ball;
+    TRY = {}; try{ SFX.tap(); }catch(e){} toast(T("Kombin giyildi.", "Outfit on."), "good"); done();
+  }
+
+  /* ---------- İNCELE ---------- */
+  function incele(it){
+    const wearable = it.cat === "ayakkabi" || PCS.includes(it.cat), acc = pvAcc(), fx = it.fx && E.KIT[it.fx] ? it.fx : null;
+    if(wearable){ if(it.cat === "ayakkabi") acc.ayakkabi = {...(acc.ayakkabi || {}), on:it.key >= 0, m:Math.max(0, it.key)}; else if(!it.plain) acc[it.cat] = {...(acc[it.cat] || {}), on:true, c:it.key, m:0, tc:E.KIT[it.fx].a}; }
+    SH = {it, acc};
+    const live = (it.cat === "ayakkabi" && it.key >= 0 && SHOES[it.key].fx && it.gem) || (PCS.includes(it.cat) && !it.plain);
+    const big = live ? `<canvas data-m2art="1" width="520" height="300"></canvas>` : `<span class="m2-th big">${thumb(it, 120)}</span>`;
+    const own = fansOf((() => { const o = {}; if(it.cat === "ayakkabi") o.ayakkabi = {on:it.key >= 0, m:Math.max(0, it.key)}; else if(wearable) o[it.cat] = {on:true, c:2}; return o; })());
+    const left = fx ? E.ALLP.filter(p => !E.pOwns(p, fx)) : [], sp = fx && E.setPrice ? E.setPrice(fx) : null;
+    const setRow = fx ? `<div><div class="m2-lab">${T("TAKIMIN PARÇALARI", "SET PIECES")} · ${4 - left.length}/4</div><div class="m2-set">${E.ALLP.map(p => { const o = E.pOwns(p, fx), cur = p === it.cat;
+        return `<button class="${cur ? "on" : ""}" data-m2go="${p}:${p === "ayakkabi" ? SHOES.findIndex(s => s.fx === fx) : "ea:" + fx}"><img src="${E.pThumb(p, fx)}" alt="">${CATS.find(c => c[0] === p)[1]()}<br>${o ? `<span class="ok">✓ ${T("sende", "owned")}</span>` : gem(E.pPrice(p, fx))}</button>`; }).join("")}</div>
+        ${sp && sp.n >= 2 ? `<button class="m2-b set" data-m2="set">${T(`KALAN ${sp.n} PARÇAYI AL`, `BUY THE ${sp.n} LEFT`)} · ${gem(sp.pr)} <s>${sp.sum.toLocaleString("tr-TR")}</s></button>` : ""}</div>` : "";
+    const facts = `<div class="m2-facts">${wearable ? `<div><b>+%${own}</b>${T("taraftar", "fans")}</div>` : ""}${it.R.nm ? `<div><b style="color:${it.R.c}">${it.R.nm}</b>${T("nadirlik", "rarity")}</div>` : ""}${fx ? `<div><b>${4 - left.length}/4</b>${T("takım", "set")}</div>` : `<div><b>${it.own ? "✓" : priceTx(it) || "🔒"}</b>${it.own ? T("sende", "owned") : it.lock ? T("kilitli", "locked") : T("fiyat", "price")}</div>`}</div>`;
+    showSheet(`<div class="m2-sh" style="--c:${it.R.c}"><div class="m2-big">${it.R.nm ? `<em>${it.R.nm}</em>` : ""}${big}</div>
+      <div><div class="m2-h">${up(it.nm)}</div><div class="m2-p">${it.ds || ""}</div></div>
+      ${wearable ? `<div><div class="m2-lab">${T("ÜSTÜNDE NASIL DURUYOR", "HOW IT LOOKS ON YOU")}</div><div class="m2-on">${[T("DURUŞ", "STANDING"), T("KOŞU", "RUNNING"), T("HAVADA", "IN THE AIR")].map((t, i) => `<div><canvas data-m2p="${i}" width="220" height="250"></canvas><small>${t}</small></div>`).join("")}</div></div>` : ""}
+      ${setRow}${facts}
+      <div class="m2-act"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button><span id="m2sa"></span></div></div>`,
+      [{t:T("KAPAT", "CLOSE"), cls:"ghost", f:() => { SH = null; }}], {cls:"dolap m2-sheet", top:`<span class="tag yellow">${T("İNCELE", "DETAILS")}</span>`, onShow: box => {
+        const sa = box.querySelector("#m2sa"), key = it.cat + ":" + it.key;
+        const paint = () => { const c = find(it.cat, it.key) || it;
+          sa.innerHTML = c.lock ? `<span class="m2-b x">🔒 ${c.lock}</span>` : !c.own ? `<button class="m2-b g" data-m2s="buy">${ARM === key ? T("ONAYLA", "CONFIRM") : T("SATIN AL", "BUY")} · ${priceTx(c)}</button>`
+            : c.worn && !c.multi ? `<span class="m2-b x">✓ ${T("ÜSTÜNDE", "WEARING")}</span>` : `<button class="m2-b" data-m2s="wear">${c.multi ? (c.worn ? T("KAPAT", "TURN OFF") : T("AÇ", "TURN ON")) : T("GİY", "WEAR")}</button>`; };
+        paint();
+        box.addEventListener("click", e => { const b = e.target.closest("[data-m2s], [data-m2go], [data-m2]"); if(!b) return; e.stopPropagation(); const c = find(it.cat, it.key) || it;
+          if(b.dataset.m2s === "buy"){ const was = ARM; buy(c); if(ARM === key && was !== key) paint(); else if(find(it.cat, it.key) && find(it.cat, it.key).own){ SH = null; closeModalNow(); } }
+          else if(b.dataset.m2s === "wear"){ wear(c); SH = null; closeModalNow(); }
+          else if(b.dataset.m2go){ const [cat, k] = [b.dataset.m2go.slice(0, b.dataset.m2go.indexOf(":")), b.dataset.m2go.slice(b.dataset.m2go.indexOf(":") + 1)]; SH = null; closeModalNow(); CAT = cat; FIL = "all"; const n = find(cat, k); if(n){ if(dolap() && !n.own) SHOP_TAB = "acc"; SEL = {cat, key:n.key}; if(!n.own) TRY[cat] = n.key; } renderShop(); }
+          else if(b.dataset.m2 === "set"){ if((S.gems || 0) < sp.pr) return need(sp.pr); if(ARM !== "set:" + fx){ ARM = "set:" + fx; b.firstChild.textContent = T("ONAYLA", "CONFIRM") + " · "; return; } ARM = ""; E.ALLP.forEach(p => delete TRY[p]); E.buySet(fx); SH = null; closeModalNow(); }
+          else if(b.dataset.m2 === "saha"){ SH = null; closeModalNow(); if(!c.own && !c.lock) TRY[c.cat] = c.key; saha(); } }); }});
+  }
+
+  /* ---------- SAHADA DENE: denenen kombin kayda yazılmadan sokak sahasında ---------- */
+  let TR = null;
+  const save0 = window.save;
+  window.save = function(){ if(!TR || !S) return save0.apply(this, arguments); const t = {acc:S.acc, balls:S.balls, dk:S.dk, fc:S.freeCfg};
+    S.acc = TR.acc; S.balls = TR.balls; S.dk = TR.dk; if(TR.fc) S.freeCfg = TR.fc; try{ return save0.apply(this, arguments); } finally { S.acc = t.acc; S.balls = t.balls; S.dk = t.dk; S.freeCfg = t.fc; } };
+  function restore(){ if(!TR) return false; S.acc = TR.acc; S.balls = TR.balls; S.dk = TR.dk; if(TR.fc) S.freeCfg = TR.fc; TR = null; return true; }
+  function saha(){
+    if(TR) return; const lit = courtLv() >= 4;
+    TR = {acc:S.acc, balls:S.balls, dk:S.dk, fc:S.freeCfg};
+    S.acc = pvAcc(); S.balls = {...S.balls, on:TRY.top != null ? TRY.top : (S.balls.on || 0)}; if(TRY.smac) S.dk = {own:[TRY.smac], off:[]};
+    S.freeCfg = {...(S.freeCfg || {}), v:0, wx:"clear", tod:lit ? "night" : "evening", hour:lit ? 20.1 : 18.6, k:TRY.smac || CAT === "smac" ? "dunk" : "mix"};
+    try{ startFree(); setTimeout(() => { try{ if(M && M.free) banner(T("DENEME KOMBİNİ", "TRY-ON OUTFIT"), "#19e0ff"); }catch(e){} }, 600); }catch(e){ restore(); console.error("[magaza2]", e); }
+  }
+  const fe = window.freeEnd;
+  if(typeof fe === "function") window.freeEnd = function(){ let r; try{ r = fe.apply(this, arguments); } finally { var was = restore(); if(was) save(); }
+    if(was){ try{ modalQueue.length = 0; closeModalNow(); }catch(e){} try{ setTab("vShop"); renderShop(); toast(T("Deneme bitti; kombin mağazada seni bekliyor.", "Try-on over; the outfit is waiting in the shop."), "good"); }catch(e){} }
+    return r; };
+
+  /* ---------- bağlama ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("#vShop [data-m2cat], #vShop [data-m2fil], #vShop [data-m2it], #vShop [data-m2], #vShop [data-m2k], #vShop [data-m2kdel]"); if(!b) return;
+    const tap = () => { try{ SFX.tap(); }catch(_){} };
+    if(b.dataset.m2kdel != null){ e.stopPropagation(); S.kombin.splice(+b.dataset.m2kdel, 1); tap(); done(); return; }
+    if(b.dataset.m2k != null){ komWear(+b.dataset.m2k); return; }
+    if(b.dataset.m2cat){ if(CAT !== b.dataset.m2cat){ tap(); CAT = b.dataset.m2cat; SEL = null; ARM = ""; if(TRY[CAT] != null){ const it = find(CAT, TRY[CAT]); if(it) SEL = {cat:CAT, key:it.key}; } renderShop(); } return; }
+    if(b.dataset.m2fil){ if(FIL !== b.dataset.m2fil){ tap(); FIL = b.dataset.m2fil; renderShop(); } return; }
+    if(b.dataset.m2it != null){ const it = find(CAT, b.dataset.m2it); if(it) pick(it); return; }
+    const a = b.dataset.m2, it = SEL ? find(SEL.cat, SEL.key) : null;
+    if(a === "pose"){ POSE = (POSE + 1) % 4; tap(); const pv = document.getElementById("m2pv"); if(pv) person(pv, pvAcc(), POSE); const lb = document.querySelector(".m2-pv s"); if(lb) lb.textContent = [T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE]; }
+    else if(a === "reset"){ TRY = {}; SEL = null; ARM = ""; tap(); renderShop(); }
+    else if(a === "godolap"){ tap(); SHOP_TAB = "dolap"; SEL = null; renderShop(); }
+    else if(a === "ksave") komSave();
+    else if(a === "saha") saha();
+    else if(a === "buy" && it) buy(it);
+    else if(a === "wear" && it) wear(it);
+    else if(a === "off" && it){ S.acc[it.cat].on = false; delete TRY[it.cat]; tap(); done(); }
+    else if(a === "incele" && it){ tap(); incele(it); }
+    else if(a === "renk" && it){ tap(); openDolap(it.cat); }
+  });
+  const rs = window.renderShop;
+  window.renderShop = function(){ if(TR && !(M && M.free)) restore(); const r = rs.apply(this, arguments); try{ after(); }catch(e){ console.error("[magaza2]", e); } return r; };
+
+  const css = document.createElement("style");
+  css.textContent = `
+  #vShop .stabs.m2-t4{grid-template-columns:repeat(4,1fr)}
+  #vShop .stabs.m2-t4 .stab{font-size:9.5px!important;letter-spacing:0!important}
+  .m2{font-family:var(--ui);color:#fff;padding-bottom:6px} .m2 *{box-sizing:border-box} .m2 button{font-family:var(--ui);color:#fff;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .m2-hero{position:sticky;top:64px;z-index:5;display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px;border-radius:18px;background:linear-gradient(160deg,#232c7c,#141a52);box-shadow:inset 0 0 0 2px #3b4ab0,0 5px 0 #070b26,0 12px 18px rgba(4,8,30,.7)}
+  .m2-pv{position:relative;cursor:pointer} .m2-pv canvas{width:118px;height:157px;border-radius:13px;display:block}
+  .m2-pv em{position:absolute;left:5px;top:5px;padding:3px 6px;border-radius:7px;background:#19e0ff;color:#04233a;font:800 9px/1 var(--ui);font-style:normal;letter-spacing:.4px} .m2-pv em.ok{background:#2fbf71;color:#fff}
+  .m2-pv u{position:absolute;right:5px;bottom:5px;width:25px;height:25px;border-radius:50%;background:rgba(0,0,0,.5);text-decoration:none;display:grid;place-items:center;font:800 14px/1 var(--ui)}
+  .m2-pv s{position:absolute;left:5px;bottom:7px;padding:3px 6px;border-radius:7px;background:rgba(0,0,0,.5);text-decoration:none;font:800 9px/1 var(--ui);color:#fff}
+  .m2-slots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-content:start;min-width:0}
+  .m2-slot{position:relative;padding:4px 2px 4px;border-radius:11px;background:#0f1444;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;min-width:0}
+  .m2-slot.on{box-shadow:inset 0 0 0 2px #ffc83d;background:#2a2f6e}
+  .m2-slot.try::after{content:"";position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#19e0ff;box-shadow:0 0 6px #19e0ff}
+  .m2-slot img.th,.m2-slot canvas,.m2-slot svg{width:40px!important;height:27px!important;object-fit:contain;display:block;margin:0 auto} .m2-slot img.off{opacity:.3;filter:grayscale(1)}
+  .m2-slot small{display:block;margin-top:2px;font:700 9px/1 var(--ui);color:#c3ccf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m2-fan{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:10px;background:#0f1444;font:700 10.5px/1.1 var(--ui);color:#c3ccf5}
+  .m2-fan b{font:800 14px/1 var(--display,var(--ui));color:#ffc83d} .m2-fan b i{font-style:normal;margin-left:3px;color:#2ee59d;font-size:10px}
+  .m2-btns{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr;gap:5px}
+  .m2 .m2-b,.m2-sh .m2-b{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:9px 5px;border-radius:11px;text-align:center;font:800 11px/1 var(--ui);letter-spacing:.2px;background:#3558ff;box-shadow:0 3px 0 #1b2f9e;color:#fff;border:0;white-space:nowrap}
+  .m2-b.g{background:#2fbf71!important;box-shadow:0 3px 0 #17804a!important} .m2-b.g.arm{background:#ffc83d!important;color:#3a2600!important;box-shadow:0 3px 0 #a87400!important}
+  .m2-b.d{background:#1a2260!important;box-shadow:inset 0 0 0 2px #3b4ab0!important} .m2-b.x{background:#5a648f!important;box-shadow:none!important} .m2-b.l{background:#e6eaff!important;color:#141b3c!important;box-shadow:none!important}
+  .m2-b img{width:13px;height:13px}
+  .m2-chips{display:flex;gap:6px;margin:10px -14px 0;padding:0 14px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} .m2-chips::-webkit-scrollbar{display:none}
+  .m2-chips button{flex:none;padding:8px 11px;border-radius:999px;background:#1a2260;font:800 12px/1 var(--ui);color:#c3ccf5;box-shadow:inset 0 0 0 2px #2c3a8a}
+  .m2-chips button.on{background:#fff;color:#141b3c;box-shadow:none} .m2-chips i{font-style:normal;font-size:10px;opacity:.65}
+  .m2-fil{display:flex;gap:5px;margin:2px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none} .m2-fil::-webkit-scrollbar{display:none}
+  .m2-fil button{flex:none;padding:6px 8px;border-radius:8px;background:#141a52;color:var(--c,#aeb8ee);box-shadow:inset 0 0 0 1.5px var(--c,#2c3a8a);font:800 10.5px/1 var(--ui)}
+  .m2-fil button.on{background:var(--c,#fff);color:#141b3c}
+  .m2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px}
+  .m2-it{position:relative;padding:14px 3px 6px;border-radius:13px;text-align:center;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#151b55),#0f1444);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,#1b2550)}
+  .m2-it.sel{box-shadow:inset 0 0 0 3px #19e0ff,0 0 14px rgba(25,224,255,.5)} .m2-it.lock{opacity:.62}
+  .m2-th{display:block} .m2-it .m2-th{height:50px;display:grid;place-items:center}
+  .m2-th img.th{width:100%;height:50px;object-fit:contain;display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))} .m2-it .m2-th canvas,.m2-it .m2-th svg{width:46px!important;height:46px!important;border-radius:9px}
+  .m2-it>i{position:absolute;left:6px;top:5px;font:800 8px/1 var(--ui);font-style:normal;letter-spacing:.4px;color:var(--c)}
+  .m2-it>u{position:absolute;right:5px;top:4px;padding:2px 4px;border-radius:5px;background:#19e0ff;color:#04233a;text-decoration:none;font:800 7.5px/1 var(--ui)}
+  .m2-it b{display:block;margin-top:2px;font:800 11.5px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m2-it small{display:inline-flex;align-items:center;gap:3px;margin-top:4px;padding:3px 6px;border-radius:7px;background:rgba(0,0,0,.38);font:800 10.5px/1 var(--ui);max-width:100%;white-space:nowrap;overflow:hidden}
+  .m2-it small img{width:12px;height:12px} .m2-it small.ok{background:#2fbf71} .m2-it small.w{background:#ffc83d;color:#3a2600} .m2-it small.lk{font-size:8.5px;background:rgba(0,0,0,.5)}
+  .m2-none{margin:18px 6px;text-align:center;font:700 13px/1.4 var(--ui);color:#aeb8ee}
+  .m2-bar{position:sticky;bottom:6px;z-index:6;margin-top:10px;display:flex;align-items:center;gap:6px;padding:7px;border-radius:16px;background:#fff;color:#141b3c;box-shadow:0 5px 0 #070b26,0 -6px 18px rgba(4,8,30,.55)}
+  .m2-bar .m2-th{flex:none;width:52px} .m2-bar .m2-th img.th{height:38px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))} .m2-bar .m2-th canvas,.m2-bar .m2-th svg{width:38px!important;height:38px!important;border-radius:8px;display:block;margin:0 auto}
+  .m2-bar>div{flex:1;min-width:0;font:700 10px/1.25 var(--ui);color:#5a648f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-bar>div b{display:block;font:800 13.5px/1.1 var(--ui);color:#141b3c;overflow:hidden;text-overflow:ellipsis}
+  .m2-bar .m2-b{flex:none;padding:11px 9px}
+  .m2-lab{margin:12px 0 6px;font:800 10.5px/1 var(--ui);letter-spacing:.8px;color:#8f9ad0}
+  .m2-kom{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .m2-kc{position:relative;padding:6px;border-radius:12px;background:#141a52;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;font:800 10.5px/1.2 var(--ui);color:#fff;cursor:pointer}
+  .m2-kc canvas{width:100%;aspect-ratio:1/1.2;border-radius:9px;display:block;margin-bottom:4px} .m2-kc b{display:block} .m2-kc span{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:7px;background:#3558ff;font-size:10px}
+  .m2-kc u{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);text-decoration:none;display:grid;place-items:center;font-size:11px}
+  .m2-kc.add{display:grid;place-items:center;align-content:center;gap:4px;color:#8f9ad0;min-height:120px} .m2-kc.add em{font:800 26px/1 var(--ui);font-style:normal}
+  #m2box .cz-panel{margin-top:4px}
+  .m2-sh{display:flex;flex-direction:column;gap:10px;text-align:left;font-family:var(--ui);color:#fff} .m2-sh *{box-sizing:border-box} .m2-sh button{font-family:var(--ui);cursor:pointer}
+  .m2-big{position:relative;border-radius:16px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 45%,#1a2060),#0c1038 75%);box-shadow:inset 0 0 0 2px var(--c);text-align:center;padding:6px 0}
+  .m2-big canvas{width:86%;aspect-ratio:520/300;display:block;margin:0 auto} .m2-big .m2-th.big{display:grid;place-items:center;height:150px} .m2-big .m2-th.big img.th{height:140px;width:80%} .m2-big .m2-th.big canvas,.m2-big .m2-th.big svg{width:120px!important;height:120px!important;border-radius:16px}
+  .m2-big em{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:8px;background:var(--c);color:#141b3c;font:800 11px/1 var(--ui);font-style:normal}
+  .m2-h{font:800 italic 23px/1 var(--display,var(--ui));letter-spacing:.6px} .m2-p{margin-top:3px;font:600 12px/1.3 var(--ui);color:#c3ccf5}
+  .m2-sh .m2-lab{margin:0 0 5px}
+  .m2-on{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .m2-on div{position:relative} .m2-on canvas{width:100%;aspect-ratio:220/250;border-radius:12px;display:block}
+  .m2-on small{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:800 9.5px/1 var(--ui);color:#fff;text-shadow:0 1px 2px #000}
+  .m2-set{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .m2-set button{padding:5px 2px;border:0;border-radius:11px;background:#0f1444;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;color:#fff;font:800 10px/1.25 var(--ui)}
+  .m2-set button.on{box-shadow:inset 0 0 0 2px #19e0ff} .m2-set img{width:100%;height:32px;object-fit:contain;display:block} .m2-set button img.cn,.m2-set button>img+br+img{width:12px;height:12px;display:inline}
+  .m2-set .ok{color:#2ee59d} .m2-set img[class]{width:12px;height:12px;display:inline-block}
+  .m2-b.set{width:100%;margin-top:6px;background:#7b5cff!important;box-shadow:0 3px 0 #4a2fc0!important;padding:11px 6px!important} .m2-b.set s{opacity:.6;font-weight:700;margin-left:4px}
+  .m2-facts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px} .m2-facts div{padding:7px 4px;border-radius:11px;background:#0f1444;text-align:center;font:700 10px/1.2 var(--ui);color:#c3ccf5} .m2-facts b{display:block;font:800 14px/1.15 var(--display,var(--ui));color:#ffc83d} .m2-facts b img{width:13px;height:13px}
+  .m2-act{display:grid;grid-template-columns:1fr 1.2fr;gap:7px} .m2-act .m2-b{width:100%;padding:13px 4px;font-size:12.5px} .m2-act #m2sa{display:block}`;
+  document.head.appendChild(css);
+
+  window.M2 = {html, after, saha, state:() => ({CAT, FIL, SEL, TRY})};
+})();

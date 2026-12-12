@@ -2597,7 +2597,7 @@ function renderTrain(){
 /* v2.0 (kullanıcı: "market kategori kategori olsun, aksesuar çok altta kalıyor, üstte seçilsin; varsayılan enerji içeceği, antrenman topu, diyetisyen, fizyoterapist;
    diğer alımlar moral başlığında, ailene ev / araba gibi moral verici şeyler de olsun"): mağaza üstte dört sekme. Mağazaya her girişte Performans açılır. */
 let SHOP_TAB = "acc", LIFE_TAB = "ev";   // 10 Ara 2026 (kullanıcı: "C olsun"): Mağaza ve Yaşam ayrı sekmeler, ayrı alt sekmeler
-const SHOP_TABS = [["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["perf", "bolt", () => Lg("Performans", "Boosts")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["family", "heart", () => Lg("Sosyal", "Social")], ["gem", "gem", () => Lg("Elmas", "Gems")]];   // 12 Ara 2026: Elmas sekmesi (elmas, altın, reklamsız)   // 10 Ara 2026 (kullanıcı): Mağaza'da da Aile sekmesi (Yaşam › Ailem ile aynı hediyeler; anahtar "family", Yaşam'ın "aile"siyle karışmasın)   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme   // 10 Ara 2026: Evim ve Moral Yaşam'a geçti (LIFE_TABS)
+const SHOP_TABS = [["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["dolap", "shoe", () => Lg("Dolabım", "Locker")], ["perf", "bolt", () => Lg("Performans", "Boosts")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["family", "heart", () => Lg("Sosyal", "Social")], ["gem", "gem", () => Lg("Elmas", "Gems")]];   // 12 Ara 2026: Elmas sekmesi (elmas, altın, reklamsız)   // 10 Ara 2026 (kullanıcı): Mağaza'da da Aile sekmesi (Yaşam › Ailem ile aynı hediyeler; anahtar "family", Yaşam'ın "aile"siyle karışmasın)   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme   // 10 Ara 2026: Evim ve Moral Yaşam'a geçti (LIFE_TABS)
 /* 11 Ara 2026 (kullanıcı: "Yaşamda Evim yerinde Mahallem yazsın, Mahallem yerine Mahalle Sahası; yeni ev alınca yeni sekmede gelsin, mahalle yine kalsın"):
    Mahallem = eski kiralık dairenin olduğu sokak (her zaman), Mahalle Sahası = beton saha (çocuklar oynar), Evim = satın alınan ev (alınınca çıkar). */
 const lifeTabs = () => [["mah", "cityscape", () => Lg("Mahallem", "My Block")], ["saha", "ball", () => Lg("Mahalle Sahası", "Street Court")], ...(owns("ev") ? [["ev", "house-garden", () => Lg("Evim", "Home")]] : [])];
@@ -11088,18 +11088,20 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=42"></script>
-<script src="assets/saha.js?v=42"></script>
-<script src="assets/mac.js?v=42"></script>
-<script src="assets/hediye.js?v=42"></script>
-<script src="assets/elmas_ayakkabi.js?v=42"></script>
-<script src="assets/magaza.js?v=42"></script>
-<script src="assets/yasam.js?v=42"></script>
-<script src="assets/arayuz.js?v=42"></script>
-<script src="assets/giris.js?v=42"></script>
-<script src="assets/kariyer.js?v=42"></script>
-<script src="assets/gece.js?v=42"></script>
-<script src="assets/top.js?v=42"></script>
-<script src="assets/smac.js?v=42"></script>
+<script src="assets/oyuncu.js?v=43"></script>
+<script src="assets/saha.js?v=43"></script>
+<script src="assets/mac.js?v=43"></script>
+<script src="assets/hediye.js?v=43"></script>
+<script src="assets/elmas_ayakkabi.js?v=43"></script>
+<script src="assets/magaza.js?v=43"></script>
+<script src="assets/yasam.js?v=43"></script>
+<script src="assets/arayuz.js?v=43"></script>
+<script src="assets/giris.js?v=43"></script>
+<script src="assets/kariyer.js?v=43"></script>
+<script src="assets/gece.js?v=43"></script>
+<script src="assets/top.js?v=43"></script>
+<script src="assets/smac.js?v=43"></script>
+<script src="assets/yenile.js?v=43"></script>
+<script src="assets/magaza2.js?v=43"></script>
 </body>
 </html>

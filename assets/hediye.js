@@ -22,9 +22,9 @@
       try { save(); renderCareer(); } catch(e){} }; }
   /* 12 Ara 2026 (kullanıcı: "TestFlight'ta da 5m elmas 5m altın olsun ... ya da mağazadan sınırsız elmas alabilsinler"): uygulama kabuğu yalnızca
      TestFlight yapısında window.NSB_TESTFLIGHT verir (App Store sürümünde vermez). O zaman mağazadaki elmas ve altın paketleri ücretsizdir ve
-     istenildiği kadar alınır; ödeme penceresi açılmaz. Oyunun geri kalanı aynıdır. */
+     istenildiği kadar alınır; fiyatlar gerçek hâliyle görünür ama ödeme penceresi açılmaz, dokununca eklenir. Oyunun geri kalanı aynıdır. */
   if(window.NSB_TESTFLIGHT || TEST){ const H = window.HoopIAP || {};
-    window.HoopIAP = { buy: (id, ok) => { try { ok && ok(); } catch(e){} }, price: () => (typeof Lg === "function" ? Lg("ÜCRETSİZ", "FREE") : "ÜCRETSİZ"),
+    window.HoopIAP = { buy: (id, ok) => { try { ok && ok(); } catch(e){} }, price: () => "",   // 12 Ara 2026 (kullanıcı: "mağazada yine bizim koyduğumuz fiyatlar gözüksün ama tıklayınca alsın testerlar"): fiyat yazısı gerçek fiyat kalır
       owned: id => { try { return !!(H.owned && H.owned(id)); } catch(e){ return false; } }, restore: H.restore ? function(){ return H.restore.apply(H, arguments); } : undefined }; }
   const q = new URLSearchParams(location.search), code = q.get("hediye"); if(!code) return;
   const clean = () => { q.delete("hediye"); const s = q.toString(); location.replace(location.pathname + (s ? "?" + s : "")); };

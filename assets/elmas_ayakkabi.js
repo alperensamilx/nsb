@@ -1143,7 +1143,7 @@
           else if(k === "gems"){ SFX.tap(); closeModalNow(); showGemShop(); } }); }});
   }
   window.showGemShoes = showGemShoes;
-  Object.assign(window.EA, {pGrant, pOwns, pName, pPrice, pThumb, fxTier, kitFx, ALLP});   // 12 Ara 2026: sandıklar (arayuz.js) parça verirken kullanır
+  Object.assign(window.EA, {pGrant, pOwns, pName, pPrice, pThumb, fxTier, kitFx, ALLP, pBuy, pWear, pWorn, buySet, setPrice});   // 12 Ara 2026: sandıklar (arayuz.js) parça verirken kullanır
 
   /* Elmas Mağazası: "Parlak ayakkabılar" satırının yerine "Elmas Koleksiyonu" satırı geçer (parlak modeller artık satılmıyor); dokununca vitrin açılır.
      Asıl yol gemShopHtml / gemShopClick'i sarmaktır (pencere ve Mağaza'daki Elmas sekmesi aynı içeriği kullanır).

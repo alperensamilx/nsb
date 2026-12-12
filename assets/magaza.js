@@ -766,7 +766,7 @@
     const tab = SHOP_TAB;
     if(tab === "gem"){ tabIcons(v); return; }
     const tabs = v.querySelector(".stabs"), go = v.querySelector(".gs-go");
-    const body = tab === "acc" ? acc() : perf();
+    const body = tab === "acc" || tab === "dolap" ? (window.M2 ? window.M2.html() : acc()) : perf();   // 12 Ara 2026: Tarz ve Dolabım yeni mağaza ekranı (magaza2.js)
     if(body == null || !tabs) return;
     v.innerHTML = `${tabs.outerHTML}<div class="mz">${body}</div>`;
     tabIcons(v);
