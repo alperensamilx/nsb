@@ -1,71 +1,107 @@
-/* mahalle33.js — 12 Ara 2026 (kullanıcı: "mahallede top oynayan çocuklar çift pota oynasın, 3'e 3 oynasınlar; formaları aynı olmasa da olur")
-   Mahalle Sahası önizlemesindeki 2'ye 2 yarı saha oyununun yerine tam sahada 3'e 3: her hücum bir potaya oynanır, top el değiştirince
-   altı çocuk karşı potaya koşar. Oyun sabit tohumla üretilir (her hücum farklı: pas, sürüş ya da şut; girer ya da seker) ve bir hücumun
-   bittiği yer sonrakinin başladığı yerdir. Formalar karışık renkte (mahalle maçı). index'teki drawKidsGame'in yerini alır. */
+/* mahalle33.js — 12 Ara 2026
+   (kullanıcı: "mahallede top oynayan çocuklar çift pota oynasın, 3'e 3 oynasınlar; formaları aynı olmasa da olur")
+   (kullanıcı: "çocukların oyun animasyonu daha gerçekçi olsun, sürekli aksın, paslaşsınlar, sayı atsınlar sürekli")
+   Mahalle Sahası önizlemesinde tam sahada 3'e 3. Hazır senaryo yerine küçük bir oyun benzetimi: altı çocuğun her biri kendi hedefine koşar
+   (hücumcu boş yere keser, savunmacı adamını tutar), top elden ele dolaşır, şut girer ya da seker, ribaunt alınır, sayıdan sonra top hemen
+   oyuna sokulur ve oyun karşı potaya akar. Çocuklar sahanın derinliğine de yayılır (üst üste binmezler). index'teki drawKidsGame'in yerini alır. */
 (function(){
   "use strict";
-  if(typeof drawKidsGame !== "function" || typeof drawPerson !== "function" || typeof hrand !== "function") return;
-  const MID = BASE_X - 14*CM*COURT_K, SLOT = 9.4, SC = 0.8;
-  const KD = [   // 0-2 bir takım, 3-5 öbür takım; formalar bilerek ayrı ayrı
+  if(typeof drawKidsGame !== "function" || typeof drawPerson !== "function" || typeof drawBall !== "function") return;
+  const MID = BASE_X - 14*CM*COURT_K, SC = 0.8, DZ = 13, XR = BASE_X - 14, XL = 2*MID - XR;
+  const KD = [   // 0-2 bir takım, 3-5 öbür takım; formalar bilerek ayrı ayrı (mahalle maçı)
     {j:"#e85d4a", s:"#e0ac7e", sh:"#2a2d38"}, {j:"#ffd23f", s:"#8d5a3b", sh:"#3a3f55"}, {j:"#f08a2a", s:"#f1c9a5", sh:"#26306b"},
     {j:"#5b8dd9", s:"#d9a273", sh:"#26306b"}, {j:"#8ac926", s:"#6b4a2f", sh:"#2a2d38"}, {j:"#b678ff", s:"#e8b890", sh:"#1d2029"}];
-  const K6 = [0, 1, 2, 3, 4, 5], team = k => k < 3 ? 0 : 1, ease = u => { u = clamp(u, 0, 1); return u*u*(3 - 2*u); };
-  const cache = {};
-  /* i. hücum: hücum yönünde (pota sağda) koordinatlarla kurulur; dir < 0 ise dünya koordinatı orta çizgiye göre aynalanır */
-  function play(i){
-    if(cache[i]) return cache[i];
-    const r = n => hrand(i*19.7 + n*4.3 + 0.37), off = ((i % 2) + 2) % 2, dir = off === 0 ? 1 : -1;
-    const O = K6.filter(k => team(k) === off), D = K6.filter(k => team(k) !== off);
-    const prev = i > -40 ? null : null, rbPrev = Math.floor(hrand((i - 1)*19.7 + 8*4.3 + 0.37)*3) % 3;   // önceki hücumda topu alan savunmacı = şimdi topu getiren
-    const h = O[rbPrev], order = [0, 1, 2].sort((a, b) => r(20 + a) - r(20 + b));
-    const spots = [40 + r(1)*60, 150 + r(2)*45, 248 + r(3)*30], S = [];   // yarı sahaya yayılırlar: dışarıda, kanatta, pota dibinde
-    O.forEach((k, n) => S[k] = spots[order[n]]); D.forEach((k, n) => S[k] = Math.min(S[O[n]] + 36, 320));
-    const pass = r(4) < 0.55, sh = pass ? O.filter(k => k !== h)[r(5) < 0.5 ? 0 : 1] : h, dsh = D[O.indexOf(sh)];
-    const drive = r(6) < 0.5, xs = drive ? 284 + r(7)*14 : clamp(S[sh] + 20 + r(7)*50, 110, 262), made = r(9) < (drive ? 0.68 : 0.5);
-    const Q = S.slice(); Q[sh] = xs; Q[dsh] = Math.min(xs + (drive ? 22 : 30), 322);
-    const rb = D[Math.floor(r(8)*3) % 3], cx = made ? 300 + r(10)*14 : clamp(262 - r(10)*70, 190, 300);
-    const E = Q.slice(); E[rb] = cx;
-    return cache[i] = {i, dir, O, D, h, S, Q, E, sh, dsh, pass, drive, xs, made, rb, cx, cross:r(11) < 0.5, lag:K6.map(k => r(30 + k)*0.16)};
+  const K6 = [0, 1, 2, 3, 4, 5], team = k => k < 3 ? 0 : 1, man = k => k < 3 ? k + 3 : k - 3;
+  const hoopX = tm => tm === 0 ? HOOP_CX : 2*MID - HOOP_CX, dirOf = tm => tm === 0 ? 1 : -1;
+  const A = (tm, x) => (hoopX(tm) - x)*dirOf(tm), X = (tm, a) => hoopX(tm) - dirOf(tm)*a;   // a: hücum edilen potaya uzaklık
+  let seed = 20261212;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let v = Math.imul(seed ^ seed >>> 15, 1 | seed); v = v + Math.imul(v ^ v >>> 7, 61 | v) ^ v; return ((v ^ v >>> 14) >>> 0)/4294967296; };
+  const SPOTS = [[248, 0], [212, .8], [212, -.8], [150, .95], [150, -.95], [96, .55], [96, -.55], [58, 1], [58, -1], [168, .1]];   // tepe, kanatlar, köşeler, pota dibi
+  const P = K6.map(k => ({k, tm:team(k), x:MID + (k < 3 ? -40 - k*70 : 60 + (k - 3)*70), z:[0, .8, -.8, .2, .9, -.7][k], vx:0, tx:0, tz:0, jump:0, jv:0, face:k < 3 ? 1 : -1, spot:k % 3, cut:0, ft:0, cheer:0, up:false}));
+  const G = {time:0, off:0, holder:0, st:"play", clock:0, next:.5, passes:2, drive:false, rel:0, lay:false, claim:null, land:null, netT:0, drb:0, fly:null, score:[0, 0], n:{pass:0, shot:0, steal:0, reb:0},
+    ball:{x:P[0].x, y:FLOOR - 40, z:0}};
+  const fy = p => FLOOR + p.z*DZ, sc = p => SC*(1 + p.z*0.05), grounded = p => p.jump <= 0 && p.jv <= 0;
+  const hand = p => [p.x + p.face*10*sc(p), fy(p) - 74*sc(p) - p.jump];
+  const mates = k => P.filter(q => q.tm === team(k) && q.k !== k);
+  function newSpot(p){ const used = mates(p.k).map(q => q.spot), free = SPOTS.map((s, i) => i).filter(i => !used.includes(i) && i !== p.spot); p.spot = free[Math.floor(rnd()*free.length)]; p.cut = G.time + 1.1 + rnd()*1.7; }
+  function setOff(tm){ G.off = tm; G.clock = 0; G.next = .25 + rnd()*.3; G.passes = 1 + (rnd() < .55 ? 1 : 0); G.drive = false; P.forEach(p => { p.up = false; if(p.tm === tm) newSpot(p); }); }
+  function pass(from, to, steal){ const [x0, y0] = hand(from); G.holder = null; G.st = "pass"; from.ft = G.time + .28; G.n.pass++;
+    if(steal){ to = P[man(to.k)]; G.n.steal++; }
+    const d = Math.abs(to.x - x0); G.fly = {kind:"pass", to:to.k, t:0, dur:clamp(d/600, .22, .62), arc:d*0.07, x0, y0, z0:from.z}; }
+  function shoot(p, lay){ G.st = "shot"; G.lay = lay; G.drive = false; if(grounded(p)) p.jv = lay ? 300 : 255; G.rel = G.time + (lay ? .2 : .24); G.n.shot++;
+    const d = P[man(p.k)]; if(Math.abs(d.x - p.x) < 70 && grounded(d)){ d.jv = 225; d.up = true; } }
+  function release(p){ const tm = G.off, hx = hoopX(tm), dir = dirOf(tm), lay = G.lay, made = rnd() < (lay ? .86 : .7), dist = Math.abs(hx - p.x), [x0, y0] = hand(p);
+    G.holder = null; p.ft = G.time + .4;
+    G.fly = {kind:"shot", made, t:0, dur:lay ? .36 : clamp(.5 + dist/620, .55, .95), arc:lay ? 22 : 56 + dist*.2, x0, y0:y0 - 26*sc(p), z0:p.z, x1:made ? hx : hx - dir*17, y1:RIM_Y - 5, z1:0, by:p.k}; }
+  const nearest = (tm, x) => P.filter(p => p.tm === tm).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  function landed(){ const f = G.fly, b = G.ball; G.fly = null;
+    if(f.kind === "pass"){ const to = P[f.to]; G.holder = to.k; G.st = "play"; if(to.tm !== G.off){ setOff(to.tm); G.passes = rnd() < .5 ? 0 : 1; } else G.next = G.clock + .5 + rnd()*.6; }
+    else if(f.kind === "shot"){ const tm = G.off, hx = hoopX(tm), dir = dirOf(tm);
+      if(f.made){ G.score[tm]++; P[f.by].cheer = G.time + .9; G.st = "net"; G.netT = 0; b.x = hx - dir*3; b.z = 0; const c = nearest(1 - tm, hx); setOff(1 - tm); G.claim = c.k; G.land = {x:hx - dir*14, z:0}; }
+      else { const tmR = rnd() < .68 ? 1 - tm : tm, lx = X(tm, 44 + rnd()*85), lz = (rnd()*2 - 1)*.8, rb = nearest(tmR, lx); G.st = "reb"; G.claim = rb.k; G.land = {x:lx, z:lz}; G.n.reb++;
+        G.fly = {kind:"reb", to:rb.k, t:0, dur:.6, arc:44, x0:b.x, y0:b.y, z0:0, x1:lx, y1:FLOOR + lz*DZ - 100*SC, z1:lz}; } }
+    else { const rb = P[f.to]; G.holder = rb.k; G.claim = G.land = null; G.st = "play";
+      if(rb.tm === G.off){ G.passes = 0; G.next = G.clock + .32; } else setOff(rb.tm); }   // hücum ribaundu: hemen tekrar şut
   }
-  const W = (p, x) => p.dir > 0 ? x : 2*MID - x;   // hücum koordinatı → dünya
-  const T1 = 3.5, T2 = 4.15, T3 = 5.05, T4 = 5.32, T5 = 5.95, T6 = 6.5, T7 = 7.3;   // koşu, pas, sürüş, kalkış, yay, düşüş, toplama; sonrası çıkış
-  let KB = null;
+  function decide(h){ const tm = G.off, a = A(tm, h.x), ms = mates(h.k);
+    if(a > 275){ const ahead = ms.filter(q => A(tm, q.x) < a - 90); G.next = G.clock + .9;
+      if(ahead.length && rnd() < .7) pass(h, ahead[Math.floor(rnd()*ahead.length)], false); return; }   // geçişte ileri pas
+    if(G.passes > 0){ const fr = ms.filter(q => A(tm, q.x) < 300), to = (fr.length ? fr : ms)[Math.floor(rnd()*(fr.length || ms.length))]; G.passes--; pass(h, to, rnd() < .09); return; }
+    if(a > 105 && rnd() < .5){ G.drive = true; G.next = G.clock + 2.2; h.tz = rnd() < .5 ? .3 : -.3; } else shoot(h, false);
+  }
+  function step(dt){ G.time += dt; G.clock += dt; const tm = G.off, b = G.ball, h = G.holder != null ? P[G.holder] : null;
+    /* kararlar */
+    if(h && G.st === "play" && grounded(h)){ if(G.drive){ if(A(tm, h.x) < 62) shoot(h, true); else if(G.clock >= G.next) shoot(h, false); } else if(G.clock >= G.next) decide(h); }
+    if(h && G.st === "shot" && G.time >= G.rel) release(h);
+    /* hedefler */
+    P.forEach(p => { const mine = p.tm === tm; let v = 290;
+      if(G.claim === p.k && G.land){ p.tx = G.land.x; p.tz = G.land.z; v = 310; }
+      else if(mine){ const s = SPOTS[p.spot];
+        if(h === p){ v = 255; if(G.drive){ p.tx = X(tm, 36); } else if(A(tm, p.x) > 262){ p.tx = X(tm, 236); p.tz = s[1]*.6; } else { p.tx = X(tm, s[0]); p.tz = s[1]; } }
+        else { if(G.time > p.cut && G.st !== "net") newSpot(p); const s2 = SPOTS[p.spot]; p.tx = X(tm, s2[0]); p.tz = s2[1]; } }
+      else { const m = P[man(p.k)], am = A(tm, m.x), on = h === m; p.tx = X(tm, Math.max(14, Math.min(am - (on ? 24 : 34), 258))) + Math.sin(G.time*2.1 + p.k*1.9)*5; p.tz = clamp(m.z*.85 + (p.k % 3 - 1)*.12, -1, 1); }
+      const want = clamp((p.tx - p.x)*4.5, -v, v); p.vx += (want - p.vx)*Math.min(1, dt*7); p.x = clamp(p.x + p.vx*dt, XL, XR);
+      p.z += clamp((p.tz - p.z)*3, -1.7, 1.7)*dt;
+      if(p.jv || p.jump > 0){ p.jump += p.jv*dt; p.jv -= 900*dt; if(p.jump <= 0){ p.jump = 0; p.jv = 0; p.up = false; } }
+      /* yüz: koşarken gittiği yöne; dururken hücumcu potaya ya da topa, savunmacı adamına bakar */
+      if(Math.abs(p.vx) > 45) p.face = Math.sign(p.vx);
+      else if(h === p) p.face = dirOf(tm);
+      else if(mine) p.face = Math.sign(b.x - p.x) || dirOf(tm);
+      else p.face = Math.sign(P[man(p.k)].x - p.x) || -dirOf(tm);
+    });
+    if(h && G.st === "shot") h.face = dirOf(tm);
+    /* top */
+    if(G.fly){ const f = G.fly; f.t += dt; const u = Math.min(1, f.t/f.dur); let x1 = f.x1, y1 = f.y1, z1 = f.z1;
+      if(f.kind === "pass"){ const to = P[f.to]; [x1, y1] = hand(to); z1 = to.z; }
+      if(f.kind === "reb" && u > .55){ const rb = P[f.to]; if(grounded(rb) && Math.abs(rb.x - f.x1) < 40) rb.jv = 215; }
+      b.x = lerp(f.x0, x1, u); b.y = lerp(f.y0, y1, u) - Math.sin(u*Math.PI)*f.arc; b.z = lerp(f.z0, z1, u);
+      if(u >= 1) landed(); }
+    else if(G.st === "net"){ G.netT += dt; const u = Math.min(1, G.netT/.42), fl = FLOOR - 11; b.y = u < 1 ? lerp(RIM_Y - 5, fl, u*u) : fl - Math.abs(Math.sin((G.netT - .42)*9))*26*Math.exp(-(G.netT - .42)*3.2);
+      const c = P[G.claim]; if(G.netT > .5 && Math.abs(c.x - b.x) < 26){ G.holder = c.k; G.st = "play"; G.claim = G.land = null; G.clock = 0; G.next = .22; } }
+    else if(h){ const s = sc(h); let bx, by;
+      if(G.st === "shot"){ bx = h.x + h.face*7*s; by = fy(h) - 100*s - h.jump; }
+      else { G.drb += dt*(Math.abs(h.vx) > 45 ? 12.5 : 8.5); bx = h.x + h.face*14*s; by = fy(h) - 9 - Math.abs(Math.sin(G.drb))*44*s; }
+      const q = Math.min(1, dt*26); b.x += (bx - b.x)*q; b.y += (by - b.y)*q; b.z = h.z; }
+  }
+  function draw(){ const b = G.ball, h = G.holder != null ? P[G.holder] : null, f = G.fly;
+    const list = P.map(p => ({z:p.z, p})); list.push({z:b.z + .02, ball:true}); list.sort((a, c) => a.z - c.z);
+    list.forEach(e => {
+      if(e.ball){ ctx.save(); ctx.translate(b.x, b.y); ctx.scale(.86, .86); ctx.translate(-b.x, -b.y); drawBall({x:b.x, y:b.y, ang:G.time*5*dirOf(G.off)}); ctx.restore(); return; }
+      const p = e.p, K = KD[p.k], s = sc(p), y0 = fy(p), lx = p.x + (b.x - p.x)*p.face/s, ly = FLOOR + (b.y - y0)/s, air = p.jump > 2; let pose = null;
+      if(h === p) pose = G.st === "shot" ? {k:"to", both:true, tx:lx, ty:ly} : {k:"dribble", tx:lx, ty:ly};
+      else if(p.ft > G.time) pose = {k:"to", tx:p.x + 15, ty:FLOOR - 128 - p.jump/s};   // bilek takibi
+      else if(f && f.to === p.k && f.t/f.dur > .45) pose = {k:"grab", tx:lx, ty:ly};   // gelen pasa ya da ribaunda uzanır
+      else if(p.up && air) pose = {k:"up"};
+      else if(p.cheer > G.time) pose = {k:"fist"};
+      else if(h && p.tm !== G.off && man(p.k) === h.k && !air) pose = {k:"guard"};
+      ctx.save(); ctx.translate(p.x, y0); ctx.scale(s*p.face, s); ctx.translate(-p.x, -FLOOR);
+      drawPerson(p.x, FLOOR - p.jump/s, K.j, K.s, "mate", "", K.sh, undefined, FLOOR, pose); ctx.restore(); });
+  }
+  let last = null;
   window.drawKidsGame = function(t){
-    const i = Math.floor(t/SLOT), u = t - i*SLOT, p = play(i), q = play(i - 1), d = p.dir;
-    const P = K6.map(k => { const w = W(q, q.E[k]); return d > 0 ? w : 2*MID - w; });   // önceki bitiş yerleri, bu hücumun koordinatında
-    const x = [], jm = [0, 0, 0, 0, 0, 0], run = [0, 0, 0, 0, 0, 0], hand = k => FLOOR - 66 - jm[k];
-    const drib = (k, sp = 7) => [x[k] + 11, FLOOR - 14 - Math.abs(Math.sin(t*sp))*38];
-    const hoopX = HOOP_CX, rimX = RIM_F + 3; let bx, by, fly = false;
-    if(u < T1){ K6.forEach(k => { const e = ease((u - p.lag[k]*T1)/(T1*(0.84 - p.lag[k]*0.3))); x[k] = lerp(P[k], p.S[k], e); run[k] = e > 0.02 && e < 0.98 ? 1 : 0; }); [bx, by] = drib(p.h, 9); }
-    else if(u < T2){ K6.forEach(k => x[k] = p.S[k] + Math.sin(t*1.3 + k)*2); const e = (u - T1)/(T2 - T1);
-      if(p.pass){ bx = lerp(x[p.h] + 11, x[p.sh] + 11, e); by = lerp(hand(p.h), hand(p.sh), e) - Math.sin(e*Math.PI)*20; } else [bx, by] = drib(p.h); }
-    else if(u < T3){ const e = ease((u - T2)/(T3 - T2)); K6.forEach(k => x[k] = p.S[k] + Math.sin(t*1.3 + k)*3);
-      x[p.sh] = lerp(p.S[p.sh], p.xs, e); x[p.dsh] = lerp(p.S[p.dsh], p.Q[p.dsh], ease((u - T2)/(T3 - T2) - 0.08)); run[p.sh] = run[p.dsh] = 1;
-      [bx, by] = drib(p.sh, p.cross ? 9 : 7); if(p.cross && Math.sin(t*4.5) > 0.6) bx -= 16; }
-    else { K6.forEach(k => x[k] = p.Q[k]); const J = p.drive ? 30 : 22;
-      if(u < T4){ const e = (u - T3)/(T4 - T3); jm[p.sh] = Math.sin(e*Math.PI/2)*J; jm[p.dsh] = Math.sin(e*Math.PI/2)*16; bx = x[p.sh] + 9; by = FLOOR - 86 - jm[p.sh]; }
-      else if(u < T5){ const e = (u - T4)/(T5 - T4), x0 = p.Q[p.sh] + 9, y0 = FLOOR - 86 - J; fly = true;
-        jm[p.sh] = Math.max(0, Math.cos(e*Math.PI/2))*J; jm[p.dsh] = Math.max(0, 1 - e*2)*16;
-        bx = lerp(x0, p.made ? hoopX : rimX, e); by = lerp(y0, RIM_Y - 5, e) - Math.sin(e*Math.PI)*(p.drive ? 46 : 112); }
-      else if(u < T6){ const e = (u - T5)/(T6 - T5); fly = true;
-        if(p.made){ bx = hoopX - e*10; by = RIM_Y - 5 + e*e*(FLOOR - 18 - RIM_Y); if(e < 0.7) p.O.forEach(k => jm[k] = Math.sin(e/0.7*Math.PI)*9); }   // fileden düşer; sevinç
-        else { bx = lerp(rimX, p.cx + 6, e); by = lerp(RIM_Y - 5, FLOOR - 70, e) - Math.sin(e*Math.PI)*46; }   // çemberden seker
-        x[p.rb] = lerp(p.Q[p.rb], p.cx, ease(e*0.6)); }
-      else if(u < T7){ const e = (u - T6)/(T7 - T6); x[p.rb] = lerp(lerp(p.Q[p.rb], p.cx, ease(0.6)), p.cx, ease(e));
-        if(p.made){ bx = lerp(hoopX - 10, p.cx + 11, e); by = FLOOR - 14 - Math.abs(Math.sin(e*Math.PI*2))*22*(1 - e); }
-        else { bx = lerp(p.cx + 6, p.cx + 11, e); by = lerp(FLOOR - 70, hand(p.rb), e); jm[p.rb] = Math.sin(e*Math.PI)*12; } }
-      else { K6.forEach(k => x[k] = p.E[k] + Math.sin(t*1.1 + k*1.7)*2); bx = x[p.rb] - 11; by = FLOOR - 14 - Math.abs(Math.sin(t*6))*38; }   // top artık öbür takımda: dönüp karşı potaya çıkacak
-    }
-    const wx = K6.map(k => W(p, x[k]));
-    K6.slice().sort((a, b) => wx[a] - wx[b]).forEach(k => { const K = KD[k], offn = p.O.includes(k), turned = u >= T7 || (u < T1 && false);
-      /* yüz: hücum eden potaya, savunan hücumcuya bakar; çıkışta (T7 sonrası) herkes karşı potaya döner */
-      let face = offn ? d : -d; if(turned) face = -d; if(u < T1) face = d;
-      const bob = run[k] ? Math.abs(Math.sin(t*11 + k))*5 : 0;
-      ctx.save(); ctx.translate(wx[k], FLOOR); ctx.scale(SC*face, SC); ctx.translate(-wx[k], -FLOOR);
-      drawPerson(wx[k], FLOOR - (jm[k] + bob)/SC, K.j, K.s, "mate", "", K.sh); ctx.restore(); });
-    let wbx = d > 0 ? bx : 2*MID - bx;
-    if(!fly && KB && t - KB.t > 0 && t - KB.t < 0.15){ const dx = wbx - KB.x, dy = by - KB.y, dd = Math.hypot(dx, dy), mx = 900*(t - KB.t); if(dd > mx){ wbx = KB.x + dx/dd*mx; by = KB.y + dy/dd*mx; } }
-    KB = {t, x:wbx, y:by};
-    drawBall({x:wbx, y:by, ang:t*3*d});
+    let dt = last == null ? 0 : t - last; last = t; if(dt < 0 || dt > .5) dt = .033;
+    const n = Math.max(1, Math.ceil(dt/.02)); for(let i = 0; i < n && dt > 0; i++) step(dt/n);
+    draw();
   };
+  window.__kids = {G, P, step};
 })();

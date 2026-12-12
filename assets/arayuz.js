@@ -39,12 +39,15 @@
       + c(48, 48, 28, "#ffb31a") + c(48, 48, 28, "none", `stroke="${OUT}" stroke-width="2.6" opacity=".55"`) + p("M48 20 A28 28 0 0 0 20 48 H48Z", "#fff", 'opacity=".2"') + p("M48 76 A28 28 0 0 0 76 48 H48Z", "#7a3a00", 'opacity=".22"')
       + star5(48, 49, 19.5, OUT) + star5(48, 49, 14.6, "#fff8d6") + p("M22 8 l2.6 7.4 7.4 2.6 -7.4 2.6 -2.6 7.4 -2.6 -7.4 -7.4 -2.6 7.4 -2.6z", "#fff") + p("M80 62 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z", "#fff", 'opacity=".9"'),
     gem: () => GEMG() + e(48, 88, 24, 4, "#3fb6ff", `opacity=".55" ${BL1}`) + gemNew(0, -2, 1),
-    fans: () => lg("a", "#ffd27a,#ff8a1a,#c9500a") + lg("n", "#8ff7fa,#2de2e6,#0f8fb0") + e(44, 91, 26, 3.6, "#ff8a1a", `opacity=".45" ${BL1}`)
-      + p("M34 58 L42 84 Q43.6 90 50 90 H53 Q60.6 90 58.6 82.6 L52 58Z", OUT) + p("M39.6 61 L46 82.6 Q46.8 85.6 50 85.6 H52 Q54.8 85.6 54 82.8 L47.6 61Z", "#c9500a")
-      + p("M18 30 L58 8.6 Q69 3.6 69 15 V79 Q69 90.4 58 85.4 L18 64Z", OUT) + p("M22.4 33 L59.6 13 Q64.6 10.6 64.6 16 V78 Q64.6 83.4 59.6 81 L22.4 61Z", U("a")) + p("M22.4 33 L59.6 13 Q64.6 10.6 64.6 16 V27 L22.4 45Z", "#fff", 'opacity=".4"')
-      + p("M22.4 52 L64.6 66 V78 Q64.6 83.4 59.6 81 L22.4 61Z", "#7a2e00", 'opacity=".22"') + r(3, 28, 22, 38, 7, OUT) + r(7.2, 32.2, 13.6, 29.6, 3.6, U("n")) + r(9.4, 34.6, 3.6, 24, 1.8, "#fff", 'opacity=".55"')
-      + e(65.6, 47, 7.6, 34, OUT) + e(65.6, 47, 3.6, 28, "#fff3b0") + thick("M78 34 q7 13 0 26", "#2de2e6", 4) + thick("M86 25 q11.4 22 0 44", "#2de2e6", 4)
-      + p("M82 4 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8z", "#fff"),
+    /* 12 Ara 2026 (kullanıcı: "taraftar yerinde taraftar logosuna daha çok benzesin"): megafon yerine kolları havada üç taraftar (önde turuncu, arkada iki neon mavi) */
+    fans: () => { const man = (x, y, k, fill, hi) => `<g transform="translate(${x} ${y}) scale(${k})" stroke-linejoin="round" stroke-linecap="round">`
+        + ln("M-13 6 L-25 -20", OUT, 13) + ln("M13 6 L25 -20", OUT, 13) + ln("M-13 6 L-25 -20", fill, 6.6) + ln("M13 6 L25 -20", fill, 6.6)
+        + c(-25, -22, 7.4, OUT) + c(25, -22, 7.4, OUT) + c(-25, -22, 4.4, hi) + c(25, -22, 4.4, hi)
+        + p("M-21 40 V16 Q-21 0 0 0 Q21 0 21 16 V40Z", OUT) + p("M-16.6 40 V17 Q-16.6 4.4 0 4.4 Q16.6 4.4 16.6 17 V40Z", fill) + p("M-16.6 40 V17 Q-16.6 4.4 0 4.4 V40Z", "#fff", 'opacity=".2"')
+        + c(0, -15, 16, OUT) + c(0, -15, 11.8, hi) + p("M0 -26.8 A11.8 11.8 0 0 0 -11.8 -15 H0Z", "#fff", 'opacity=".35"') + `</g>`;
+      return lg("a", "#ffd27a,#ff8a1a,#c9500a") + lg("n", "#8ff7fa,#2de2e6,#0f8fb0") + e(48, 91, 30, 3.6, "#ff8a1a", `opacity=".45" ${BL1}`)
+        + man(24, 52, .78, U("n"), "#d9fdff") + man(72, 52, .78, U("n"), "#d9fdff") + man(48, 50, 1, U("a"), "#ffe2b0")
+        + p("M48 2 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8z", "#fff") + p("M8 14 l1.3 3.6 3.6 1.3 -3.6 1.3 -1.3 3.6 -1.3 -3.6 -3.6 -1.3 3.6 -1.3z", "#fff", 'opacity=".85"'); },
     gear: () => { let d = ""; for(let i = 0; i < 8; i++){ const a = i*Math.PI/4, q = (ang, rad) => `${(48 + Math.cos(ang)*rad).toFixed(1)} ${(48 + Math.sin(ang)*rad).toFixed(1)}`; d += `${i ? "L" : "M"}${q(a - .2, 30)} L${q(a - .13, 40)} L${q(a + .13, 40)} L${q(a + .2, 30)} `; }
       return lg("a", "#ffffff,#b9c6ff") + p(d + "Z", U("a")) + c(48, 48, 30, U("a")) + c(48, 48, 13, "#1a2460") + c(48, 48, 13, "none", 'stroke="#fff" stroke-width="2" opacity=".5"'); },
     ball: () => BLG + ball(48, 48, 40),

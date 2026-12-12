@@ -381,6 +381,16 @@
   .yz-pop .mz-card{margin:0 auto;max-width:230px}
   .yv-grid i.off b{filter:none!important;opacity:.6!important;color:#8f9bd6}
   .yv-grid .yv-lk{position:absolute;left:50%;top:38%;width:30px;height:30px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+  /* 12 Ara 2026 (kullanıcı: "varlıklar ekranını biraz daha güzelleştirelim ve kilitler görseli kapamasın, ne olduğunu görsünler"):
+     üç sütun, daha büyük resim; kilitli eşya renkli görünür (hafif soluk), kilit köşede küçük rozet, fiyat resmin altında kendi satırında */
+  .yv-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .yv-grid i{border-radius:14px;box-shadow:inset 0 0 0 2px rgba(45,226,230,.7),0 3px 0 #05071c,0 0 12px rgba(45,226,230,.18);padding-bottom:6px}
+  .yv-grid i b{padding:5px 4px 0;font:800 10.5px/1.15 var(--ui)}
+  .yv-grid i.off{background:radial-gradient(120% 95% at 50% 0,#27327c 0,#131943 55%,#0a0e28 100%);box-shadow:inset 0 0 0 1.5px #2f3a82,0 3px 0 #05071c}
+  .yv-grid i.off>:not(.yv-lk):not(.yv-pr){filter:saturate(.8) brightness(.86)}
+  .yv-grid i.off b{opacity:1!important;color:#c3ccf5}
+  .yv-grid i.off .yv-lk,.yv-grid .yv-lk{left:auto;right:5px;top:5px;width:20px;height:20px;padding:3px;box-sizing:border-box;border-radius:50%;background:rgba(6,9,32,.78);transform:none;filter:none;box-shadow:0 0 0 1.5px rgba(255,200,61,.7)}
+  .yv-grid .yv-pr{position:static;transform:none;display:flex;width:fit-content;margin:5px auto 0;padding:2px 9px;font-size:11px}
   .yv-none{margin:8px 0 0;text-align:center;font-weight:600;font-size:12px;color:#aebcf2}
   .yv-go{width:100%;margin-top:10px;padding:9px;border:0;border-radius:12px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #ff8a1a;color:#ff8a1a;font:800 italic 16px/1 var(--display);letter-spacing:.8px;cursor:pointer}
   .yz-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}

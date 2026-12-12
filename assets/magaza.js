@@ -800,6 +800,15 @@
   const sprite = (id, pre, x, y, w) => { FLAT = true; SID = 0; let f; try{ f = `<defs>${DEFS}</defs>${A[id]()}`; }finally{ FLAT = false; }
     return `<svg x="${x}" y="${y}" width="${w}" height="${w*.75}" viewBox="0 0 120 90">${f.replace(/id="(\w+)"/g, `id="${pre}$1"`).replace(/url\(#(\w+)\)/g, `url(#${pre}$1)`)}</svg>`; };
   const kit = {lg, rg, U, p, c, e, r, ln, an, at, tw, floor, bob, pulse, body, wheel, win, waves, star5, bowR, BL, BL1, DEFS, sprite, artImg, ok, add:(id, fn) => { A[id] = fn; }};
+  /* 12 Ara 2026 (kullanıcı: "enerji içeceği hâlâ eski gözüküyor"): Antrenman sekmesi, sandık ödülü gibi yerlerde kalan eski kutu çizimleri
+     (assets/shop/drink.svg, superdrink.svg) mağazadaki yeni kutu çizimiyle değiştirilir; kutu kareye kırpılır ki küçük boyda da okunaklı olsun. */
+  (function(){ try {
+    const one = kind => { const a = document.createElement("canvas"); a.width = 200; a.height = 230; canArt(a, kind);
+      const b = document.createElement("canvas"); b.width = b.height = 190; b.getContext("2d").drawImage(a, 5, 28, 190, 190, 0, 0, 190, 190); return b.toDataURL("image/png"); };
+    const st = document.createElement("style"); st.id = "mzCanCss";
+    st.textContent = `img[src$="assets/shop/drink.svg"]{content:url("${one("ene")}")} img[src$="assets/shop/superdrink.svg"]{content:url("${one("sup")}")}`;
+    document.head.appendChild(st);
+  } catch(e){} })();
   window.MZ = {paint, canArt, GONE, A, artUrl, tabUrl, T_ART, NEW, COLS, kit, seg:k => { SEG = k; },
     ui:{ladder, grid, card, sec, hint, colPanel, state, item, gemTx, LADS, TOYS, DAILY}};   // 12 Ara 2026: Yaşam sekmeleri aynı kartları kullanır
 })();

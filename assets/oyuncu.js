@@ -166,11 +166,14 @@
     else if(st === 0 || st === 5){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); c.beginPath(); c.moveTo(hx - dir*10, hy - 4); c.quadraticCurveTo(hx - dir*10.6, hy + 2.6, hx - dir*7.4, hy + 5.4); c.quadraticCurveTo(hx - dir*6.6, hy + .4, hx - dir*4.6, hy - 4); c.closePath(); c.fill();   // kısa: tepe ve ense
       c.beginPath(); c.moveTo(hx + dir*10, hy - 4); c.quadraticCurveTo(hx + dir*8.4, hy - 5.6, hx + dir*4, hy - 5.2); c.lineTo(hx + dir*4, hy - 4); c.closePath(); c.fill();   // alın çizgisi
       if(st === 5){ c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(hx - 9, hy - 6.4, 18, 1.1); } }
-    else if(st === 1){ [[-7, -7, 6], [0, -11, 7], [7, -7.6, 6], [-9.6, -1.4, 4.6], [3.4, -9, 6]].forEach(([a, b, r]) => { c.beginPath(); c.arc(hx + a*dir, hy + b, r, 0, Math.PI*2); c.fill(); }); }   // afro
-    else if(st === 2){ c.beginPath(); c.moveTo(hx - 10, hy - 3); c.lineTo(hx - 9.4, hy - 13.6); c.lineTo(hx + 9.4, hy - 13.6); c.lineTo(hx + 10, hy - 3); c.arc(hx, hy - 4, 10, 0, Math.PI, true); c.fill(); }   // düz tepe
-    else if(st === 3){ c.globalAlpha = .55; c.beginPath(); c.arc(hx, hy - 3.4, 10.1, Math.PI*1.04, -Math.PI*.04); c.fill(); c.globalAlpha = 1; }   // sıfır numara
-    else { c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); for(let i = 0; i < 5; i++){ c.beginPath(); c.ellipse(hx - dir*(9.4 - i*.4), hy - 3 + i*2.6, 2.2, 2.6, 0, 0, Math.PI*2); c.fill(); }   // örgü: enseden aşağı
-      c.beginPath(); c.arc(hx - dir*3, hy - 12.4, 3.4, 0, Math.PI*2); c.fill(); }
+    /* 12 Ara 2026 (kullanıcı: "diğer oyuncuların saçları vs. az düzgün olsun, çok garip bazıları"): topak topak afro, yüksek kutu tepe ve enseden sarkan örgü kaldırıldı;
+       yerlerine düzgün kesimler: dolgun yuvarlak saç, alçak ve köşesi yumuşak düz tepe, öne taranmış kısa saç. Hepsinde ense aynı temiz çizgi. */
+    else { const nape = () => { c.beginPath(); c.moveTo(hx - dir*10, hy - 4); c.quadraticCurveTo(hx - dir*10.6, hy + 2.2, hx - dir*7.6, hy + 4.6); c.quadraticCurveTo(hx - dir*6.8, hy + .2, hx - dir*4.8, hy - 4); c.closePath(); c.fill(); };
+      if(st === 1){ c.beginPath(); c.moveTo(hx - 10.4, hy - 3.6); c.bezierCurveTo(hx - 13.2, hy - 12, hx - 7, hy - 17.4, hx, hy - 17.2); c.bezierCurveTo(hx + 7, hy - 17.4, hx + 13.2, hy - 12, hx + 10.4, hy - 3.6); c.arc(hx, hy - 4, 10, 0, Math.PI, true); c.fill(); nape(); }   // dolgun, yuvarlak
+      else if(st === 2){ c.beginPath(); c.moveTo(hx - 10, hy - 3.6); c.lineTo(hx - 10, hy - 9.6); c.quadraticCurveTo(hx - 10, hy - 15, hx - 5.4, hy - 15); c.lineTo(hx + 5.4, hy - 15); c.quadraticCurveTo(hx + 10, hy - 15, hx + 10, hy - 9.6); c.lineTo(hx + 10, hy - 3.6); c.arc(hx, hy - 4, 10, 0, Math.PI, true); c.fill(); nape(); }   // alçak düz tepe
+      else if(st === 3){ c.globalAlpha = .55; c.beginPath(); c.arc(hx, hy - 3.4, 10.1, Math.PI*1.04, -Math.PI*.04); c.fill(); c.globalAlpha = 1; }   // sıfır numara
+      else { c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); nape();   // öne taranmış kısa saç
+        c.beginPath(); c.moveTo(hx - dir*6, hy - 13); c.quadraticCurveTo(hx + dir*4, hy - 17.4, hx + dir*11, hy - 9.4); c.quadraticCurveTo(hx + dir*9.4, hy - 4.6, hx + dir*4, hy - 5); c.quadraticCurveTo(hx - dir*2, hy - 8, hx - dir*6, hy - 13); c.closePath(); c.fill(); } }
     if(ac("bandana")){ const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
       const wv = Math.sin(tt*7 + x*0.05)*1.6 + (air > 5 ? 2 : 0);
       c.fillStyle = bc; c.beginPath(); c.moveTo(x - 10.6, y - 114); c.quadraticCurveTo(x, y - 116.5, x + 10.6, y - 114); c.lineTo(x + 10.4, y - 108.6); c.quadraticCurveTo(x, y - 111, x - 10.4, y - 108.6); c.closePath(); c.fill();   // 12 Ara 2026: düz saç bandı, arkada düğüm ve sarkan uç yok
