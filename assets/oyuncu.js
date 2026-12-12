@@ -200,17 +200,20 @@
       else tail(hx + b*5.4, hy - 13.2, 17, 4.4, 7);   // tepeden at kuyruğu
       c.fillStyle = hc; }
     else if(mine){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); }
-    else if(st === 0 || st === 5){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); c.beginPath(); c.moveTo(hx - dir*10, hy - 4); c.quadraticCurveTo(hx - dir*10.6, hy + 2.6, hx - dir*7.4, hy + 5.4); c.quadraticCurveTo(hx - dir*6.6, hy + .4, hx - dir*4.6, hy - 4); c.closePath(); c.fill();   // kısa: tepe ve ense
-      c.beginPath(); c.moveTo(hx + dir*10, hy - 4); c.quadraticCurveTo(hx + dir*8.4, hy - 5.6, hx + dir*4, hy - 5.2); c.lineTo(hx + dir*4, hy - 4); c.closePath(); c.fill();   // alın çizgisi
-      if(st === 5){ c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(hx - 9, hy - 6.4, 18, 1.1); } }
-    /* 12 Ara 2026 (kullanıcı: "diğer oyuncuların saçları vs. az düzgün olsun, çok garip bazıları"): topak topak afro, yüksek kutu tepe ve enseden sarkan örgü kaldırıldı;
-       yerlerine düzgün kesimler: dolgun yuvarlak saç, alçak ve köşesi yumuşak düz tepe, öne taranmış kısa saç. Hepsinde ense aynı temiz çizgi. */
-    else { const nape = () => { c.beginPath(); c.moveTo(hx - dir*10, hy - 4); c.quadraticCurveTo(hx - dir*10.6, hy + 2.2, hx - dir*7.6, hy + 4.6); c.quadraticCurveTo(hx - dir*6.8, hy + .2, hx - dir*4.8, hy - 4); c.closePath(); c.fill(); };
-      if(st === 1){ c.beginPath(); c.moveTo(hx - 10.4, hy - 3.6); c.bezierCurveTo(hx - 13.2, hy - 12, hx - 7, hy - 17.4, hx, hy - 17.2); c.bezierCurveTo(hx + 7, hy - 17.4, hx + 13.2, hy - 12, hx + 10.4, hy - 3.6); c.closePath(); c.fill(); nape(); }   /* 12 Ara 2026 (kullanıcı: "bazı karakterlerin saçları hâlâ garip oyunda"): saç başın üstünde ince bir hale gibi kalıyordu (içi boştu); artık tepeyi tümüyle kaplar */   // dolgun, yuvarlak
-      else if(st === 2){ c.beginPath(); c.moveTo(hx - 10, hy - 3.6); c.lineTo(hx - 10, hy - 9.6); c.quadraticCurveTo(hx - 10, hy - 15, hx - 5.4, hy - 15); c.lineTo(hx + 5.4, hy - 15); c.quadraticCurveTo(hx + 10, hy - 15, hx + 10, hy - 9.6); c.lineTo(hx + 10, hy - 3.6); c.closePath(); c.fill(); nape(); }   /* 12 Ara 2026 (kullanıcı: "bazı karakterlerin saçları hâlâ garip oyunda"): saç başın üstünde ince bir hale gibi kalıyordu (içi boştu); artık tepeyi tümüyle kaplar */   // alçak düz tepe
-      else if(st === 3){ c.globalAlpha = .55; c.beginPath(); c.arc(hx, hy - 3.4, 10.1, Math.PI*1.04, -Math.PI*.04); c.fill(); c.globalAlpha = 1; }   // sıfır numara
-      else { c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); nape();   // öne taranmış kısa saç
-        c.beginPath(); c.moveTo(hx - dir*6, hy - 13); c.quadraticCurveTo(hx + dir*4, hy - 17.4, hx + dir*11, hy - 9.4); c.quadraticCurveTo(hx + dir*9.4, hy - 4.6, hx + dir*4, hy - 5); c.quadraticCurveTo(hx - dir*2, hy - 8, hx - dir*6, hy - 13); c.closePath(); c.fill(); } }
+    /* 12 Ara 2026 (kullanıcı: "saçlar hâlâ garip hakemin ve diğer oyuncuların, özenelim onlara"): yüzsüz yuvarlak başta tek yana sarkan ense, alına inen
+       perçem ve öne taranmış tutam yüzün üstüne binmiş leke gibi duruyordu. Artık bütün kesimler iki yana simetrik ve alın çizgisi düz; kendi oyuncumuzun
+       sade saçıyla aynı dilde altı düzgün kesim: kısa, dolgun, düz tepe, sıfır numara, hacimli kısa, yanları kısa. Hakem her zaman kısa düz saçlı. */
+    else { const ref = typeof refPat === "function" && jersey === refPat(), k = ref ? 0 : st;
+      const cap = () => { c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.closePath(); c.fill(); };
+      const buzz = () => { c.beginPath(); c.arc(hx, hy, 10, Math.PI + .4115, -.4115); c.closePath(); c.fill(); };   // başın kendi yuvarlağında kalır (yarı saydam olduğu için dışarı taşmamalı)
+      if(ref) c.fillStyle = "#26211d";
+      if(k === 0) cap();   // kısa
+      else if(k === 1){ c.beginPath(); c.moveTo(hx - 10.2, hy - 4); c.bezierCurveTo(hx - 13, hy - 12, hx - 7, hy - 17.2, hx, hy - 17); c.bezierCurveTo(hx + 7, hy - 17.2, hx + 13, hy - 12, hx + 10.2, hy - 4); c.closePath(); c.fill(); }   // dolgun, yuvarlak
+      else if(k === 2){ c.beginPath(); c.moveTo(hx - 10, hy - 4); c.lineTo(hx - 10, hy - 10); c.quadraticCurveTo(hx - 10, hy - 15.4, hx - 5.4, hy - 15.4); c.lineTo(hx + 5.4, hy - 15.4); c.quadraticCurveTo(hx + 10, hy - 15.4, hx + 10, hy - 10); c.lineTo(hx + 10, hy - 4); c.closePath(); c.fill(); }   // alçak düz tepe
+      else if(k === 3){ c.globalAlpha = .5; buzz(); c.globalAlpha = 1; }   // sıfır numara
+      else if(k === 4){ c.beginPath(); c.moveTo(hx - 10, hy - 4); c.bezierCurveTo(hx - 11.4, hy - 10.6, hx - 6.4, hy - 15.6, hx, hy - 15.4); c.bezierCurveTo(hx + 6.4, hy - 15.6, hx + 11.4, hy - 10.6, hx + 10, hy - 4); c.closePath(); c.fill(); }   // hacimli kısa
+      else { c.globalAlpha = .45; buzz(); c.globalAlpha = 1; c.beginPath(); c.moveTo(hx - 7.6, hy - 7.2); c.bezierCurveTo(hx - 8.6, hy - 12.4, hx - 4.6, hy - 15.4, hx, hy - 15.2); c.bezierCurveTo(hx + 4.6, hy - 15.4, hx + 8.6, hy - 12.4, hx + 7.6, hy - 7.2); c.closePath(); c.fill(); }   // yanları kısa, üstü dolu
+      c.fillStyle = hc; }
     if(ac("bandana")){ const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
       const wv = Math.sin(tt*7 + x*0.05)*1.6 + (air > 5 ? 2 : 0);
       c.fillStyle = bc; c.beginPath(); c.moveTo(x - 10.6, y - 114); c.quadraticCurveTo(x, y - 116.5, x + 10.6, y - 114); c.lineTo(x + 10.4, y - 108.6); c.quadraticCurveTo(x, y - 111, x - 10.4, y - 108.6); c.closePath(); c.fill();   // 12 Ara 2026: düz saç bandı, arkada düğüm ve sarkan uç yok

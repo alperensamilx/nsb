@@ -7451,7 +7451,7 @@ function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel 
     else if(wint){ ctx.fillStyle = "rgba(230,236,248,.75)"; ctx.beginPath(); ctx.roundRect(b.x + b.w*0.1, 400 - b.h - 2, b.w*0.55, 4, 2); ctx.fill(); } }   // 11 Ara: kışın açık havada çatılarda kalan kar   // çatıda kar
   const cl = courtLv();
   if(cl >= 4) drawFloodTowers(dark);
-  if(cl >= 6) drawScoreboard(dark);
+  if(cl >= 6 && (M.pv || M.zoom)) drawScoreboard(dark);
   ctx.fillStyle = "#3a3e47"; ctx.fillRect(-ex, 392, W + 2*ex, 40);   // kaldırım
   ctx.fillStyle = "rgba(255,255,255,.06)"; for(let x = -ex; x < W + ex; x += 34) ctx.fillRect(x, 392, 1.5, 40);
   drawTree(dark, wx);
@@ -7705,7 +7705,7 @@ function drawFloodBeams(dark){   // ışık huzmeleri tel örgünün önünden s
 }
 function drawScoreboard(dark){   // direk üstünde ışıklı skorbord: serbest çalışmada isabet ve seri, maçta skor
   // 12 Ara 2026 (kullanıcı: "mahalle sahasında bilbord ortada olsun"): tam saha görünümünde (Yaşam › Mahalle) skorbord orta çizginin üstünde durur; maçta yeri aynı
-  const w = 84, h = 52, x = (M.pv && M.full ? 200 + (BASE_X - 14*CM*COURT_K - 200)/STREET_BG : 192) - w/2, y = 194, px = x + w/2, d = M.drill;
+  const w = 84, h = 52, x = ((M.pv && M.full) || M.zoom ? W/2 + (BASE_X - 14*CM*COURT_K - W/2)/STREET_BG : 192) - w/2, y = 194, px = x + w/2, d = M.drill;
   ctx.fillStyle = "#2b3040"; ctx.fillRect(px - 2.5, y + h, 5, 394 - y - h);
   ctx.fillStyle = "#10131e"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.fill();
   ctx.strokeStyle = "#ffc62a"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -8861,8 +8861,9 @@ function liveStart(){
   M.meSlot = MY_SLOT[S.style] ?? 1;
   M.onCourt = M.nat ? !(S.natGame && (S.natGame.weak || S.natGame.bench)) : S.coach >= 35 && !M.benchedNT;   // 11 Ara 2026: ilk milli çağrıda yedekten
   Object.assign(M, {steals:0, tov:0, stops:0, beaten:0, passBonus:0, matesBonus:0, ei:0, gt:0, qb:[0,0], qs:[], pend:[], wait:0.5, hold:false, ff:false, clk:null, mo:null, over:false});
+  S.effort = 1; S.tactic = 1;   /* her mac normal efor ve dengeli taktikle baslar */
   M.ev = buildScript(); planShift();
-  try{ M.speed = +localStorage.getItem(SPEED_KEY) || 1; }catch(e){ M.speed = 1; }
+  M.speed = 1;   /* her mac 1x baslar; secilen hiz yalnizca o mac icin gecerli */
   if(![1,2,4].includes(M.speed)) M.speed = 1;
   show("live"); renderPlan();
   $("lvHome").textContent = nick(S.team); $("lvAway").textContent = nick(M.opp);
@@ -11112,25 +11113,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=53"></script>
-<script src="assets/saha.js?v=53"></script>
-<script src="assets/mac.js?v=53"></script>
-<script src="assets/hediye.js?v=53"></script>
-<script src="assets/elmas_ayakkabi.js?v=53"></script>
-<script src="assets/magaza.js?v=53"></script>
-<script src="assets/yasam.js?v=53"></script>
-<script src="assets/arayuz.js?v=53"></script>
-<script src="assets/giris.js?v=53"></script>
-<script src="assets/kariyer.js?v=53"></script>
-<script src="assets/gece.js?v=53"></script>
-<script src="assets/top.js?v=53"></script>
-<script src="assets/smac.js?v=53"></script>
-<script src="assets/yenile.js?v=53"></script>
-<script src="assets/magaza2.js?v=53"></script>
-<script src="assets/etkinlik.js?v=53"></script>
-<script src="assets/mahalle33.js?v=53"></script>
-<script src="assets/zorluk.js?v=53"></script>
-<script src="assets/kadin.js?v=53"></script>
-<script src="assets/mini.js?v=53"></script>
+<script src="assets/oyuncu.js?v=54"></script>
+<script src="assets/saha.js?v=54"></script>
+<script src="assets/mac.js?v=54"></script>
+<script src="assets/hediye.js?v=54"></script>
+<script src="assets/elmas_ayakkabi.js?v=54"></script>
+<script src="assets/magaza.js?v=54"></script>
+<script src="assets/yasam.js?v=54"></script>
+<script src="assets/arayuz.js?v=54"></script>
+<script src="assets/giris.js?v=54"></script>
+<script src="assets/kariyer.js?v=54"></script>
+<script src="assets/gece.js?v=54"></script>
+<script src="assets/top.js?v=54"></script>
+<script src="assets/smac.js?v=54"></script>
+<script src="assets/yenile.js?v=54"></script>
+<script src="assets/magaza2.js?v=54"></script>
+<script src="assets/etkinlik.js?v=54"></script>
+<script src="assets/mahalle33.js?v=54"></script>
+<script src="assets/zorluk.js?v=54"></script>
+<script src="assets/kadin.js?v=54"></script>
+<script src="assets/mini.js?v=54"></script>
 </body>
 </html>
