@@ -7,6 +7,7 @@
   const T = (tr, en) => (typeof Lg === "function" ? Lg(tr, en) : tr);
   const add = (k, tr, en) => { if(!DUNKS.find(d => d.k === k)) DUNKS.push({k, get nm(){ return T(tr, en); }}); };
   add("cift", "ÇİFT POMPA!", "DOUBLE PUMP!"); add("ters", "TERS SMAÇ!", "REVERSE JAM!"); add("bacak", "BACAK ARASI!", "BETWEEN THE LEGS!");
+  add("otur", "HAVADA OTURUŞ!", "AIR SIT!");   // 13 Ara 2026 (kullanıcı, referans görselle: "Bu smaç türünü de ekleyelim"): havada oturur gibi toplanır, top iki bacağın altından geçer
   const LIST = [
     {k:"power",    gem:0,    nm:() => T("İki Elle Bomba", "Two-Hand Hammer"), ds:() => T("Başlangıç smacı", "Starter dunk")},
     {k:"tomahawk", gem:150,  nm:() => T("Tomahawk", "Tomahawk"),             ds:() => T("Tek elle, baş arkasından", "One hand, from behind the head")},
@@ -15,6 +16,7 @@
     {k:"ters",     gem:500,  nm:() => T("Ters Smaç", "Reverse"),             ds:() => T("Sırtı potaya dönük", "Back to the hoop")},
     {k:"spin",     gem:700,  nm:() => T("360", "360"),                       ds:() => T("Havada tam tur", "Full spin in the air")},
     {k:"bacak",    gem:1000, nm:() => T("Bacak Arası", "Between the Legs"),  ds:() => T("Top bacağın altından geçer", "Ball goes under the leg")},
+    {k:"otur",     gem:1500, nm:() => T("Havada Oturuş", "Air Sit"),          ds:() => T("Havada oturur, top iki bacağın altından geçer", "Sits in the air, ball goes under both legs")},
   ];
   const st8 = () => { if(!S.dk || !Array.isArray(S.dk.own)) S.dk = {own:["power", "windmill"], off:[]}; if(!S.dk.own.includes("power")) S.dk.own.unshift("power"); if(!S.dk.own.includes("windmill")) S.dk.own.push("windmill"); S.dk.off = S.dk.off || []; return S.dk; };
   const pool = () => { const d = st8(); let p = DUNKS.filter(x => d.own.includes(x.k) && !d.off.includes(x.k)); if(!p.length) p = DUNKS.filter(x => x.k === "power"); return p; };
@@ -40,16 +42,22 @@
       const lift = Math.sin(Math.min(1, k/0.8)*Math.PI), legs = [[-5, -48, -9, -6], [5, -48, L(8, 27, lift), L(-4, -50, lift)]];
       if(k < 0.5){ const u = sm(k/0.5); bx = L(px + 14, px + 13, u); by = L(Y - 96, Y - 46, u); pose = {k:"to", tx:bx, ty:by, t2:[px + 4, Y - 52], legs}; }
       else { const u = sm((k - 0.5)/0.5); bx = L(px + 13, px - 6, u) - Math.sin(u*Math.PI)*10; by = L(Y - 46, Y - 134, u); pose = {k:"to", tx:bx, ty:by, both:true, legs}; } }
+    else if(st === "otur"){   // dizler karna çekilir (havada oturuş), top önden iki bacağın altına iner, arkadan öbür ele geçer, sonra uzanıp basar
+      const tk = k < 0.3 ? sm(k/0.3) : k < 0.68 ? 1 : 1 - sm((k - 0.68)/0.32)*0.8;   // toplanma miktarı
+      const legs = [[-5, -48, L(-8, 13, tk), L(-4, -45, tk)], [5, -48, L(8, 25, tk), L(-4, -50, tk)]], rot = -0.11*tk;
+      if(k < 0.3){ const u = sm(k/0.3); bx = L(px + 14, px + 31, u); by = L(Y - 96, Y - 43, u); pose = {k:"to", tx:bx, ty:by, t2:[px - 4, Y - 62], legs, rot}; }
+      else if(k < 0.62){ const u = sm((k - 0.3)/0.32); bx = L(px + 31, px - 7, u); by = Y - 43 + Math.sin(u*Math.PI)*9; pose = {k:"to", tx:bx, ty:by, t2:[L(px - 4, px - 9, u), L(Y - 62, Y - 36, u)], legs, rot}; }
+      else { const u = sm((k - 0.62)/0.38); bx = L(px - 7, px - 8, u) - Math.sin(u*Math.PI)*12; by = L(Y - 43, Y - 134, u); pose = {k:"to", tx:bx, ty:by, t2:[px + 14, L(Y - 70, Y - 122, u)], legs, rot}; } }
     else { bx = L(px + 14, px - 4, s); by = L(Y - 96, Y - 134, s); pose = {k:"to", tx:bx, ty:by, both:true, sx: st === "spin" ? Math.cos(s*Math.PI*2) : null}; }
     return {bx, by, pose};
   }
   function slamPose(st, px, Y, bx, by){
     if(st === "ters") return {k:"to", tx:px - (bx - px), ty:by, both:true, sx:-1};
-    if(st === "windmill" || st === "tomahawk" || st === "bacak") return {k:"to", tx:bx, ty:by, t2:[px + 12, Y - 126]};
+    if(st === "windmill" || st === "tomahawk" || st === "bacak" || st === "otur") return {k:"to", tx:bx, ty:by, t2:[px + 12, Y - 126]};
     return {k:"to", tx:bx, ty:by, both:true};
   }
 
-  const NEW = {cift:1, ters:1, bacak:1}, anim0 = dunkAnim, slam0 = dunkSlam;
+  const NEW = {cift:1, ters:1, bacak:1, otur:1}, anim0 = dunkAnim, slam0 = dunkSlam;
   window.dunkAnim = function(){
     const st = (M.dunkSt || DUNKS[3]).k;
     if(!NEW[st]) return anim0();
@@ -70,7 +78,7 @@
     P.pose = slamPose(st, P.x, FLOOR - P.jump, b.x, b.y);
     if(k >= 1) finishDrive();
   };
-  window.dunkSlam = function(){ const k = (M.dunkSt || {}).k; slam0(); if(k === "ters" || k === "bacak") try{ confetti(70); }catch(e){} };
+  window.dunkSlam = function(){ const k = (M.dunkSt || {}).k; slam0(); if(k === "ters" || k === "bacak" || k === "otur") try{ confetti(k === "otur" ? 110 : 70); }catch(e){} };
 
   /* ---------- mağaza: canlı önizleme ---------- */
   function paintOne(cv, now){
@@ -96,12 +104,15 @@
   const thumb = (k, px, ph) => `<canvas class="dk-cv" data-dkc="${k}" data-ph="${ph || 0}" width="${px*2}" height="${px*2}" style="width:${px}px;height:${px}px"></canvas>`;
 
   window.showDunks = function(){
-    let ask = null; const d = st8();
+    let ask = null, foc = (window.pickDunk.last && LIST.find(q => q.k === window.pickDunk.last) ? window.pickDunk.last : "windmill"); const d = st8();
+    /* 13 Ara 2026 (kullanıcı: "mağazada smaça tıklayınca en solda önizleme olsun"): solda büyük canlı önizleme, dokunulan smaç orada oynar */
+    const big = () => { const x = LIST.find(q => q.k === foc) || LIST[0]; return `<div class="dk-big">${thumb(x.k, 150, 0)}<div><b>${x.nm()}</b><em>${x.ds()}</em><small>${T("Maçta da aynen böyle basılır.", "Looks exactly like this in a match.")}</small></div></div>`; };
     const html = () => `<div class="balls dk-list">${LIST.map((x, i) => { const own = d.own.includes(x.k), on = own && !d.off.includes(x.k);
       return `<button class="ballopt ${on ? "on" : ""} ${own ? "" : "lk gemb"} ${ask === x.k ? "ask" : ""}" data-dk="${x.k}">${thumb(x.k, 96, i*0.3)}<b>${x.nm()}</b><em>${x.ds()}</em><small>${own ? (on ? T("AÇIK", "ON") : T("KAPALI", "OFF")) : ask === x.k ? T(`ONAYLA · ${gemTx(x.gem)}`, `CONFIRM · ${gemTx(x.gem)}`) : gemTx(x.gem)}</small></button>`; }).join("")}</div>`;
-    showSheet(`<h3>${T("SMAÇ TÜRLERİ", "DUNK STYLES")}</h3><div class="m-sub">${T("Elmasla açılır. Smaç bastığında açık olan türlerden biri rastgele yapılır; istemediğini dokunarak kapatabilirsin.", "Unlocked with gems. When you dunk, one of the styles that are on is picked at random; tap one to turn it off.")}</div><div id="dksel">${html()}</div>`,
+    showSheet(`<h3>${T("SMAÇ TÜRLERİ", "DUNK STYLES")}</h3><div class="m-sub">${T("Elmasla açılır. Smaç bastığında açık olan türlerden biri rastgele yapılır; istemediğini dokunarak kapatabilirsin.", "Unlocked with gems. When you dunk, one of the styles that are on is picked at random; tap one to turn it off.")}</div><div id="dkbig">${big()}</div><div id="dksel">${html()}</div>`,
       [{t:T("KAPAT", "CLOSE"), cls:"ghost"}], {cls:"dolap", top:`<span class="tag yellow">${T("SMAÇ", "DUNK")}</span>`,
         onShow: box => { const el = box.querySelector("#dksel"); el.addEventListener("click", e => { const b = e.target.closest("[data-dk]"); if(!b) return; const x = LIST.find(q => q.k === b.dataset.dk);
+          if(foc !== x.k){ foc = x.k; const bg = box.querySelector("#dkbig"); if(bg) bg.innerHTML = big(); if(d.own.includes(x.k)){ SFX.tap(); el.innerHTML = html(); return; } }   // sahip olunan smaçta ilk dokunuş yalnızca önizler, ikincisi açar/kapatır
           if(!d.own.includes(x.k)){
             if((S.gems || 0) < x.gem){ toast(T(`Yeterli elmasın yok (${gemTx(x.gem)} gerekiyor).`, `Not enough gems (${gemTx(x.gem)} needed).`), "bad"); closeModalNow(); showGemShop(); return; }
             if(ask !== x.k){ ask = x.k; SFX.tap(); el.innerHTML = html(); return; }
@@ -117,7 +128,10 @@
   const css = document.createElement("style");
   css.textContent = `.dk-cv{display:block;border-radius:10px;background:radial-gradient(circle at 50% 30%,rgba(120,140,255,.28),rgba(10,14,40,.5))}
   .dk-list .ballopt em{font:600 10.5px/1.2 var(--ui);font-style:normal;color:#b9c2ee;text-align:center;min-height:25px}
-  .dk-list .ballopt:not(.on):not(.lk){opacity:.6}`;
+  .dk-list .ballopt:not(.on):not(.lk){opacity:.6}
+  .dk-big{display:flex;align-items:center;gap:14px;margin:4px 0 12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);text-align:left}
+  .dk-big>div{display:flex;flex-direction:column;gap:5px;min-width:0}.dk-big b{font:800 19px/1.1 var(--display);font-style:italic;letter-spacing:.4px}
+  .dk-big em{font:600 12.5px/1.3 var(--ui);font-style:normal;color:#b9c2ee}.dk-big small{font:700 10.5px/1.3 var(--ui);color:#ffc46a}`;
   document.head.appendChild(css);
 
   window.SMAC = {LIST, rise, thumb, own:() => st8().own.length};

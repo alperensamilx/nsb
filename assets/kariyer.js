@@ -55,7 +55,7 @@
   ${R}.kw-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 7px}
   ${R}.kw-h b{font:800 italic 15px/1 var(--display);letter-spacing:1px;color:#fff}
   ${R}.kw-h span{font:700 12px/1.25 var(--ui);color:#aebcf2;text-align:right}
-  ${R}.kw-r{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  ${R}.kw-r{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
   ${R}.kw-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:62px;padding:0;border:0;background:#0d1330;box-shadow:inset 0 0 0 2px #2b3570;color:#fff;font:inherit}
   ${R}.kw-d span{height:28px;display:grid;place-items:center} ${R}.kw-d span img{width:26px;height:26px} ${R}.kw-d span .gi{width:20px;height:20px;background:#ffd15c}
   ${R}.kw-d small{font:800 10.5px/1 var(--ui);letter-spacing:1px;color:#8492cc!important}
@@ -243,13 +243,15 @@
       /* 12 Ara 2026 (kullanıcı: "Pzt Salı Çar kısmı köşede kaldı, maça çık'ı kaldırınca orayı tekrar tasarla"): hafta şeridi kartın tam genişliğinde.
          Üstte başlık ve durum notu, altta üç eşit gün kutusu (kullanıcı: "maç olmasın yine orda"); sıradaki güne dokununca Antrenman sekmesi açılır. */
       if(go && S){ const used = S.dayUsed || 0, inj = S.injured > 0, old = [...go.querySelectorAll(".days .day span")].map(x => x.innerHTML),
-          nm = T(["PZT", "SAL", "ÇAR"], ["MON", "TUE", "WED"]), note = go.querySelector(".kr-note"), ball = `<img src="assets/em/${inj ? "bandage" : "ball"}.png" alt="">`;
+          N = (typeof dayN === "function" ? dayN() : 3), nm = T(["PZT", "SAL", "ÇAR", "PER"], ["MON", "TUE", "WED", "THU"]).slice(0, N), note = go.querySelector(".kr-note"), ball = `<img src="assets/em/${inj ? "bandage" : "ball"}.png" alt="">`;
+        /* 13 Ara 2026: haftada 3 ücretsiz gün; reklam servisi varsa 4. gün reklamla açılır (📺) */
+        const adI = typeof TRAIN_FREE !== "undefined" && N > TRAIN_FREE && !S.adDay && !(typeof noAds === "function" && noAds()) ? TRAIN_FREE : -1;
         const cells = nm.map((d, i) => { const st = i < used ? "done" : i === used && !inj ? "cur" : "todo";
-          return `<button class="kw-d ${st}" ${st === "cur" ? `data-kw="train"` : "disabled"}><span>${st === "todo" ? "" : old[i] || ""}</span><small>${d}</small></button>`; }).join("");
+          return `<button class="kw-d ${st} ${i === adI && st !== "done" ? "ad" : ""}" ${st === "cur" ? `data-kw="train"` : "disabled"}><span>${i === adI && st !== "done" ? "📺" : st === "todo" ? "" : old[i] || ""}</span><small>${d}</small></button>`; }).join("");
         const w = document.createElement("div"); w.className = "kr-week";
         w.innerHTML = `<div class="kw-h"><b>${T("BU HAFTA", "THIS WEEK")}</b><span>${note ? note.textContent : ""}</span></div>
           <div class="kw-r">${cells}</div>
-          <i class="kw-bar"><u style="width:${Math.round(100*Math.min(3, used)/3)}%"></u></i>`;
+          <i class="kw-bar"><u style="width:${Math.round(100*Math.min(N, used)/N)}%"></u></i>`;
         w.addEventListener("click", ev => { if(ev.target.closest("[data-kw]") && typeof setTab === "function"){ try{ SFX.tap(); }catch(_){} setTab("vTrain"); } });
         go.replaceWith(w); } }
     /* ücretsiz sandık hazırsa kısayol */

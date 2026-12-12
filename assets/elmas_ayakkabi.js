@@ -130,11 +130,13 @@
     poly(c, [[x + r*0.32, y - r*0.2], [x + r, y - r*0.2], [x, y + r]], "rgba(0,0,0,.14)"); }
   const GOLD = c => grad(c, 0, -6, 0, 2.4, ["#fff3b8", "#ffc83d", "#b8801a"]);
   // gövde parçaları
-  const upper = c => { c.beginPath(); c.moveTo(-7.2, 1.8); c.bezierCurveTo(-7.9, -3, -6.7, -7.4, -6.5, -10.3); c.quadraticCurveTo(-6.4, -11.8, -5.3, -11.7); c.quadraticCurveTo(-4.3, -11.6, -4.1, -10.5);
-    c.quadraticCurveTo(-1.4, -9.3, 1.3, -10.7); c.lineTo(2.9, -11.1); c.quadraticCurveTo(4.3, -10.4, 4.1, -8.9);
-    c.bezierCurveTo(5.4, -5.3, 9.4, -3.7, 13.2, -2.5); c.bezierCurveTo(16.2, -1.6, 17.5, 0.1, 16.7, 1.8); c.closePath(); };
-  const mids = c => { c.beginPath(); c.moveTo(-7.9, 1.1); c.lineTo(16.9, 1.1); c.quadraticCurveTo(18, 2.5, 16.6, 4.2); c.lineTo(-7.2, 4.4); c.quadraticCurveTo(-8.7, 2.9, -7.9, 1.1); c.closePath(); };
-  const outs = c => { c.beginPath(); c.moveTo(-7.6, 3.9); c.lineTo(17, 3.8); c.quadraticCurveTo(17.1, 5.3, 15.8, 5.5); c.lineTo(-6.6, 5.6); c.quadraticCurveTo(-7.8, 5.3, -7.6, 3.9); c.closePath(); };
+  /* 13 Ara 2026 AYAKKABI TÜRLERİ: TP = çizilen ayakkabının türü (oyuncu.js SHOE_TIP). d: bilek yüksekliği farkı (+ aşağı), ds: taban kalınlığı farkı. */
+  let TP = null;
+  const upper = c => { const d = TP ? TP.d : 0; c.beginPath(); c.moveTo(-7.2, 1.8); c.bezierCurveTo(-7.9, -3, -6.7, -7.4 + d*.5, -6.5, -10.3 + d); c.quadraticCurveTo(-6.4, -11.8 + d, -5.3, -11.7 + d); c.quadraticCurveTo(-4.3, -11.6 + d, -4.1, -10.5 + d);
+    c.quadraticCurveTo(-1.4, -9.3 + d, 1.3, -10.7 + d); c.lineTo(2.9, -11.1 + d); c.quadraticCurveTo(4.3, -10.4 + d, 4.1, -8.9 + d*.6);
+    c.bezierCurveTo(5.4, -5.3 + d*.2, 9.4, -3.7, 13.2, -2.5); c.bezierCurveTo(16.2, -1.6, 17.5, 0.1, 16.7, 1.8); c.closePath(); };
+  const mids = c => { const e = TP ? TP.ds : 0; c.beginPath(); c.moveTo(-7.9, 1.1); c.lineTo(16.9, 1.1); c.quadraticCurveTo(18, 2.5 + e*.5, 16.6, 4.2 + e); c.lineTo(-7.2, 4.4 + e); c.quadraticCurveTo(-8.7, 2.9 + e*.5, -7.9, 1.1); c.closePath(); };
+  const outs = c => { const e = TP ? TP.ds : 0; c.beginPath(); c.moveTo(-7.6, 3.9 + e); c.lineTo(17, 3.8 + e); c.quadraticCurveTo(17.1, 5.3 + e, 15.8, 5.5 + e); c.lineTo(-6.6, 5.6 + e); c.quadraticCurveTo(-7.8, 5.3 + e, -7.6, 3.9 + e); c.closePath(); };
   const heelP = c => { c.beginPath(); c.moveTo(-9, -5.6); c.quadraticCurveTo(-3.4, -5.4, -2.6, 2.4); c.lineTo(-9, 2.4); c.closePath(); };
   const toeP = c => { c.beginPath(); c.moveTo(11.3, -4.4); c.quadraticCurveTo(10.1, -0.8, 11.5, 2.4); c.lineTo(18.6, 2.4); c.lineTo(18.6, -4.4); c.closePath(); };
   const LACES = [[4.68, -7.69], [5.92, -6.16], [7.71, -4.8], [9.59, -3.83]];   // bağcıkların boğaz kenarındaki uçları
@@ -891,7 +893,9 @@
   function gemShoe(m, o){
     const sh = SHOES[m], F = sh && FX[sh.fx]; if(!F) return;
     const c = ctx, t = o.t || 0, li = o.li || 0, air = o.air || 0, big = !!o.big, gl = typeof F.gl === "function" ? F.gl(t, li) : F.gl, fill = v => typeof v === "function" ? v(c) : v;
-    c.save(); c.lineJoin = "round"; c.lineCap = "round";
+    const tk = o.tip || (window.shoeTipOf ? window.shoeTipOf(m) : null), P0 = window.SHOE_TIP && window.SHOE_TIP[tk], has = k => !!P0 && P0.f.includes(k);
+    TP = P0 ? {d:P0.top + 11.7, ds:P0.sole - 3.3} : null; const td = TP ? TP.d : 0, te = TP ? TP.ds : 0;
+    c.save(); c.lineJoin = "round"; c.lineCap = "round"; c.translate(0, -Math.max(0, te));
     if(o.role !== "pose" && !big && !F.plain) tierFx(c, sh, F, t, li, air);
     if(F.back) F.back(c, t, li, air, big);
     if(air > 18 && o.role !== "pose" && !big && !F.plain){ const h = Math.min(70, air*0.45);   // sıçrayış izi
@@ -903,13 +907,28 @@
     c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(-8.5, 1.1, 27, 0.45);
     if(big){ c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = 0.18; c.beginPath(); for(let x = -6.4; x < 17; x += 1.15){ c.moveTo(x, 3.75); c.lineTo(x, 4.5); } c.stroke(); }
     c.restore();
+    if(P0){ const by = 4.3 + te;   // türe göre taban ayrıntıları
+      if(has("air")){ c.fillStyle = "rgba(150,230,255,.85)"; c.beginPath(); c.roundRect(-6.2, 2.1, 9.4, 2.6, 1.2); c.fill(); c.fillStyle = "rgba(255,255,255,.75)"; c.fillRect(-5.2, 2.6, 4, .5); }
+      if(has("cup")){ c.strokeStyle = "rgba(0,0,0,.2)"; c.lineWidth = .3; c.beginPath(); for(let x = -6.4; x < 16.6; x += 2){ c.moveTo(x, 2.4); c.lineTo(x, by - .4); } c.stroke(); }
+      if(has("cut")){ c.fillStyle = "rgba(10,12,20,.8)"; [[0.2, 0], [7.8, 0]].forEach(([x]) => { c.beginPath(); c.moveTo(x, by + 1.4); c.lineTo(x + .7, 1.9); c.lineTo(x + 1.4, by + 1.4); c.closePath(); c.fill(); }); }
+      if(has("lug")){ c.fillStyle = F.out; for(let k = 0; k < 8; k++) c.fillRect(-6.8 + k*3, by + 1, 2, 1.3); }
+      if(has("herring")){ c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = .4; c.beginPath(); for(let k = 0; k < 12; k++){ const x = -7 + k*2; c.moveTo(x, by - .3); c.lineTo(x + 1, by + 1); c.lineTo(x + 2, by - .3); } c.stroke(); }
+      if(has("pivot")){ c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(11, by + .5, 1, 0, 6.3); c.fill(); } }
     c.save(); if(!big && !F.plain){ c.shadowColor = gl; c.shadowBlur = 8 + Math.sin(t*5 + li)*3; } upper(c); c.fillStyle = F.up(c, t, li); c.fill(); c.restore();   // saya
     c.save(); upper(c); c.clip();
     F.pat(c, t, li, big);
     if(F.heel){ heelP(c); c.fillStyle = fill(F.heel); c.fill(); }
     if(F.toe){ toeP(c); c.fillStyle = fill(F.toe); c.fill(); }
+    if(P0){   // türe göre saya ayrıntıları
+      if(has("knit")){ c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = .35; c.beginPath(); for(let k = -4; k < 14; k++){ c.moveTo(-8 + k*2, 2); c.lineTo(-3 + k*2, -15); } c.stroke(); }
+      if(has("mesh")){ c.fillStyle = "rgba(0,0,0,.2)"; for(let r = 0; r < 4; r++) for(let k = 0; k < 9; k++){ c.beginPath(); c.arc(-4 + k*2.1 + (r % 2), -5.6 + r*1.7, .4, 0, 6.3); c.fill(); } }
+      if(has("strapTop")){ c.fillStyle = F.out; c.fillRect(-8, -7.6 + td, 12.4, 2.4); c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(1.6, -7.1 + td, 1.6, 1.4); }
+      if(has("strapMid")){ c.fillStyle = F.out; c.beginPath(); c.moveTo(-.6, 2); c.lineTo(2.2, -6.6); c.lineTo(6.4, -5.2); c.lineTo(4.8, 2); c.closePath(); c.fill(); c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(2.9, -5.2, 2, 1.2); }
+      if(has("tab")){ c.fillStyle = F.out; c.fillRect(-8.4, -12 + td, 2.2, 3.6); } }
+    c.save(); c.translate(0, td);
     if(!F.fur){ c.beginPath(); c.moveTo(-6.7, -10.5); c.lineTo(-4.1, -10.6); c.quadraticCurveTo(-1.4, -9.4, 1.3, -10.8); c.lineTo(1.7, -9.5); c.quadraticCurveTo(-1.4, -8, -4.3, -9.2); c.lineTo(-6.6, -9); c.closePath();   // yaka astarı
       c.fillStyle = F.lin || "rgba(0,0,0,.3)"; c.fill(); }
+    c.restore();
     c.fillStyle = grad(c, 0, -3.4, 0, 2.2, [`rgba(${F.shd || "0,0,0"},0)`, `rgba(${F.shd || "0,0,0"},.2)`]); c.fillRect(-9, -3.4, 28, 6);   // hacim: tabana doğru gölge
     c.fillStyle = grad(c, 0, -11.6, 0, -7, ["rgba(255,255,255,.22)", "rgba(255,255,255,0)"]); c.fillRect(-9, -11.8, 28, 5);
     if(big){ c.setLineDash([0.55, 0.5]); c.lineWidth = 0.2; c.strokeStyle = F.stitch || "rgba(255,255,255,.6)";   // dikişler
@@ -919,12 +938,11 @@
     c.restore();
     if(F.emb){ c.save(); c.translate(-2.1, 0.8); F.emb(c, t, big); c.restore(); }   // amblem: yan panelin ortası (bağcık deliklerinden uzak)
     c.strokeStyle = F.lace; c.lineWidth = big ? 0.55 : 0.9;   // bağcıklar
-    LACES.forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 0.15, y + 0.2); c.lineTo(x - 1.75, y + 1.55); c.stroke(); });
-    if(big) LACES.forEach(([x, y]) => dot(c, x - 1.95, y + 1.72, 0.3, "rgba(0,0,0,.4)"));
+    if(!has("sock")) LACES.forEach(([x, y], i) => { const ly = y + td*(1 - i/3)*.6; c.beginPath(); c.moveTo(x - 0.15, ly + 0.2); c.lineTo(x - 1.75, ly + 1.55); c.stroke(); if(big) dot(c, x - 1.95, ly + 1.72, 0.3, "rgba(0,0,0,.4)"); });
     c.strokeStyle = `rgba(255,255,255,${F.hl == null ? 0.5 : F.hl})`; c.lineWidth = big ? 0.45 : 0.7; c.beginPath(); c.moveTo(10.4, -3); c.quadraticCurveTo(14.6, -1.9, 15.7, -0.3); c.stroke();   // burun ve topuk parlaması
     c.beginPath(); c.moveTo(-6, -7.6); c.quadraticCurveTo(-6.5, -4.5, -6.6, -1.6); c.stroke();
     if(F.front) F.front(c, t, li, air, big);
-    c.restore();
+    c.restore(); TP = null;
   }
 
   /* Vitrin çizimi: tek ayakkabı, büyük, hafif eğik, altında gölge. Zemin saydamdır (arka planı CSS verir). */
@@ -939,8 +957,9 @@
   }
   const THUMBS = {};
   function shoeThumb(m){   // sabit küçük resim (dolap çipi, vitrin ızgarası, Elmas Mağazası satırı)
-    if(!THUMBS[m]){ const cv = document.createElement("canvas"); cv.width = 180; cv.height = 120; shoeArt(cv, m, {t:0.62}); THUMBS[m] = cv.toDataURL("image/png"); }
-    return THUMBS[m];
+    const key = m + "|" + (window.shoeTipOf ? window.shoeTipOf(m) : "");   // tür değişince küçük resim de değişir
+    if(!THUMBS[key]){ const cv = document.createElement("canvas"); cv.width = 180; cv.height = 120; shoeArt(cv, m, {t:0.62}); THUMBS[key] = cv.toDataURL("image/png"); }
+    return THUMBS[key];
   }
   /* ---------- 2b) TAKIM PARÇALARI: bandana, bileklik, çorap (12 Aralık 2026; kullanıcı: "aynısını bileklik, çorap ve bandanaya da yap, takım olsun") ----------
      Her ayakkabının aynı temada üç parçası daha vardır. Kayıtta renk alanı "ea:<tema>" olur (S.acc.bandana.c = "ea:buz");

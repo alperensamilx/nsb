@@ -95,11 +95,12 @@
     train: {ic:"🏋", n:[8, 10],  t:n => T(`${n} antrenman yap`, `Do ${n} training sessions`)},
     mac:   {ic:"👟", n:[5, 6],   t:n => T(`${n} maç oyna`, `Play ${n} games`)},
   };
+  window.WQ = WQ;   // 13 Ara 2026: yetenek.js yetenek görevlerini buraya ekler
   const WQ_GEM = 15, WQ_ALL = 30;
   function hafta(){
     if(S.hafta && S.hafta.k === wkKey()) return S.hafta;
-    const r = rnd(hashStr("h" + wkKey())), keys = Object.keys(WQ), pk = [];
-    while(pk.length < 3){ const k = keys[Math.floor(r()*keys.length)]; if(!pk.includes(k)) pk.push(k); }
+    const r = rnd(hashStr("h" + wkKey())), keys = Object.keys(WQ).filter(k => !window.questOk || questOk(k)), pk = [];   // 13 Ara 2026: kilitli yeteneğin görevi çıkmaz
+    while(pk.length < 3){ const k = keys[Math.floor(r()*keys.length)]; if(!pk.includes(k) && !(WQ[k].sk !== undefined && pk.some(x => WQ[x].sk !== undefined))) pk.push(k); }   // haftada en çok bir yetenek görevi
     return S.hafta = {k:wkKey(), q:pk.map(k => { const [a, b] = WQ[k].n; return {k, n:a + Math.floor(r()*(b - a + 1)), p:0, got:false}; }), bonus:false};
   }
   const wkAdd = (k, v) => { if(!S || !v) return; hafta().q.forEach(q => { if(q.k === k && !q.got) q.p = Math.min(q.n, q.p + v); }); };

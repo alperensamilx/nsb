@@ -42,8 +42,15 @@
     /* 12 Ara 2026 (kullanıcı: "şut barı arkada, diğerleri önde; önüne al"): gösterge artık sürüş barı gibi oyuncunun önünde (potaya bakan yanda); kenarda yer yoksa öbür yana geçer */
     const R = 60, SP = 1.9, OFFS = 34, px0 = M.mirror ? W - zx(M.player.x) : zx(M.player.x);
     let right = !M.mirror; if(right && px0 + OFFS + R + 14 > W) right = false; else if(!right && px0 - OFFS - R - 14 < 0) right = true;
-    const cx = px0 + (right ? OFFS : -OFFS), cy = zy(FLOOR) - 84, left = !right;
-    const A = u => { const k = Math.max(0, Math.min(1, u)); return left ? Math.PI - 0.95 + SP*k : 0.95 - SP*k; };
+    let cx = px0 + (right ? OFFS : -OFFS), cy = zy(FLOOR) - 84, left = !right;
+    let A = u => { const k = Math.max(0, Math.min(1, u)); return left ? Math.PI - 0.95 + SP*k : 0.95 - SP*k; };
+    /* 13 Ara 2026 (kullanıcı: "nişan çizgisini potaya gelecek şekilde tutarken tam yeşil bar orda olsa"): yay artık topun çevresinde ve döndürülmüş:
+       yeşil bölgenin ortası, tam çekişte potaya giren atış açılarının ortasına bakar. Nişan çizgisi yayı yeşilin içinden kesiyorsa yön doğrudur;
+       işaret de o anda yeşildeyse bırak. Sayı olan açı bulunamazsa (çok uzak) yay eski yerinde kalır. */
+    const th = aimDeg();
+    if(th != null){ const b = M.ball, bx = M.mirror ? W - zx(b.x) : zx(b.x), tc = -th*Math.PI/180;
+      cx = bx; cy = zy(b.y); left = !!M.mirror;
+      A = u => { const k = Math.max(0, Math.min(1, u)); return left ? Math.PI - tc - SP*(mid - k) : tc + SP*(mid - k); }; }
     const g0 = mid - hw, g1 = mid + hw, o0 = Math.max(0.01, g0 - hw*1.6), o1 = Math.min(0.99, g1 + hw*0.8), perf = q === "perfect";
     const seg = (u0, u1, col, w, cap) => { if(u1 <= u0) return; c.strokeStyle = col; c.lineWidth = w; c.lineCap = cap || "butt"; c.beginPath(); c.arc(cx, cy, R, A(u0), A(u1), !left); c.stroke(); };
     c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 2;
@@ -63,6 +70,11 @@
     if(perf){ c.strokeStyle = "rgba(125,255,198,.7)"; c.lineWidth = 2.5; c.beginPath(); c.arc(mx, my, 13 + Math.sin(M.t*24)*2, 0, Math.PI*2); c.stroke(); }
     c.restore();
   };
+
+  /* tam çekişte (M.vmax) potaya giren açı aralığının ortası (derece, yataydan yukarı); top yerinden oynamadıkça önbellekte */
+  function aimDeg(){
+    try { const b = M.ball, c = M.mRing; if(c && c.x === b.x && c.y === b.y && c.v === M.vmax) return c.th;
+      const r = typeof scoreRun === "function" ? scoreRun(M.vmax) : null; M.mRing = {x:b.x, y:b.y, v:M.vmax, th:r ? (r.a + r.b)/2 : null}; return M.mRing.th; } catch(e){ return null; } }
 
   /* ---------- sürüş / top çalma çubuğu ---------- */
   /* 12 Ara 2026 (kullanıcı: "şut barı smaç atarken de aynı yay şeklinde olsun, oyuncunun önünde olsun"): yatay alt çubuk yerine
@@ -160,6 +172,22 @@
   #lvSpeed.seg small{margin-right:auto;font:800 12px/1 var(--ui);font-style:normal;letter-spacing:1.2px;opacity:.7}
   #lvSpeed.seg i{font-style:italic;min-width:46px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08);font-size:16px;opacity:.7}
   #lvSpeed.seg i.on{background:#ff8a1a;color:#fff;opacity:1;box-shadow:0 2px 0 #b3560a}
+  /* 13 Ara 2026 (kullanıcı: "o alt kısma yeni bir tasarım yapalım", "efor ve taktik yazmasın sadece simgeler olsun"): tek panel alt çubuk */
+  .lv-ctrl{display:grid;grid-template-columns:auto auto 1fr;gap:0;margin:4px 12px calc(var(--sbm) + 10px);padding:5px;border-radius:20px;background:linear-gradient(180deg,#1b2450,#0f1430);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.4)}
+  .lv-ctrl #lvPlan{display:contents}
+  .lv-ctrl .lv-b{box-shadow:none;background:none}
+  .lv-ctrl .lv-b.pl{height:56px;min-width:0;width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;border-radius:15px;position:relative;box-shadow:none}
+  .lv-ctrl .lv-b.pl:active{background:rgba(255,255,255,.08)}
+  .lv-ctrl .lv-b.pl span{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 26%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)}
+  .lv-ctrl .lv-b.pl span img{width:26px!important;height:26px!important}
+  .lv-ctrl .lv-b.pl .pl-d{display:flex;gap:3px}
+  .lv-ctrl .lv-b.pl .pl-d b{width:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
+  .lv-ctrl .lv-b.pl::after{content:"";position:absolute;right:0;top:11px;bottom:11px;width:1px;background:rgba(255,255,255,.12)}
+  .lv-ctrl #lvSpeed.seg{height:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px 6px 7px 11px;align-items:stretch}
+  .lv-ctrl #lvSpeed.seg small{display:none}
+  .lv-ctrl #lvSpeed.seg i{min-width:0;height:auto;border-radius:11px;font-size:17px;background:rgba(255,255,255,.07);opacity:.75}
+  .lv-ctrl #lvSpeed.seg i.on{background:linear-gradient(180deg,#ffa23f,#f07a12);box-shadow:0 2px 0 #a84f08;opacity:1}
+  .lv-ctrl #lvSkip.wide{grid-column:1/4;height:56px;background:linear-gradient(180deg,#ffa23f,#f07a12);border-radius:15px;color:#fff}
   </style>`);
   window.MC = { v: 1, old: OLD };
 })();

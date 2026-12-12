@@ -2,7 +2,7 @@
    · Doğum günü: sezon dönerken yaş atlayınca takım soyunma odasında pasta getirir, aileden mesaj gelir.
    · Mevsim kıyafetleri: kış haftalarında salon seyircisinin bir kısmı takım atkısı takar, yedek kulübesi eşofman üstü giyer
      (mahalle sahasındaki seyircinin mont, bere ve atkısı zaten vardı).
-   · Okul: 17-18 yaşında sezonda bir sınav haftası; bir antrenman gününü ders çalışmaya verebilirsin. 19'a basınca liseden mezun olursun.
+   · Okul: 16-18 yaşında sezonda bir sınav haftası; bir antrenman gününü ders çalışmaya verebilirsin. 19'a basınca liseden mezun olursun.
    · Mahalle büyür: üst lige çıkınca mahalle duvarına resmin çizilir, bir lig daha çıkınca tel örgünün arkasındaki çocuklar senin formanı giyer.
    · Eski takım arkadaşı: transferle üst lige çıkınca eski takımından biri de yeni liginde bir rakibe transfer olur; o takımla oynarken karşına çıkar.
    Hepsi oyunun kendi takvimine bağlıdır (gerçek tarihe değil). Kayıtta S.dt altında tutulur. */
@@ -19,16 +19,23 @@
   /* ---------- doğum günü, mezuniyet, sınav haftası, eski takım arkadaşı: Kariyer ekranı çizilirken bakılır ---------- */
   function tick(){
     if(!ok() || (typeof M !== "undefined" && M)) return; const d = st(); let ch = false;
+    if(S.boy == null){ S.boy = boyAt(S.age); ch = true; }   // 13 Ara 2026: eski kayıtta boy yaşına göre başlar
     if(S.age > d.age){ d.age = S.age; ch = true; birthday(); if(S.age >= 19 && !d.grad){ d.grad = 1; graduate(); } }
     if(S.team !== d.team || S.league !== d.lg){ if(S.team !== d.team && S.league > d.lg) exMate(d.team); d.team = S.team; d.lg = S.league; ch = true; }
-    if(S.age <= 18 && !d.grad && S.week === examWeek() && d.exam !== S.season && !(S.injured > 0) && (S.dayUsed || 0) < 3){ d.exam = S.season; ch = true; exam(); }
+    if(S.age <= 18 && !d.grad && S.week === examWeek() && d.exam !== S.season && !(S.injured > 0) && (S.dayUsed || 0) < (typeof dayN === "function" ? dayN() : 3)){ d.exam = S.season; ch = true; exam(); }
     if(ch){ try { save(); } catch(e){} }
   }
+  /* 13 Ara 2026 (kullanıcı: "boyu uzasın karakterimizin zamanla, yaş 16 olarak başlasın"): kariyer 16 yaşında, ~1,80-1,86 m başlar; 20 yaşına kadar
+     her doğum gününde 2-4 cm uzar (kayda bağlı, her kariyerde farklı). Boy oyuncu kartında yazar; sahada çizim hafifçe büyür (bkz. mac2.js). */
+  const boyAt = a => 180 + (hashStr(String(S.name || "") + "boy") % 7) + Math.max(0, Math.min(20, a) - 16)*3;
+  const boyTx = () => (S.boy/100).toFixed(2).replace(".", T(",", ".")) + " m";
+  function grow(){ if(S.boy == null || S.age > 20) return 0; const g = 2 + (hashStr(String(S.name || "") + S.age) % 3); S.boy += g; return g; }
   function birthday(){
-    S.morale = clamp(S.morale + 5, 0, 100);
+    S.morale = clamp(S.morale + 5, 0, 100); const gr = grow();
+    if(gr) addNews("📏", () => T(`Boyun ${gr} cm uzadı: artık ${boyTx()}.`, `You grew ${gr} cm: you're now ${boyTx()}.`));
     addNews("🎂", () => T(`${S.age} yaşına bastın! Takım soyunma odasında pasta kesti.`, `You turned ${S.age}! The team cut a cake in the locker room.`));
     showModal(T(`İyi ki doğdun, ${nm1()}!`, `Happy birthday, ${nm1()}!`), T(`${S.age} yaşındasın`, `You are ${S.age}`),
-      T(`Antrenmandan sonra ışıklar söndü, takım arkadaşların elinde pastayla soyunma odasına girdi. Kaptan mumları sen üflemeden kimseye dilim vermedi.<br><br><b>Annen:</b> "Dün gibi mahallede top peşinde koşuyordun. Seninle gurur duyuyoruz, kendine iyi bak."<br><br><b>+5 moral</b>`,
+      (gr ? T(`<b>📏 Boyun ${gr} cm uzadı, artık ${boyTx()}!</b><br><br>`, `<b>📏 You grew ${gr} cm, you are now ${boyTx()}!</b><br><br>`) : "") + T(`Antrenmandan sonra ışıklar söndü, takım arkadaşların elinde pastayla soyunma odasına girdi. Kaptan mumları sen üflemeden kimseye dilim vermedi.<br><br><b>Annen:</b> "Dün gibi mahallede top peşinde koşuyordun. Seninle gurur duyuyoruz, kendine iyi bak."<br><br><b>+5 moral</b>`,
         `After practice the lights went out and your teammates walked into the locker room with a cake. The captain made you blow out the candles first.<br><br><b>Mum:</b> "It feels like yesterday you were chasing a ball down our street. We're so proud of you."<br><br><b>+5 morale</b>`),
       [{t:T("MUMLARI ÜFLE", "BLOW OUT THE CANDLES"), cls:"green"}], {icon:"🎂", tag:T("DOĞUM GÜNÜ", "BIRTHDAY")});
   }
@@ -41,7 +48,7 @@
       [{t:T("HARİKA", "GREAT")}], {icon:"🎓", tag:T("MEZUNİYET", "GRADUATION")});
   }
   function exam(){
-    const study = () => { S.dayUsed = Math.min(3, (S.dayUsed || 0) + 1); S.morale = clamp(S.morale + 4, 0, 100);
+    const study = () => { S.dayUsed = Math.min((typeof dayN === "function" ? dayN() : 3), (S.dayUsed || 0) + 1); S.morale = clamp(S.morale + 4, 0, 100);
       addNews("📚", () => T("Sınav haftasında ders çalıştın. Sınavların iyi geçti, annen çok mutlu.", "You studied during exam week. The exams went well and your mum is delighted."));
       try { save(); renderCareer(); } catch(e){} toast(T("📚 Ders çalıştın: sınavlar iyi geçti, +4 moral", "📚 You studied: exams went well, +4 morale"), "good"); };
     const skip = () => { S.morale = clamp(S.morale - 3, 0, 100);

@@ -89,7 +89,18 @@
     me: `<path d="M27 4L11 27H22L19 44L37 20H25Z"/>`,
     goal: `<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2" fill="currentColor"/>`,
   };
-  const pico = k => `<svg class="gp-i" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
+  /* 13 Ara 2026 (kullanıcı: "maçı başlat deyince soldaki emojileri değiştirelim"): ince çizgi simgeler yerine oyunun dolu, renkli simge dili (koyu çerçeve + geçişli dolgu) */
+  const OK_ = "#0a1038", GR_ = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const PN = {
+    str: GR_("g", "#fff6a8", "#ffae1a") + `<path d="M24 3 l6.3 13 14.2 1.9 -10.4 9.9 2.6 14.1 -12.7 -6.9 -12.7 6.9 2.6 -14.1 -10.4 -9.9 14.2 -1.9z" fill="url(#g)" stroke="${OK_}" stroke-width="3" stroke-linejoin="round"/><path d="M24 9 l-4.4 9 -9 1.2 4 3.6z" fill="#fff" opacity=".55"/>`,
+    form: GR_("g", "#7df0ff", "#2f6bff") + GR_("h", "#ffc46a", "#f07a12") + `<rect x="5" y="26" width="10" height="17" rx="2.5" fill="url(#g)" stroke="${OK_}" stroke-width="3"/><rect x="19" y="16" width="10" height="27" rx="2.5" fill="url(#g)" stroke="${OK_}" stroke-width="3"/><rect x="33" y="6" width="10" height="37" rx="2.5" fill="url(#h)" stroke="${OK_}" stroke-width="3"/><path d="M6 15 L18 8 l3 4 9 -8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`,
+    court: GR_("g", "#ffcf8a", "#e08a3a") + `<rect x="3" y="9" width="42" height="30" rx="4" fill="url(#g)" stroke="${OK_}" stroke-width="3"/><path d="M24 10 V38 M4.5 17 H12 V31 H4.5 M43.5 17 H36 V31 H43.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="24" cy="24" r="5.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="7.5" cy="24" r="1.8" fill="#ff5a1a"/><circle cx="40.500" cy="24" r="1.8" fill="#ff5a1a"/>`,
+    wx: GR_("g", "#fff6a8", "#ffae1a") + GR_("h", "#ffffff", "#c9d8ff") + `<g stroke="#ffc21a" stroke-width="3" stroke-linecap="round"><path d="M18 3 v4 M5 16 h4 M8 6.500 l3 3 M28 6.500 l-3 3"/></g><circle cx="18" cy="17" r="9" fill="url(#g)" stroke="${OK_}" stroke-width="3"/><path d="M14 42 Q5 42 5 34.500 Q5 28 12 27.500 Q14 20 22.500 20 Q30 20 32.500 26.500 Q44 26 44 34.500 Q44 42 36 42Z" fill="url(#h)" stroke="${OK_}" stroke-width="3" stroke-linejoin="round"/>`,
+    me: GR_("g", "#fff6a8", "#ff9a1a") + `<path d="M28 2 L8 27 H21 L17 46 L40 19 H26Z" fill="url(#g)" stroke="${OK_}" stroke-width="3" stroke-linejoin="round"/><path d="M26 8 L14 23 H21Z" fill="#fff" opacity=".6"/>`,
+    goal: GR_("g", "#ff8a7a", "#e02a3a") + `<circle cx="22" cy="26" r="19" fill="#fff" stroke="${OK_}" stroke-width="3"/><circle cx="22" cy="26" r="13" fill="url(#g)"/><circle cx="22" cy="26" r="7.500" fill="#fff"/><circle cx="22" cy="26" r="3" fill="url(#g)"/><path d="M22 26 L42 6" stroke="${OK_}" stroke-width="6" stroke-linecap="round"/><path d="M22 26 L42 6" stroke="#ffc21a" stroke-width="2.800" stroke-linecap="round"/><path d="M36 3 L45 3 L45 12Z" fill="#7df0ff" stroke="${OK_}" stroke-width="2" stroke-linejoin="round"/>`,
+  };
+  const PNC = {}, pico = k => PN[k] ? `<img class="gp-i gp-n" alt="" draggable="false" src="${PNC[k] || (PNC[k] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs></defs>${PN[k]}</svg>`))}">`
+    : `<svg class="gp-i" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
   document.head.insertAdjacentHTML("beforeend", `<style id="gcPre">
   .box.preview .pv-top b{color:#aebcf2;font-style:italic;letter-spacing:1px}
   .box.preview .pv-vs{position:relative;overflow:hidden;align-items:center;padding:16px 4px 13px;margin:2px 0 10px;border-radius:6px;
@@ -112,6 +123,7 @@
   .box.preview .pv-row{margin-top:5px;padding:8px 10px;border-top:0;border-radius:4px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2a3470}
   .box.preview .pv-row>span{display:flex;align-items:center;gap:8px;color:#aebcf2}
   .box.preview .gp-i{flex:none;width:22px;height:22px;padding:4px;box-sizing:content-box;color:#2de2e6;background:rgba(45,226,230,.1);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.55);border-radius:4px}
+  .box.preview .gp-i.gp-n{width:30px;height:30px;padding:0;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
   .box.preview .pv-warn{border-radius:4px;background:rgba(255,138,26,.14);box-shadow:inset 0 0 0 1.5px rgba(255,138,26,.6)}
   .box.preview .pv-sel{border-radius:4px}
   #modal .box.preview .btn.green{border-image-source:url(assets/ui/btn-orange.png);background-color:#f07b1d;text-shadow:0 2px 0 rgba(150,56,0,.6);animation:gpGo 1.5s ease-in-out infinite}

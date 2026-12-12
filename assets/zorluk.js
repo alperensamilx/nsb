@@ -27,12 +27,38 @@
   /* ---------- 4) yorgunluk ---------- */
   const fat = () => inMatch() ? clamp(M.zFat || 0, 0, 1) : 0;
   function fatTick(){ if(M.zFat == null){ M.zFat = clamp((100 - (M.energyStart ?? 100))/100*0.4, 0, .4); M.zCur = -1; }
-    if(M.zCur !== M.cur){ if(M.zCur !== -1 || M.cur > 1) M.zFat = clamp(M.zFat + 0.015 + 0.075*D(), 0, 1); M.zCur = M.cur; fatUi(); } }
+    /* 13 Ara 2026 (kullanıcı: "yorgunluk maç içinde azalsın, efor 3'te oynamama rağmen artıyor, her eforda katsayısı olsun, fazla eforda fazla gitsin"):
+       eskiden her hamlede eforla ilgisiz aynı pay ekleniyordu. Artık her efor düzeyinin katsayısı var (🐢 0,55 · 🏃 1 · 🔥 1,85); ekranda da yorgunluk değil
+       azalan ENERJİ görünür. Enerji %25'in altına inince koç seni kenara alır (tiredCheck), dinlenip geri dönersin. */
+    if(M.zCur !== M.cur){ if(M.zCur !== -1 || M.cur > 1) M.zFat = clamp(M.zFat + (0.034 + 0.03*D())*effK(), 0, 1); M.zCur = M.cur; fatUi(); } }
+  const effK = () => { try { return [0.55, 1, 1.85][effortLv()] ?? 1; } catch(e){ return 1; } };
+  const TIRED_AT = 0.75;
   function fatUi(){ const me = document.getElementById("lvMe"); if(!me || !M || !M.ev) return; let el = document.getElementById("zrFat");
     if(!el){ el = document.createElement("div"); el.id = "zrFat"; me.insertAdjacentElement("afterend", el); }
-    const f = clamp(M.zFat || 0, 0, 1), n = (S.items && S.items.icecek) || 0;
-    el.className = f >= .5 ? "hi" : ""; el.style.display = M.zFat == null ? "none" : "";
-    el.innerHTML = `<span>${T("YORGUNLUK", "FATIGUE")}</span><i><u style="width:${Math.round(f*100)}%"></u></i><b>%${Math.round(f*100)}</b>${n > 0 ? `<button data-zr="ic" ${f < .2 ? "disabled" : ""}>${T("İÇECEK", "DRINK")} ×${n}</button>` : ""}`; }
+    const f = clamp(M.zFat || 0, 0, 1), n = (S.items && S.items.icecek) || 0, en = Math.round((1 - f)*100);
+    el.className = en < 35 ? "hi" : ""; el.style.display = M.zFat == null ? "none" : "";
+    const col = en >= 50 ? "#2ee59d" : en >= 25 ? "#ffc83d" : "#ff5a5f";
+    el.innerHTML = `<span>${T("ENERJİ", "ENERGY")}</span><i><u style="width:${en}%;background:${col}"></u></i><b>%${en}</b>${n > 0 ? `<button data-zr="ic" ${f < .2 ? "disabled" : ""}>${T("İÇECEK", "DRINK")} ×${n}</button>` : ""}`; }
+  /* koç yorulan oyuncuyu kenara alır (maçta en çok iki kez, son 2,5 dakikada değil); o aradaki hamleler gider, dinlenince (enerji %65) geri döner */
+  function tiredCheck(){
+    if(!inMatch() || !M.ev || !M.onCourt || M.over || M.zFat == null || M.zFat < TIRED_AT || M.gt > GAME - 150 || (M.zSubs || 0) >= 2) return;
+    const rest = M.ev.slice(M.ei), lastT = Math.min(...rest.filter(e => e.k === "me" && e.last).map(e => e.t), GAME);
+    const back = Math.min(M.gt + rnd(200, 320), lastT - 25); if(back < M.gt + 90) return;
+    const drop = rest.filter(e => e.k === "me" && !e.last && e.t < back);
+    M.ev = M.ev.filter(e => !drop.includes(e)); M.moments -= drop.length;
+    M.earn = Math.max(0, (M.earn || 0) - drop.filter(e => e.src).length);
+    M.onCourt = false; M.zSubs = (M.zSubs || 0) + 1;
+    insertEv({k:"subin", t:back, again:true, tired:true});
+    feed(T(`😮‍💨 <b>${M.meFull}</b> yorulmaya başladı. Koç onu dinlendirmek için kenara aldı.`, `😮‍💨 <b>${M.meFull}</b> is starting to tire. The coach takes him out for a breather.`), {cls:"me", ic:"🔁"});
+    try { courtTag(T("YORULDUN · KENARDA DİNLEN", "TIRED · TAKE A BREATHER"), "var(--bad)", 1.6); if(!M.ff) SFX.whistle(); updMe(); } catch(e){}
+    fatUi();
+  }
+  if(typeof coachCheck === "function"){ const cc0 = coachCheck; window.coachCheck = function(){ const r = cc0.apply(this, arguments); try { tiredCheck(); } catch(e){ window.__zrErr = String(e && e.stack || e); } return r; }; }
+  if(typeof playEvent === "function"){ const pe0 = playEvent; window.playEvent = function(e){
+    if(e && e.k === "subin" && e.tired && M){ M.onCourt = true; M.zFat = Math.min(M.zFat ?? 0, 0.35);
+      feed(T(`<b>${M.meFull}</b> kenarda soluklandı, yeniden oyunda!`, `<b>${M.meFull}</b> got a breather and is back in!`), {cls:"me", ic:"🔁"});
+      try { courtTag(T("OYUNA DÖNÜYORSUN!", "BACK IN!"), "var(--gold)", 1.5); updMe(); SFX.whistle(); } catch(err){} fatUi(); return 1.8; }
+    return pe0.apply(this, arguments); }; }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-zr="ic"]'); if(!b || !M || M.zFat == null) return;
     if(!(S.items.icecek > 0) || M.zFat < .2) return; S.items.icecek--; M.zFat = Math.max(0, M.zFat - 0.45); try { save(); } catch(_){}
     try { SFX.rest && SFX.rest(); toast(T("🥤 Toparlandın: yorgunluk azaldı", "🥤 Refreshed: fatigue down"), "good"); } catch(_){} fatUi(); });

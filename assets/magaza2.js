@@ -84,6 +84,7 @@
   setInterval(() => { if(document.hidden) return;
     const pv = document.getElementById("m2pv"); if(pv && pv.offsetParent) person(pv, pvAcc(), POSE);
     if(SH){ document.querySelectorAll("#modal canvas[data-m2p]").forEach(c => person(c, SH.acc, +c.dataset.m2p));
+      document.querySelectorAll("#modal canvas[data-m2dv]").forEach(c => person(c, {...SH.acc, dovme:{...SH.acc.dovme, yer:c.dataset.m2dv}}, 0));
       const a = document.querySelector("#modal canvas[data-m2art]"); if(a){ try{ if(SH.it.cat === "ayakkabi") E.shoeArt(a, SH.it.key); else E.artPiece(a, SH.it.cat, SH.it.fx); }catch(e){} } }
   }, 66);
 
@@ -99,9 +100,10 @@
   function hero(){
     const f0 = fansOf(S.acc), f1 = fansOf(pvAcc()), tr = trying();
     const pose = [T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE];
-    if(!dolap()) return `<section class="m2-st ${tr ? "try" : ""}"><div class="m2-pv sm" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><u>⟳</u></div>
-      <div class="m2-stx"><b>${tr ? T("DENİYORSUN", "TRYING ON") : T("MAĞAZA", "SHOP")}</b><small>${tr ? T(`Tarz bonusu <i>+%${f1} taraftar</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`, `Style bonus <i>+${f1}% fans</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`) : T("Bir ürüne dokun, almadan üstünde dene.", "Tap an item to try it on before you buy.")}</small>
-        <div class="m2-btns one">${tr ? `<button class="m2-b d" data-m2="reset">↺ ${T("DENEMEYİ SIFIRLA", "RESET TRY-ON")}</button>` : `<button class="m2-b d" data-m2="godolap">${T("DOLABIMA GİT", "GO TO MY LOCKER")} ›</button>`}</div></div></section>`;
+    /* 13 Ara 2026 (kullanıcı: "en üstte dolabıma git yeri olmasın"): vitrinin üstündeki şerit yalnızca bir ürünü denerken çıkar (küçük oyuncu, tarz bonusu, denemeyi sıfırla) */
+    if(!dolap()) return !tr ? "" : `<section class="m2-st try"><div class="m2-pv sm" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><u>⟳</u></div>
+      <div class="m2-stx"><b>${T("DENİYORSUN", "TRYING ON")}</b><small>${T(`Tarz bonusu <i>+%${f1} taraftar</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`, `Style bonus <i>+${f1}% fans</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`)}</small>
+        <div class="m2-btns one"><button class="m2-b d" data-m2="reset">↺ ${T("DENEMEYİ SIFIRLA", "RESET TRY-ON")}</button></div></div></section>`;
     return `<section class="m2-hero"><div class="m2-pv" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><em class="ok">${T("ÜSTÜNDE", "WEARING")}</em><u>⟳</u><s>${pose}</s></div>
       <div class="m2-slots">${CATS.slice(0, 6).map(([k, nm]) => `<button class="m2-slot ${CAT === k ? "on" : ""}" data-m2cat="${k}">${slotTh(k)}<small>${nm()}</small></button>`).join("")}
         <div class="m2-fan"><span>${T("Tarz bonusu", "Style bonus")}</span><b>+%${f1} ${T("taraftar", "fans")}</b></div>
@@ -113,8 +115,13 @@
     if(dolap()){ const own = items(CAT).filter(x => x.own).length, nm = (CATS.find(c => c[0] === CAT) || CATS[0])[1]();
       return `<div class="m2-dh"><b>${up(nm)}</b><i>${own}</i><button class="${CAT === "dovme" ? "on" : ""}" data-m2cat="dovme">${T("Dövmelerim", "My tattoos")}</button><button data-stab="acc">＋ ${T("Mağazadan al", "Get more")}</button></div>`; }
     /* 12 Ara 2026 (kullanıcı: "kutular kategorilerden çıksın, kolay bulunan ayrı bir yere gelsin"): Kutular artık Günün Fırsatı'nın altındaki bantta (boxBand) */
-    return `<div class="m2-cats">${CATS.filter(c => c[0] !== "kutu").map(([k, nm]) => { const n = items(k).length;
-      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; }).join("")}</div>`;
+    /* 13 Ara 2026 (kullanıcı: "smaç, dövme ve topu başka yere mi koysak, kutu açın altında aksesuarlar yazsın"): kutu bandının altında AKSESUARLAR başlığıyla
+       ayakkabı, bandana, bileklik ve çorap; onun altında kendi başlığıyla smaç, dövme ve top. Simgeler aynı. */
+    const btn = ([k, nm]) => { const n = items(k).length;
+      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; };
+    const grp = ks => ks.map(k => CATS.find(c => c[0] === k)).filter(Boolean).map(btn).join("");
+    return `<div class="m2-lab m2-sec">${T("AKSESUARLAR", "ACCESSORIES")}</div><div class="m2-cats">${grp(["ayakkabi", "bandana", "bileklik", "corap"])}</div>
+      <div class="m2-lab m2-sec">${T("SMAÇ · DÖVME · TOP", "DUNKS · TATTOOS · BALLS")}</div><div class="m2-cats m2-cats2">${grp(["smac", "dovme", "top"])}</div>`;
   }
   const boxFree = () => !!(window.AZ && AZ.freeReady && AZ.freeReady()) || Object.values((S.chest && S.chest.tk) || {}).some(n => n > 0);
   function boxBand(){
@@ -161,9 +168,9 @@
     const all = CAT === "kutu" ? [] : items(CAT);
     const grid = CAT === "kutu" ? `<div id="m2box"></div>`
       : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Mağaza</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Shop</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
-    return dolap() ? `<div class="m2 dl">${hero()}${chips()}${grid}${kombin()}${window.ET ? ET.kolBtn() : ""}${bar()}</div>`
+    return dolap() ? `<div class="m2 dl">${hero()}${chips()}${window.BC ? BC.row(CAT, SEL, true) : ""}${grid}${kombin()}${window.ET ? ET.kolBtn() : ""}${bar()}</div>`
       : CAT === "kutu" ? `<div class="m2 st">${hero()}${window.ET ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${boxBand()}${grid}${chips()}</div>`
-      : `<div class="m2 st">${hero()}${window.ET ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${boxBand()}${chips()}${filters(all)}${grid}${bar()}</div>`;   /* 12 Ara 2026 (kullanıcı: "günün fırsatı yukarılarda olsun, en altta değil") */
+      : `<div class="m2 st">${hero()}${window.ET ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${boxBand()}${chips()}${window.BC ? BC.row(CAT, SEL, false) : ""}${filters(all)}${grid}${bar()}</div>`;   /* 12 Ara 2026 (kullanıcı: "günün fırsatı yukarılarda olsun, en altta değil") */
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
@@ -236,6 +243,8 @@
   function incele(it){
     const wearable = it.cat === "ayakkabi" || PCS.includes(it.cat), acc = pvAcc(), fx = it.fx && E.KIT[it.fx] ? it.fx : null;
     if(wearable){ if(it.cat === "ayakkabi") acc.ayakkabi = {...(acc.ayakkabi || {}), on:it.key >= 0, m:Math.max(0, it.key)}; else if(!it.plain) acc[it.cat] = {...(acc[it.cat] || {}), on:true, c:it.key, m:0, tc:E.KIT[it.fx].a}; }
+    const tat = it.cat === "dovme";   // 13 Ara 2026: dövme incelemesi ayakta duran oyuncunun üstünde, kol ve bacak yerinde
+    if(tat) acc.dovme = {...(acc.dovme || {}), on:true, k:it.key, yer:(S.acc.dovme && S.acc.dovme.yer) === "bacak" ? "bacak" : "kol"};
     SH = {it, acc};
     const live = (it.cat === "ayakkabi" && it.key >= 0 && SHOES[it.key].fx && it.gem) || (PCS.includes(it.cat) && !it.plain);
     const big = live ? `<canvas data-m2art="1" width="520" height="300"></canvas>` : `<span class="m2-th big">${thumb(it, 120)}</span>`;
@@ -248,6 +257,7 @@
     showSheet(`<div class="m2-sh" style="--c:${it.R.c}"><div class="m2-big">${it.R.nm ? `<em>${it.R.nm}</em>` : ""}${big}</div>
       <div><div class="m2-h">${up(it.nm)}</div><div class="m2-p">${it.ds || ""}</div></div>
       ${wearable ? `<div><div class="m2-lab">${T("ÜSTÜNDE NASIL DURUYOR", "HOW IT LOOKS ON YOU")}</div><div class="m2-on">${[T("DURUŞ", "STANDING"), T("KOŞU", "RUNNING"), T("HAVADA", "IN THE AIR")].map((t, i) => `<div><canvas data-m2p="${i}" width="220" height="250"></canvas><small>${t}</small></div>`).join("")}</div></div>` : ""}
+      ${tat ? `<div><div class="m2-lab">${T("ÜSTÜNDE NASIL DURUYOR", "HOW IT LOOKS ON YOU")}</div><div class="m2-on dv">${[["kol", T("KOL", "ARM")], ["bacak", T("BACAK", "LEG")]].map(([y, t]) => `<div class="${acc.dovme.yer === y ? "on" : ""}"><canvas data-m2dv="${y}" width="220" height="300"></canvas><small>${t}${acc.dovme.yer === y ? " · " + T("seçili", "selected") : ""}</small></div>`).join("")}</div></div>` : ""}
       ${setRow}${facts}
       <div class="m2-act"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button><span id="m2sa"></span></div></div>`,
       [{t:T("KAPAT", "CLOSE"), cls:"ghost", f:() => { SH = null; }}], {cls:"dolap m2-sheet", top:`<span class="tag yellow">${T("İNCELE", "DETAILS")}</span>`, onShow: box => {
@@ -402,6 +412,7 @@
   .m2-bar.v2 .m2-b.x{background:#4a5384!important;box-shadow:none!important;color:#dfe6ff!important}
   .m2.dl .m2-bar.v2 .m2-b.o{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 2px #5f73e0!important} .m2.dl .m2-bar.v2 .m2-b.buy{background:linear-gradient(180deg,#48e08d,#1fa863)!important;box-shadow:0 4px 0 #107a45!important}
   .m2-lab{margin:12px 0 6px;font:800 10.5px/1 var(--ui);letter-spacing:.8px;color:#8f9ad0}
+  .m2-lab.m2-sec{margin:12px 0 0;color:#c3ccf5} .m2-cats2{justify-content:flex-start}
   .m2-kom{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .m2-kc{position:relative;padding:6px;border-radius:12px;background:#141a52;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;font:800 10.5px/1.2 var(--ui);color:#fff;cursor:pointer}
   .m2-kc canvas{width:100%;aspect-ratio:1/1.2;border-radius:9px;display:block;margin-bottom:4px} .m2-kc b{display:block} .m2-kc span{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:7px;background:#3558ff;font-size:10px}
@@ -415,6 +426,7 @@
   .m2-h{font:800 italic 23px/1 var(--display,var(--ui));letter-spacing:.6px} .m2-p{margin-top:3px;font:600 12px/1.3 var(--ui);color:#c3ccf5}
   .m2-sh .m2-lab{margin:0 0 5px}
   .m2-on{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .m2-on div{position:relative} .m2-on canvas{width:100%;aspect-ratio:220/250;border-radius:12px;display:block}
+  .m2-on.dv{grid-template-columns:1fr 1fr} .m2-on.dv canvas{aspect-ratio:220/300} .m2-on.dv div.on canvas{box-shadow:0 0 0 2px #ffc83d}
   .m2-on small{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:800 9.5px/1 var(--ui);color:#fff;text-shadow:0 1px 2px #000}
   .m2-set{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .m2-set button{padding:5px 2px;border:0;border-radius:11px;background:#0f1444;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;color:#fff;font:800 10px/1.25 var(--ui)}

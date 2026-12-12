@@ -169,8 +169,16 @@
   /* mağaza sekme ikonları (120×90): yumuşak geçişli, parlamalı */
   const TB = {
     perf: () => lg("a", "#fff6a8,#ffc21a,#ff7a00") + e(60, 46, 30, 30, "#ffb020", `opacity=".45" ${BL}`) + p("M70 4 L28 50 H54 L44 86 L92 38 H66Z", U("a")) + p("M66 12 L40 44 H52Z", "#fff", 'opacity=".55"') + tw(26, 22, 8, 0, "#fff") + tw(94, 66, 7, 1, "#fff"),
-    acc: () => lg("a", "#ffffff,#dfe6ff") + lg("s", "#ff6a5a,#d8262a") + e(60, 46, 34, 22, "#ff6a5a", `opacity=".4" ${BL}`) + p("M16 64 V28 Q17 20 25 20 H42 L47 38 Q64 46 88 51 Q106 54 107 64Z", U("s")) + p("M11 64 H108 Q112 78 102 78 H18 Q8 78 11 64Z", U("a")) + p("M88 51 Q106 54 107 64 H84Z", "#fff", 'opacity=".85"')
-      + ln("M50 41 l-6 7 M60 46 l-6 7 M70 49 l-6 7", "#fff", 3.4) + c(31, 36, 5.5, "#fff") + p("M20 28 Q21 23 26 23 H40 L42 30 H20Z", "#fff", 'opacity=".3"'),
+    /* 13 Ara 2026 (kullanıcı: "mağazada yukarıdaki mağaza ve dolabım emojileri değişsin"): Mağaza = yıldızlı alışveriş çantası, Dolabım = askılı forma dolabı */
+    acc: () => lg("a", "#ffb04a,#ff7a1a,#d94f06") + lg("s", "#fff6a8,#ffc21a") + e(60, 50, 34, 26, "#ff8a1f", `opacity=".42" ${BL}`)
+      + `<path d="M44 34 V24 Q44 8 60 8 Q76 8 76 24 V34" fill="none" stroke="#0a1038" stroke-width="9" stroke-linecap="round"/><path d="M44 34 V24 Q44 8 60 8 Q76 8 76 24 V34" fill="none" stroke="#ffe9c4" stroke-width="4.5" stroke-linecap="round"/>`
+      + p("M24 30 H96 L104 80 Q105 86 98 86 H22 Q15 86 16 80Z", "#0a1038") + p("M27.5 34 H92.5 L99.6 79 Q100 82 97 82 H23 Q20 82 20.4 79Z", U("a")) + p("M27.5 34 H46 L38 82 H23 Q20 82 20.4 79Z", "#fff", 'opacity=".22"')
+      + c(44, 35, 4, "#0a1038") + c(76, 35, 4, "#0a1038") + p("M60 43 l5 10.4 11.4 1.5 -8.3 7.9 2.1 11.3 -10.2 -5.5 -10.2 5.5 2.1 -11.3 -8.3 -7.9 11.4 -1.5z", U("s"), 'stroke="#0a1038" stroke-width="2.4" stroke-linejoin="round"') + tw(98, 20, 7, .4, "#fff") + tw(20, 18, 6, 1, "#fff"),
+    dolap: () => lg("a", "#7fb4ff,#2f6bff,#1a3fb8") + lg("s", "#ffb04a,#f07a12") + e(60, 48, 34, 28, "#2f6bff", `opacity=".42" ${BL}`)
+      + r(20, 4, 80, 82, 9, "#0a1038") + r(24, 8, 72, 74, 6, U("a")) + r(28, 12, 64, 66, 4, "#0d1648") + r(24, 8, 22, 74, 6, "#fff", 'opacity=".12"')
+      + `<path d="M34 20 H86" stroke="#c9d6ff" stroke-width="3.4" stroke-linecap="round"/><path d="M60 20 v-1 q0 -5 4 -5" fill="none" stroke="#c9d6ff" stroke-width="2.6" stroke-linecap="round"/>`
+      + p("M44 24 L52 22 Q60 30 68 22 L76 24 L84 34 L76 40 V70 H44 V40 L36 34Z", "#0a1038") + p("M46.5 27 L51.5 25.6 Q60 33.6 68.5 25.6 L73.5 27 L80 34 L73.4 38 V67.4 H46.6 V38 L40 34Z", U("s")) + p("M46.5 27 L51.5 25.6 Q55 29 58 30.4 L50 67.4 H46.6 V38 L40 34Z", "#fff", 'opacity=".28"')
+      + `<text x="60" y="58" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="20" fill="#fff" stroke="#0a1038" stroke-width="1.2">7</text>` + r(32, 86, 10, 4, 1.5, "#0a1038") + r(78, 86, 10, 4, 1.5, "#0a1038") + tw(98, 14, 6, .7, "#fff"),
     kendine: () => lg("a", "#fff8c4,#ffc83d,#e08a00") + e(60, 44, 36, 24, "#ffc83d", `opacity=".45" ${BL}`) + p("M14 66 L22 26 L42 46 L60 14 L78 46 L98 26 L106 66Z", U("a")) + r(14, 64, 92, 14, 5, U("a")) + p("M22 26 L42 46 L36 66 H14Z", "#fff", 'opacity=".3"') + c(60, 15, 6.5, "#ff4d6a") + c(22, 27, 5.5, "#7df0ff") + c(98, 27, 5.5, "#7df0ff")
       + c(60, 71, 3.6, "#ff4d6a") + c(38, 71, 3, "#7df0ff") + c(82, 71, 3, "#7df0ff") + tw(60, 40, 9, .3, "#fff"),
     family: () => lg("a", "#ff9aae,#ff3d62,#c2103a") + e(60, 48, 34, 26, "#ff3d62", `opacity=".45" ${BL}`) + p("M60 82 L22 44 Q8 20 32 12 Q50 8 60 30 Q70 8 88 12 Q112 20 98 44Z", U("a")) + `<path d="M28 34 Q27 20 42 19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>` + tw(92, 62, 7, .5, "#fff"),
@@ -191,6 +199,9 @@
       + p("M48 56 V40 q0 -3 3 -3 q3 0 3 3 V32 q0 -3 3 -3 q3 0 3 3 v-2 q0 -3 3 -3 q3 0 3 3 v6 q0 -3 3 -3 q3 0 3 3 V54 Q72 66 60 66 Q52 66 48 56Z", "#fff") + `<g>${at("translate", "0 0;-6 4;0 0", 1.1)}${ball(100, 22, 8)}</g>` + tw(18, 26, 7, .3, "#fff"),
     hiz: () => lg("a", "#7dffb8,#12c46e,#0a7a44") + lg("w", "#ffffff,#dfe6ff") + fl("#2ee59d") + [[8, 30, 26], [2, 44, 34], [12, 58, 22]].map(([x, y, w], i) => `<rect x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="#7dffb8">${an("opacity", ".15;.9;.15", .9, i*.2)}${an("x", `${x + 10};${x - 6}`, .9, i*.2)}</rect>`).join("")
       + `<g>${at("translate", "0 0;3 -2;0 0", .6)}${p("M34 62 V30 Q35 23 42 23 H56 L60 38 Q74 45 94 49 Q110 52 110 62Z", U("a"))}${p("M30 62 H111 Q115 74 106 74 H36 Q27 74 30 62Z", U("w"))}${ln("M62 41 l-5 6 M71 45 l-5 6 M80 48 l-5 6", "#fff", 3)}${p("M52 28 L44 44 H52 L48 58 L62 40 H54Z", "#fff3b0")}</g>` + tw(100, 20, 7, .4, "#fff"),
+    /* 13 Ara 2026: Sıçrama çalışması: yukarı oklar, topa uzanan el, havadaki top */
+    zip: () => BLG + lg("a", "#ffc2f0,#ff5ac8,#b0207e") + fl("#ff5ac8") + [0, 1, 2].map(i => `<path d="M38 ${74 - i*17} L60 ${58 - i*17} L82 ${74 - i*17}" fill="none" stroke="${U("a")}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="${1 - i*.25}">${an("opacity", `${1 - i*.25};${.35 + i*.2};${1 - i*.25}`, 1.2)}</path>`).join("")
+      + `<g>${at("translate", "0 0;0 -5;0 0", 1.2)}${ball(60, 10, 9)}</g>`,
     free: () => BLG + lg("ct", "#ff9a4a,#d85a12") + fl("#ff8a1f") + p("M10 78 L28 46 H92 L110 78Z", U("ct")) + ln("M60 46 V78 M36 78 Q40 60 60 60 Q80 60 84 78", "#fff", 2, 'opacity=".8"') + hoop(60, 26) + `<g>${at("translate", "0 0;0 -14;0 0", .8)}${ball(28, 62, 9)}</g>` + `<g>${at("translate", "0 0;0 -10;0 0", .8, .3)}${ball(94, 64, 8)}</g>` + tw(18, 18, 7, 0, "#fff") + tw(104, 22, 6, .8, "#fff"),
     rest: () => lg("a", "#fff6c4,#ffd76a") + lg("bd", "#7b8cff,#3a48c8") + fl("#7b8cff") + c(88, 24, 15, U("a")) + c(95, 19, 13, "#141c48") + r(14, 52, 92, 20, 6, U("bd")) + r(14, 44, 12, 34, 4, "#2a3590") + r(100, 56, 8, 22, 3, "#2a3590") + r(28, 44, 26, 12, 6, "#fff") + p("M52 52 H104 V66 H40Z", "#9fb0ff")
       + [[58, 30, 9, 0], [68, 20, 12, .5], [80, 8, 15, 1]].map(([x, y, s, b]) => `<text x="${x}" y="${y}" font-family="Arial" font-weight="900" font-size="${s}" fill="#d6dcff" opacity="0">Z${an("opacity", "0;1;0", 2.4, b)}</text>`).join("") + tw(24, 20, 6, .2, "#fff") + tw(44, 12, 4, 1.1, "#fff"),
@@ -303,7 +314,7 @@
   .at-h{flex:1;min-width:0}
   .at-h h3{margin:0;font-family:var(--display);font-style:italic;font-weight:800;font-size:25px;letter-spacing:.6px;line-height:1}
   .at-h p{margin:4px 0 0;font-size:12.5px;line-height:1.3;color:#c6d0fa;font-weight:600} .at-h p b{color:#ffe08a}
-  .at-days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+  .at-days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:12px}
   .at-day{position:relative;border-radius:12px;padding:6px 4px 5px;text-align:center;background:rgba(6,10,36,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);font-weight:800;font-size:10.5px;letter-spacing:.6px;color:#8f9bd6;line-height:1.15}
   .at-day b{display:block;font-size:17px;line-height:1.1;color:#fff}
   .at-day.done{background:linear-gradient(180deg,#2ee59d,#0f9f63);color:#06321f;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 3px 0 #06603a} .at-day.done b{color:#06321f}
@@ -489,7 +500,7 @@
   }
 
   /* ---------- 7) ANTRENMAN ---------- */
-  const SKC = {sut:"#ff7a1a", ucluk:"#e0a000", savunma:"#2b8fe0", hiz:"#12b86a"};
+  const SKC = {sut:"#ff7a1a", ucluk:"#e0a000", savunma:"#2b8fe0", hiz:"#12b86a", zip:"#e0389e"};
   /* 12 Ara 2026 (kullanıcı: "antrenman sekmesi de köşeli beyaz retro haline dönsün"): köşeli görünümde oyunun kendi Antrenman düzeni kalır;
      yalnızca kartlardaki simgelerin yerine yeni çizimler gelir. */
   function paintTrainRt(){
@@ -507,7 +518,8 @@
       return {a, val:b.dataset[a], dis:b.disabled, t:(b.querySelector("b") || {}).textContent || "", s:(b.querySelector("small") || {}).innerHTML || "", n:n ? n.textContent : "", ic:ic ? ic.innerHTML.replace(/<i>.*?<\/i>/, "") : ""}; }).filter(x => x.a);
     if(!sk.length) return;
     const en = Math.round(S.energy), used = S.dayUsed || 0, C = 2*Math.PI*36, ecol = en < 35 ? "#ff4d6a" : en < 60 ? "#ffc83d" : "#2ee59d", cost = typeof drillE === "function" ? drillE() : 20;
-    const days = [0, 1, 2].map(i => { const done = i < used, ad = i === 2 && !done && typeof adsOn === "function" && adsOn() && !S.adDay && !(typeof noAds === "function" && noAds()), now = i === used && !ad;
+    /* 13 Ara 2026: haftada 3 ücretsiz gün, reklamla 4. gün */ const TF = typeof TRAIN_FREE !== "undefined" ? TRAIN_FREE : 2;
+    const days = Array.from({length:(typeof dayN === "function" ? dayN() : 3)}, (_, i) => i).map(i => { const done = i < used, ad = i === TF && !done && typeof adsOn === "function" && adsOn() && !S.adDay && !(typeof noAds === "function" && noAds()), now = i === used && !ad;
       return `<div class="at-day ${done ? "done" : ad ? "ad" : now ? "now" : ""}">${T("GÜN", "DAY")} ${i + 1}<b>${done ? "✓" : ad ? "📺" : now ? T("SIRADA", "NEXT") : "·"}</b></div>`; }).join("");
     const cards = sk.map(({k, dis}) => { const lv = Math.floor(S.skills[k]), m = trainMult(k), g = fmt1(trainGain(k, 1));
       return `<button class="at-card ${RETRO ? "pn white" : ""}" data-train="${k}" style="--c:${SKC[k] || "#5a8cff"}" ${dis ? "disabled" : ""}><div class="at-st"><img src="${tr(k)}" alt=""><span class="at-lv">${lv}</span>${m > 1 ? `<span class="at-mul">+%${Math.round((m - 1)*100)}</span>` : ""}</div>
