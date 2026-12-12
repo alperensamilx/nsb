@@ -105,7 +105,7 @@
   function cell(it){
     const sel = SEL && SEL.cat === it.cat && String(SEL.key) === String(it.key), tr = TRY[it.cat] != null && String(TRY[it.cat]) === String(it.key);
     const tag = it.worn ? `<small class="w">${it.multi ? T("AÇIK", "ON") : T("ÜSTÜNDE", "WEARING")}</small>` : it.own ? `<small class="ok">${it.multi ? T("KAPALI", "OFF") : T("SENDE", "OWNED")}</small>` : it.lock ? `<small class="lk">🔒 ${it.lock}</small>` : `<small>${priceTx(it)}</small>`;
-    return `<button class="m2-it ${sel ? "sel" : ""} ${it.lock ? "lock" : ""}" style="--c:${it.R.c}" data-m2it="${it.key}">${it.R.nm ? `<i>${it.R.nm}</i>` : ""}${tr ? `<u>${T("DENE", "TRY")}</u>` : ""}<span class="m2-th">${thumb(it, 46)}</span><b>${it.nm}</b>${tag}</button>`;
+    return `<button class="m2-it ${sel ? "sel" : ""} ${it.lock ? "m2-lk" : ""}" style="--c:${it.R.c}" data-m2it="${it.key}">${it.R.nm ? `<i>${it.R.nm}</i>` : ""}${tr ? `<u>${T("DENE", "TRY")}</u>` : ""}<span class="m2-th">${thumb(it, 46)}</span><b>${it.nm}</b>${tag}</button>`;
   }
   function kombin(){
     const K = S.kombin || [];
@@ -301,7 +301,7 @@
   .m2-fil button.on{background:var(--c,#fff);color:#141b3c}
   .m2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px}
   .m2-it{position:relative;padding:14px 3px 6px;border-radius:13px;text-align:center;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#151b55),#0f1444);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,#1b2550)}
-  .m2-it.sel{box-shadow:inset 0 0 0 3px #19e0ff,0 0 14px rgba(25,224,255,.5)} .m2-it.lock{opacity:.62}
+  .m2-it.sel{box-shadow:inset 0 0 0 3px #19e0ff,0 0 14px rgba(25,224,255,.5)} .m2-it.m2-lk{opacity:.62}
   .m2-th{display:block} .m2-it .m2-th{height:50px;display:grid;place-items:center}
   .m2-th img.th{width:100%;height:50px;object-fit:contain;display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))} .m2-it .m2-th canvas,.m2-it .m2-th svg{width:46px!important;height:46px!important;border-radius:9px}
   .m2-it>i{position:absolute;left:6px;top:5px;font:800 8px/1 var(--ui);font-style:normal;letter-spacing:.4px;color:var(--c)}
