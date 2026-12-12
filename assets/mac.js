@@ -154,5 +154,12 @@
   #banner.show{transform:scale(1) rotate(-3deg)}
   </style>`);
 
+  /* 12 Ara 2026 (kullanıcı: "hamleye geç'i kaldırınca ... aşağısı boş kalmış"): hız düğmesi satırı doldurur, üç hız yan yana */
+  document.head.insertAdjacentHTML("beforeend", `<style id="mcSeg">
+  #lvSpeed.seg{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 8px 0 14px}
+  #lvSpeed.seg small{margin-right:auto;font:800 12px/1 var(--ui);font-style:normal;letter-spacing:1.2px;opacity:.7}
+  #lvSpeed.seg i{font-style:italic;min-width:46px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08);font-size:16px;opacity:.7}
+  #lvSpeed.seg i.on{background:#ff8a1a;color:#fff;opacity:1;box-shadow:0 2px 0 #b3560a}
+  </style>`);
   window.MC = { v: 1, old: OLD };
 })();

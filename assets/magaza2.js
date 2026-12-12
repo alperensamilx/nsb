@@ -91,18 +91,27 @@
     if(PCS.includes(cat)){ const a = acc[cat]; if(!a || !a.on) return `<img class="th off" src="${AZ.ord(cat)}" alt="">`; return `<img class="th" src="${isKit(a) ? E.pThumb(cat, a.c.slice(3)) : AZ.ord(cat)}" alt="">`; }
     if(cat === "top") return ballSvg(BALLS[TRY.top != null ? TRY.top : (S.balls.on || 0)] || BALLS[0], 30);
     const on = SMAC.LIST.filter(x => dk().own.includes(x.k) && !dk().off.includes(x.k)); return window.SMAC ? SMAC.thumb(TRY.smac || (on[on.length - 1] || SMAC.LIST[0]).k, 30) : ""; };
+  /* 12 Ara 2026 (kullanıcı: "mağaza çok karışık geliyor ... tarz ve dolabım da birbirine çok yakın, farklı olsunlar, mağazayı tekrar yapalım, UI/UX yeniden tasarlayalım"):
+     MAĞAZA = vitrin: üstte ince deneme şeridi (küçük oyuncu, tek satır bilgi, iki düğme), altında simgeli kategori sırası ve ürünler.
+     DOLABIM = soyunma odası: büyük oyuncu ve altı yuva (yuvalar kategori seçer), yalnızca sahip olunanlar, kombinler ve koleksiyon. Renkleri de ayrı. */
   function hero(){
     const f0 = fansOf(S.acc), f1 = fansOf(pvAcc()), tr = trying();
-    return `<section class="m2-hero"><div class="m2-pv" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas>${tr ? `<em>${T("DENİYORSUN", "TRYING ON")}</em>` : `<em class="ok">${T("ÜSTÜNDE", "WEARING")}</em>`}<u>⟳</u><s>${[T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE]}</s></div>
-      <div class="m2-slots">${CATS.slice(0, 6).map(([k, nm]) => `<button class="m2-slot ${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}">${slotTh(k)}<small>${nm()}</small></button>`).join("")}
-        <div class="m2-fan"><span>${T("Tarz bonusu", "Style bonus")}</span><b>+%${f1} ${T("taraftar", "fans")}${tr && f1 !== f0 ? `<i>${f1 > f0 ? "▲" : "▼"}</i>` : ""}</b></div>
-        <div class="m2-btns"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button>${tr ? `<button class="m2-b d" data-m2="reset">${T("SIFIRLA", "RESET")}</button>` : dolap() ? `<button class="m2-b d" data-m2="ksave">${T("KOMBİN KAYDET", "SAVE OUTFIT")}</button>` : `<button class="m2-b d" data-m2="godolap">${T("DOLABIM", "MY LOCKER")}</button>`}</div>
+    const pose = [T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE];
+    if(!dolap()) return `<section class="m2-st ${tr ? "try" : ""}"><div class="m2-pv sm" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><u>⟳</u></div>
+      <div class="m2-stx"><b>${tr ? T("DENİYORSUN", "TRYING ON") : T("MAĞAZA", "SHOP")}</b><small>${tr ? T(`Tarz bonusu <i>+%${f1} taraftar</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`, `Style bonus <i>+${f1}% fans</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`) : T("Bir ürüne dokun, almadan üstünde dene.", "Tap an item to try it on before you buy.")}</small>
+        <div class="m2-btns"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button>${tr ? `<button class="m2-b d" data-m2="reset">${T("SIFIRLA", "RESET")}</button>` : `<button class="m2-b d" data-m2="godolap">${T("DOLABIM", "MY LOCKER")} ›</button>`}</div></div></section>`;
+    return `<section class="m2-hero"><div class="m2-pv" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><em class="ok">${T("ÜSTÜNDE", "WEARING")}</em><u>⟳</u><s>${pose}</s></div>
+      <div class="m2-slots">${CATS.slice(0, 6).map(([k, nm]) => `<button class="m2-slot ${CAT === k ? "on" : ""}" data-m2cat="${k}">${slotTh(k)}<small>${nm()}</small></button>`).join("")}
+        <div class="m2-fan"><span>${T("Tarz bonusu", "Style bonus")}</span><b>+%${f1} ${T("taraftar", "fans")}</b></div>
+        <div class="m2-btns"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button><button class="m2-b d" data-m2="ksave">${T("KOMBİN KAYDET", "SAVE OUTFIT")}</button></div>
       </div></section>`;
   }
+  const CAT_IC = {dovme:"🖋️", kutu:"🎁"};
   function chips(){
-    const l = dolap() ? CATS.slice(0, 7) : CATS;
-    return `<div class="m2-chips">${l.map(([k, nm]) => { const a = k === "kutu" ? [] : items(k), n = k === "kutu" ? 3 : dolap() ? a.filter(x => x.own).length : a.length;
-      return `<button class="${CAT === k ? "on" : ""}" data-m2cat="${k}">${nm()} <i>${n}</i></button>`; }).join("")}</div>`;
+    if(dolap()){ const own = items(CAT).filter(x => x.own).length, nm = (CATS.find(c => c[0] === CAT) || CATS[0])[1]();
+      return `<div class="m2-dh"><b>${up(nm)}</b><i>${own}</i><button class="${CAT === "dovme" ? "on" : ""}" data-m2cat="dovme">${T("Dövmelerim", "My tattoos")}</button><button data-stab="acc">＋ ${T("Mağazadan al", "Get more")}</button></div>`; }
+    return `<div class="m2-cats">${CATS.map(([k, nm]) => { const n = k === "kutu" ? 3 : items(k).length;
+      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; }).join("")}</div>`;
   }
   function filters(list){
     if(dolap() || CAT === "top" || CAT === "smac" || CAT === "dovme" || CAT === "kutu") return "";
@@ -138,12 +147,13 @@
     else if(FIL === "own") list = list.filter(x => x.own); else if(FIL !== "all" && !(CAT === "top" || CAT === "smac" || CAT === "dovme")) list = list.filter(x => String(x.R.t) === FIL);
     const all = CAT === "kutu" ? [] : items(CAT);
     const grid = CAT === "kutu" ? `<div id="m2box"></div>`
-      : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Tarz</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Style</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
-    return `<div class="m2">${hero()}${!dolap() && window.ET ? ET.dealsHtml() : ""}${chips()}${filters(all)}${grid}${dolap() ? (window.ET ? ET.kolBtn() : "") + kombin() : ""}${bar()}</div>`;
+      : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Mağaza</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Shop</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
+    return dolap() ? `<div class="m2 dl">${hero()}${chips()}${grid}${kombin()}${window.ET ? ET.kolBtn() : ""}${bar()}</div>`
+      : `<div class="m2 st">${hero()}${chips()}${filters(all)}${grid}${window.ET && !SEL ? `<div class="m2-deal">${ET.dealsHtml()}</div>` : ""}${bar()}</div>`;
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
-    const st = v.querySelector(".stabs"); if(st){ st.classList.remove("mz-t3"); st.classList.add("m2-t4"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.ord("corap"); i.dataset.m2 = 1; i.classList.add("mz-tab"); } } }
+    const st = v.querySelector(".stabs"); if(st){ st.classList.add("mz-t3"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.ord("corap"); i.dataset.m2 = 1; i.classList.add("mz-tab"); } } }
     const bx = v.querySelector(".cz-panel"), slot = v.querySelector("#m2box");
     if(bx){ if(slot) slot.appendChild(bx); else if(v.querySelector(".m2")) bx.remove(); }
     v.querySelectorAll("canvas[data-m2kc]").forEach(c => { const k = (S.kombin || [])[+c.dataset.m2kc]; if(k) person(c, komAcc(k)); });
@@ -308,6 +318,31 @@
   .m2-b.g{background:#2fbf71!important;box-shadow:0 3px 0 #17804a!important} .m2-b.g.arm{background:#ffc83d!important;color:#3a2600!important;box-shadow:0 3px 0 #a87400!important}
   .m2-b.d{background:#1a2260!important;box-shadow:inset 0 0 0 2px #3b4ab0!important} .m2-b.x{background:#5a648f!important;box-shadow:none!important} .m2-b.l{background:#e6eaff!important;color:#141b3c!important;box-shadow:none!important}
   .m2-b img{width:13px;height:13px}
+  /* mağaza: ince deneme şeridi + simgeli kategoriler */
+  .m2-st{position:sticky;top:64px;z-index:5;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;padding:7px 9px 7px 7px;border-radius:16px;background:linear-gradient(160deg,#232c7c,#141a52);box-shadow:inset 0 0 0 2px #3b4ab0,0 4px 0 #070b26,0 10px 16px rgba(4,8,30,.7)}
+  .m2-st.try{box-shadow:inset 0 0 0 2px #19e0ff,0 4px 0 #070b26,0 10px 16px rgba(4,8,30,.7)}
+  .m2-pv.sm canvas{width:72px;height:96px;border-radius:11px} .m2-pv.sm u{width:20px;height:20px;right:3px;bottom:3px;font-size:11px}
+  .m2-stx{min-width:0} .m2-stx>b{display:block;font:800 italic 19px/1 var(--display,var(--ui));letter-spacing:.8px} .m2-st.try .m2-stx>b{color:#19e0ff}
+  .m2-stx>small{display:block;margin:4px 0 8px;font:700 11.5px/1.25 var(--ui);color:#c3ccf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-stx>small i{font-style:normal;color:#ffc83d;font-weight:800}
+  .m2-cats{display:flex;gap:6px;margin:11px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} .m2-cats::-webkit-scrollbar{display:none}
+  .m2-cats button{position:relative;flex:none;width:66px;padding:6px 2px 6px;border-radius:13px;background:#141a52;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center}
+  .m2-cats button.on{background:#fff;box-shadow:0 3px 0 #9aa6d6} .m2-cats button.on b{color:#141b3c}
+  .m2-cats button.try::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#19e0ff;box-shadow:0 0 6px #19e0ff}
+  .m2-cats span{display:grid;place-items:center;height:34px} .m2-cats span img.th,.m2-cats span canvas,.m2-cats span svg{width:44px!important;height:32px!important;object-fit:contain;display:block} .m2-cats span img.off{opacity:.45;filter:grayscale(1)} .m2-cats span em{font-style:normal;font-size:24px;line-height:1}
+  .m2-cats b{display:block;margin-top:3px;font:800 10.5px/1 var(--ui);color:#dfe6ff;white-space:nowrap} .m2-cats i{position:absolute;left:5px;top:4px;font:800 8.5px/1 var(--ui);font-style:normal;color:#8f9ad0} .m2-cats button.on i{color:#5a648f}
+  .m2-deal{margin-top:14px}
+  /* dolabım: soyunma odası (sıcak ahşap tonları) */
+  .m2.dl .m2-hero{background:linear-gradient(160deg,#6a4322,#2c1a0c);box-shadow:inset 0 0 0 2px #d39a55,0 5px 0 #140b04,0 12px 18px rgba(10,5,0,.7)}
+  .m2.dl .m2-hero::before{content:"";position:absolute;inset:0;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 26px);pointer-events:none}
+  .m2.dl .m2-hero>*{position:relative}
+  .m2.dl .m2-slot{background:#2a180b;box-shadow:inset 0 0 0 2px #7a5230} .m2.dl .m2-slot.on{background:#4a2c12;box-shadow:inset 0 0 0 2px #ffc83d} .m2.dl .m2-slot small{color:#f1d9b8}
+  .m2.dl .m2-fan{background:#2a180b;color:#f1d9b8}
+  .m2.dl .m2-hero .m2-btns{grid-template-columns:1fr 1fr} .m2.dl .m2-hero .m2-b{font-size:9.5px;padding:9px 2px;white-space:nowrap;letter-spacing:0}
+  .m2.dl .m2-b{background:#d9822b!important;box-shadow:0 3px 0 #8a4d12!important} .m2.dl .m2-b.d{background:#2a180b!important;box-shadow:inset 0 0 0 2px #d39a55!important}
+  .m2.dl .m2-bar .m2-b{background:#3558ff!important;box-shadow:0 3px 0 #1b2f9e!important} .m2.dl .m2-bar .m2-b.l{background:#e6eaff!important;box-shadow:none!important} .m2.dl .m2-bar .m2-b.x{background:#5a648f!important;box-shadow:none!important}
+  .m2-dh{display:flex;align-items:center;gap:7px;margin:14px 0 8px} .m2-dh b{font:800 italic 17px/1 var(--display,var(--ui));letter-spacing:.8px} .m2-dh i{font:800 11px/1 var(--ui);font-style:normal;padding:3px 7px;border-radius:8px;background:#d9822b;color:#fff;margin-right:auto}
+  .m2-dh button{padding:7px 9px;border-radius:9px;background:#1a2260;box-shadow:inset 0 0 0 1.5px #3b4ab0;font:800 10.5px/1 var(--ui);color:#dfe6ff} .m2-dh button.on{background:#fff;color:#141b3c;box-shadow:none}
+  .m2.dl .m2-grid{grid-template-columns:repeat(4,1fr)} .m2.dl .m2-it{padding:13px 2px 5px} .m2.dl .m2-it b{font-size:10.5px} .m2.dl .m2-it small{font-size:9px;padding:3px 5px}
   .m2-chips{display:flex;gap:6px;margin:10px -14px 0;padding:0 14px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} .m2-chips::-webkit-scrollbar{display:none}
   .m2-chips button{flex:none;padding:8px 11px;border-radius:999px;background:#1a2260;font:800 12px/1 var(--ui);color:#c3ccf5;box-shadow:inset 0 0 0 2px #2c3a8a}
   .m2-chips button.on{background:#fff;color:#141b3c;box-shadow:none} .m2-chips i{font-style:normal;font-size:10px;opacity:.65}

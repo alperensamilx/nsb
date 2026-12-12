@@ -8881,7 +8881,7 @@ function liveLoop(now){
 }
 const at = (t, f) => M.pend.push({t, f});   // anlatım hızına göre ölçeklenen gecikme
 // 10 Ara 2026: 1× yavaşlatması kullanıcı isteğiyle geri alındı; 1× eskisi gibi tam hızda
-const liveMul = () => M.ff ? 12 : M.speed;
+const liveMul = () => M.ff ? 12 : M.speed*1.4;
 function liveTick(dt){
   const d = dt * liveMul();
   courtTick(d);
@@ -9099,8 +9099,8 @@ function updMe(){
 }
 function renderCtrl(){
   if(!M || !M.ev) return;
-  $("lvSpeed").textContent = M.speed + "×";
   const more = M.ev.slice(M.ei).some(e=>e.k === "me"), b = $("lvSkip");
+  { const sp = $("lvSpeed"); sp.classList.toggle("seg", more); sp.innerHTML = more ? `<small>${Lg("HIZ","SPEED")}</small>` + [1, 2, 4].map(v => `<i class="${M.speed === v ? "on" : ""}">${v}×</i>`).join("") : M.speed + "×"; }
   b.disabled = M.ff || M.hold;
   b.style.display = more ? "none" : "";   /* HAMLE_GEC_YOK */
   b.innerHTML = M.ff ? gic("fastForward") + Lg("İLERİ SARILIYOR…","FAST-FORWARDING…") : gic("next") + (more ? Lg("HAMLEYE GEÇ","SKIP TO MY MOVE") : Lg("MAÇ SONUNA GEÇ","SKIP TO THE END"));
@@ -11107,25 +11107,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=50"></script>
-<script src="assets/saha.js?v=50"></script>
-<script src="assets/mac.js?v=50"></script>
-<script src="assets/hediye.js?v=50"></script>
-<script src="assets/elmas_ayakkabi.js?v=50"></script>
-<script src="assets/magaza.js?v=50"></script>
-<script src="assets/yasam.js?v=50"></script>
-<script src="assets/arayuz.js?v=50"></script>
-<script src="assets/giris.js?v=50"></script>
-<script src="assets/kariyer.js?v=50"></script>
-<script src="assets/gece.js?v=50"></script>
-<script src="assets/top.js?v=50"></script>
-<script src="assets/smac.js?v=50"></script>
-<script src="assets/yenile.js?v=50"></script>
-<script src="assets/magaza2.js?v=50"></script>
-<script src="assets/etkinlik.js?v=50"></script>
-<script src="assets/mahalle33.js?v=50"></script>
-<script src="assets/zorluk.js?v=50"></script>
-<script src="assets/kadin.js?v=50"></script>
-<script src="assets/mini.js?v=50"></script>
+<script src="assets/oyuncu.js?v=51"></script>
+<script src="assets/saha.js?v=51"></script>
+<script src="assets/mac.js?v=51"></script>
+<script src="assets/hediye.js?v=51"></script>
+<script src="assets/elmas_ayakkabi.js?v=51"></script>
+<script src="assets/magaza.js?v=51"></script>
+<script src="assets/yasam.js?v=51"></script>
+<script src="assets/arayuz.js?v=51"></script>
+<script src="assets/giris.js?v=51"></script>
+<script src="assets/kariyer.js?v=51"></script>
+<script src="assets/gece.js?v=51"></script>
+<script src="assets/top.js?v=51"></script>
+<script src="assets/smac.js?v=51"></script>
+<script src="assets/yenile.js?v=51"></script>
+<script src="assets/magaza2.js?v=51"></script>
+<script src="assets/etkinlik.js?v=51"></script>
+<script src="assets/mahalle33.js?v=51"></script>
+<script src="assets/zorluk.js?v=51"></script>
+<script src="assets/kadin.js?v=51"></script>
+<script src="assets/mini.js?v=51"></script>
 </body>
 </html>

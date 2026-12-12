@@ -457,6 +457,9 @@
   .mz-need>i>u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ffb020,#ffd95e)}
   .mz-tg{display:inline-block;padding:1px 7px;border-radius:7px;background:#19b877;color:#fff;font:800 10.5px/1.4 var(--ui);letter-spacing:.4px;text-transform:uppercase;vertical-align:1px;margin-right:5px}
   /* İçecek Dolabı */
+  #mzPerf{margin-top:16px} #mzPerf > p:first-of-type{display:none}
+  .mz-ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px;font-family:var(--ui);color:#fff}
+  .mz-ph b{font:800 italic 20px/1 var(--display,var(--ui));letter-spacing:.8px} .mz-ph small{font:700 11.5px/1 var(--ui);color:#aeb8ee!important}
   .mz-cool{position:relative;margin-top:6px;padding:10px 9px 11px;border-radius:18px;overflow:hidden;font-family:var(--ui);
     background:radial-gradient(120% 70% at 50% 0,rgba(110,200,255,.30),rgba(110,200,255,0) 60%),linear-gradient(180deg,#16306e,#0d1a45 70%,#0a1338);
     box-shadow:inset 0 0 0 2px rgba(160,215,255,.38),inset 0 -8px 0 rgba(0,0,0,.22),0 6px 0 #070d28}
@@ -781,8 +784,8 @@
   /* 12 Ara 2026 (kullanıcı: "mağaza ve yaşamda neyin nerede olduğu ergonomik değil"; onaylanan yeni yerleşim): Mağaza üç sekme (Performans, Tarz, Elmas).
      Lüks → Yaşam › Varlıklar ve Evim; Sosyal → Yaşam › İlişkiler. Eski bağlantılar (SHOP_TAB = "kendine" / "family") Yaşam'a yönlenir. */
   function trimTabs(v){ const st = v.querySelector(".stabs"); if(!st) return;
-    st.querySelectorAll('[data-stab="kendine"], [data-stab="family"]').forEach(b => b.remove()); st.classList.add("mz-t3");
-    const a = st.querySelector('[data-stab="acc"]'); if(a){ const t = [...a.querySelectorAll("*")].find(x => !x.children.length && x.textContent.trim()); if(t) t.textContent = T("Tarz", "Style"); }
+    st.querySelectorAll('[data-stab="kendine"], [data-stab="family"], [data-stab="perf"]').forEach(b => b.remove()); st.classList.add("mz-t3");   // 12 Ara 2026 (kullanıcı: "performans sekmesini antrenmana alabilir miyiz"): Performans artık Antrenman ekranında
+    const a = st.querySelector('[data-stab="acc"]'); if(a){ const t = [...a.querySelectorAll("*")].find(x => !x.children.length && x.textContent.trim()); if(t) t.textContent = T("Mağaza", "Shop"); }
     const go = v.querySelector(".gs-go"); if(go) go.remove();
     v.querySelectorAll('.gs-row[data-g="balls"], .gs-row[data-g="drinks"], .gs-row[data-g="shoe"]').forEach(r => r.remove()); }
   /* 12 Ara 2026 (kullanıcı: "Elmas sekmesinde Reklamsız'ın altındaki emojileri değiştirelim"): emoji resimleri yerine oyunun çizim dilinde simgeler */
@@ -811,6 +814,8 @@
     const v = document.getElementById("vShop"); if(!v || !S) return;
     if(SHOP_TAB === "kendine" || SHOP_TAB === "family"){ const to = SHOP_TAB === "family" ? "ilis" : "var"; SHOP_TAB = "perf";
       if(window.YZ && YZ.seg){ YZ.seg(to); setTab("vLife"); renderShop(); return; } }
+    if(SHOP_TAB === "perf"){ SHOP_TAB = "acc"; setTab("vTrain"); try{ renderTrain(); }catch(_){} renderShop();
+      setTimeout(() => { const p = document.getElementById("mzPerf"); if(p) p.scrollIntoView({block:"start", behavior:"smooth"}); }, 80); return; }
     const tab = SHOP_TAB;
     if(tab === "gem"){ tabIcons(v); return; }
     const tabs = v.querySelector(".stabs"), go = v.querySelector(".gs-go");
@@ -821,15 +826,24 @@
     v.querySelectorAll("canvas[data-can]").forEach(c => canArt(c, c.dataset.can));
     const pv = document.getElementById("mzPv"); if(pv && typeof drawPreview === "function") drawPreview(pv, S.acc);
   }
+  /* 12 Ara 2026 (kullanıcı: "performans sekmesini mesela antrenmana alabilir miyiz"): içecek dolabı, antrenman ve sağlık ürünleri Antrenman ekranının altında */
+  function trainPerf(){
+    const v = document.getElementById("vTrain"); if(!v || !S || !v.children.length) return;
+    let p = document.getElementById("mzPerf"); if(!p){ p = document.createElement("div"); p.id = "mzPerf"; p.className = "mz"; v.appendChild(p); }
+    p.innerHTML = `<div class="mz-ph"><b>${T("PERFORMANS", "BOOSTS")}</b><small>${T("İçecek, antrenman ve sağlık", "Drinks, training and health")}</small></div>` + perf();
+    p.querySelectorAll("canvas[data-can]").forEach(c => canArt(c, c.dataset.can));
+  }
+  { const oT = window.renderTrain; if(typeof oT === "function") window.renderTrain = function(){ const r = oT.apply(this, arguments); try{ trainPerf(); }catch(e){ console.error("[magaza] perf", e); } return r; }; }
   const orig = window.renderShop;
   window.renderShop = function(){
     const r = orig.apply(this, arguments);
     try{ paint(); }catch(e){ console.error("[magaza]", e); }
+    try{ if(document.getElementById("mzPerf")) trainPerf(); }catch(e){}
     return r;
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-mz], [data-mzseg], [data-mzbuy], [data-mzset]"), tap = () => { try{ SFX.tap(); }catch(_){} };
-    if(!b){ if(ARM && e.target.closest("#vShop")){ ARM = null; renderShop(); } return; }
+    if(!b){ if(ARM && e.target.closest("#vShop, #mzPerf")){ ARM = null; renderShop(); } return; }
     if(b.dataset.mzset != null){ if(typeof window.showGemShoes === "function"){ tap(); window.showGemShoes(+b.dataset.mzset); } return; }
     if(b.dataset.mz === "ea"){ if(typeof window.showGemShoes === "function"){ tap(); window.showGemShoes(); } }
     else if(b.dataset.mzseg){ if(SEG !== b.dataset.mzseg){ tap(); SEG = b.dataset.mzseg; ARM = null; renderShop(); } }
