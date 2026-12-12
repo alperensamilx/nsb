@@ -11,12 +11,12 @@
     {k:"power",    gem:0,    nm:() => T("İki Elle Bomba", "Two-Hand Hammer"), ds:() => T("Başlangıç smacı", "Starter dunk")},
     {k:"tomahawk", gem:150,  nm:() => T("Tomahawk", "Tomahawk"),             ds:() => T("Tek elle, baş arkasından", "One hand, from behind the head")},
     {k:"cift",     gem:250,  nm:() => T("Çift Pompa", "Double Pump"),        ds:() => T("Havada topu indirip yeniden kaldırır", "Pumps the ball down and up in the air")},
-    {k:"windmill", gem:350,  nm:() => T("Yel Değirmeni", "Windmill"),        ds:() => T("Kol tam tur döner", "Full arm circle")},
+    {k:"windmill", gem:0,    nm:() => T("Yel Değirmeni", "Windmill"),        ds:() => T("Başlangıç smacı · kol tam tur döner", "Starter dunk · full arm circle")},   // 12 Ara 2026 (kullanıcı: "default olarak yel değirmeni ve iki elle bomba açık olsun")
     {k:"ters",     gem:500,  nm:() => T("Ters Smaç", "Reverse"),             ds:() => T("Sırtı potaya dönük", "Back to the hoop")},
     {k:"spin",     gem:700,  nm:() => T("360", "360"),                       ds:() => T("Havada tam tur", "Full spin in the air")},
     {k:"bacak",    gem:1000, nm:() => T("Bacak Arası", "Between the Legs"),  ds:() => T("Top bacağın altından geçer", "Ball goes under the leg")},
   ];
-  const st8 = () => { if(!S.dk || !Array.isArray(S.dk.own)) S.dk = {own:["power"], off:[]}; if(!S.dk.own.includes("power")) S.dk.own.unshift("power"); S.dk.off = S.dk.off || []; return S.dk; };
+  const st8 = () => { if(!S.dk || !Array.isArray(S.dk.own)) S.dk = {own:["power", "windmill"], off:[]}; if(!S.dk.own.includes("power")) S.dk.own.unshift("power"); if(!S.dk.own.includes("windmill")) S.dk.own.push("windmill"); S.dk.off = S.dk.off || []; return S.dk; };
   const pool = () => { const d = st8(); let p = DUNKS.filter(x => d.own.includes(x.k) && !d.off.includes(x.k)); if(!p.length) p = DUNKS.filter(x => x.k === "power"); return p; };
 
   window.pickDunk = function(){
@@ -121,4 +121,6 @@
   document.head.appendChild(css);
 
   window.SMAC = {LIST, rise, thumb, own:() => st8().own.length};
+  /* 12 Ara 2026 (kullanıcı: "karakterler oyuna 25 elmasla başlasın"): yeni kariyer 25 elmasla açılır */
+  { const nc = window.newCareer; if(typeof nc === "function") window.newCareer = function(){ const s = nc.apply(this, arguments); try { s.gems = Math.max(s.gems || 0, 25); s.dk = {own:["power", "windmill"], off:[]}; } catch(e){} return s; }; }
 })();

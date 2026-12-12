@@ -12,9 +12,13 @@
   /* 12 Ara 2026 (kullanıcı: "girişte seçmelerin olmadığı ve 3m elmas 3m altın olan bir link atar mısın test için"): deneme modu.
      ?test=KOD bir kez açılınca o cihazda kalıcı olur (?test=kapat ile kapanır): yeni kariyerde seçmeler atlanır, altın ve elmas 3.000.000'un altına düşmez. */
   const TKEY = "nsb_test", TCODE = "ZQFR33UQX5", q0 = new URLSearchParams(location.search), tq = q0.get("test");
-  if(tq){ try { if(tq === TCODE){ localStorage.setItem(TKEY, TCODE); say("Deneme modu açık: seçmeler yok, mağazadaki elmas ve altın paketleri ücretsiz."); } else { localStorage.removeItem(TKEY); say("Deneme modu kapandı."); } } catch(e){}
-    q0.delete("test"); const s0 = q0.toString(); location.replace(location.pathname + (s0 ? "?" + s0 : "")); return; }
-  let TEST = false; try { TEST = localStorage.getItem(TKEY) === TCODE; } catch(e){}
+  /* 12 Ara 2026 (kullanıcı: "linkte şu an sayfa kapalı diyor arkadaşlarıma attığımda"): kod doğruysa adres artık temizlenmez. Eskiden ?test=... adresten
+     siliniyordu; adres çubuğundan kopyalanıp paylaşılan bağlantı kodsuz kalıyor, kaydı tutmayan tarayıcılarda (gizli sekme, uygulama içi tarayıcı) da
+     kapı "kapalı" sayfasına atıyordu. Bilgi notu yalnızca ilk açılışta gösterilir. */
+  if(tq){ let had = false; try { had = localStorage.getItem(TKEY) === TCODE; } catch(e){}
+    if(tq === TCODE){ try { localStorage.setItem(TKEY, TCODE); } catch(e){} if(!had){ say("Deneme modu açık: seçmeler yok, mağazadaki elmas ve altın paketleri ücretsiz."); show(); } }
+    else { try { localStorage.removeItem(TKEY); } catch(e){} q0.delete("test"); const s0 = q0.toString(); location.replace(location.pathname + (s0 ? "?" + s0 : "")); return; } }
+  let TEST = tq === TCODE; try { TEST = TEST || localStorage.getItem(TKEY) === TCODE; } catch(e){}
   /* 12 Ara 2026 (kullanıcı: "web sürümünü de öyle güncelleyelim aynı şekilde"): deneme modu artık hazır bakiye vermez; seçmeler atlanır ve
      aşağıdaki ücretsiz mağaza paketleri açılır (TestFlight'taki gibi). */
   if(TEST){
@@ -26,6 +30,11 @@
   if(window.NSB_TESTFLIGHT || TEST){ const H = window.HoopIAP || {};
     window.HoopIAP = { buy: (id, ok) => { try { ok && ok(); } catch(e){} }, price: () => "",   // 12 Ara 2026 (kullanıcı: "mağazada yine bizim koyduğumuz fiyatlar gözüksün ama tıklayınca alsın testerlar"): fiyat yazısı gerçek fiyat kalır
       owned: id => { try { return !!(H.owned && H.owned(id)); } catch(e){ return false; } }, restore: H.restore ? function(){ return H.restore.apply(H, arguments); } : undefined }; }
+  /* 12 Ara 2026 (kullanıcı: "toplar da testte şimdi herkes alabilsin"): deneme modunda ve TestFlight'ta başarıya ve sezona bağlı top desenleri
+     (Sokak, Retro, Neon, Gece, Altın, Elmas) de açıktır; elmaslı toplar (Lav, Buz, Galaksi) mağazadan alınır, elmas paketleri zaten ücretsizdir. */
+  if(window.NSB_TESTFLIGHT || TEST){ const open = () => { try { if(typeof S === "undefined" || !S || !S.balls || typeof BALLS === "undefined") return; let ch = false;
+        BALLS.forEach((b, i) => { if(!b.gem && !S.balls.own.includes(i)){ S.balls.own.push(i); ch = true; } }); if(ch && typeof save === "function") save(); } catch(e){} };
+    ["renderCareer", "renderShop"].forEach(k => { const f0 = window[k]; if(typeof f0 === "function") window[k] = function(){ open(); return f0.apply(this, arguments); }; }); open(); }
   const q = new URLSearchParams(location.search), code = q.get("hediye"); if(!code) return;
   const clean = () => { q.delete("hediye"); const s = q.toString(); location.replace(location.pathname + (s ? "?" + s : "")); };
   const g = CODES[code], KEY = "potaYildizi_v1", FLAG = "nsb_hediye_" + code;

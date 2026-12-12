@@ -23,22 +23,41 @@
 
   /* ---------- portre: uzun saç ---------- */
   const av = window.avatar;
-  if(typeof av === "function") window.avatar = function(){ const s = av.apply(this, arguments); if(!fem()) return s;
-    return s.replace('<ellipse cx="41" cy="54"', '<path d="M38 52c0-20 9-28 22-28s22 8 22 28c0 13 3 24 8 33H30c5-9 8-20 8-33z" fill="#1a120d"/><ellipse cx="41" cy="54"')
-      .replace('<path d="M50.5 50q3.5-1.8 7 0', '<path d="M41 50c1-13 8-19 19-19 7 0 13 2 17 8-8-2-17-1-24 3-5 3-9 6-12 8z" fill="#1a120d"/><path d="M50.5 50q3.5-1.8 7 0'); };
+  /* 12 Ara 2026 (kullanıcı: "sadece saç eklenmesin, yüz hatları falan da biraz değişsin, karakterin sarı olsun saçları"): sarı uzun saç, ince kavisli kaş,
+     kirpik, dolgun dudak, hafif allık, biraz daha ince yüz */
+  const HB = "#e8bf45", HD = "#c2932a";
+  if(typeof av === "function") window.avatar = function(){ let s = av.apply(this, arguments); if(!fem()) return s;
+    const R = [
+      ['<ellipse cx="41" cy="54"', `<path d="M38 52c0-20 9-28 22-28s22 8 22 28c0 13 3 24 8 33H30c5-9 8-20 8-33z" fill="${HB}"/><path d="M35 78c3-8 4-16 4-25M85 78c-3-8-4-16-4-25" stroke="${HD}" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="54"`],
+      ['<ellipse cx="60" cy="51" rx="19" ry="22"', '<ellipse cx="60" cy="51" rx="18" ry="22"'],
+      ['c0-13-9-19-19-19z" fill="#1a120d"/>', `c0-13-9-19-19-19z" fill="${HB}"/>`],
+      ['<path d="M50.5 50q3.5-1.8 7 0M62.5 50q3.5-1.8 7 0" stroke="#1a120d" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+        `<path d="M41 50c1-13 8-19 19-19 7 0 13 2 17 8-8-2-17-1-24 3-5 3-9 6-12 8z" fill="${HB}"/><path d="M46 44c5-5 12-8 21-7" stroke="${HD}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+         <path d="M50 49.6q3.6-2.8 7.4-.8M62.6 48.8q3.8-2 7.4.8" stroke="#8a6a24" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+         <path d="M51.8 53.4l-2.4-1.5M52.8 52.4l-1.3-2.1M68.2 53.4l2.4-1.5M67.2 52.4l1.3-2.1" stroke="#1a120d" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+         <ellipse cx="49.5" cy="60.5" rx="3.6" ry="2.2" fill="#ff6f91" opacity=".28"/><ellipse cx="70.5" cy="60.5" rx="3.6" ry="2.2" fill="#ff6f91" opacity=".28"/>`],
+      ['<path d="M55.5 65.5q4.5 2.4 9 0" stroke="#000" stroke-opacity=".4" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+        '<path d="M55.2 65.2c1.7-1.4 3.2-1.2 4.8-.3 1.6-.9 3.1-1.1 4.8.3-2.7 3.4-6.9 3.4-9.6 0z" fill="#d6557a"/><path d="M56.4 65.6q3.6 1 7.2 0" stroke="#a83a5c" stroke-width=".7" fill="none" stroke-linecap="round"/>'],
+    ];
+    R.forEach(([a, b]) => { if(s.includes(a)) s = s.replace(a, b); }); return s; };
 
   /* ---------- kariyer ---------- */
   const nc = window.newCareer;
-  if(typeof nc === "function") window.newCareer = function(o){ const s = nc.apply(this, arguments); s.gender = o && o.gender === "f" ? "f" : "m"; return s; };
+  if(typeof nc === "function") window.newCareer = function(o){ const s = nc.apply(this, arguments); s.gender = o && o.gender === "f" ? "f" : "m";
+    /* 12 Ara 2026 (kullanıcı: "yetenekler azalsın erkeğe göre"): kadın kariyer başlangıç yetenekleri %10 düşük */
+    if(s.gender === "f" && s.skills) Object.keys(s.skills).forEach(k => { if(typeof s.skills[k] === "number") s.skills[k] = Math.max(1, Math.round(s.skills[k]*0.9)); });
+    return s; };
 
   /* ---------- oyuncu oluşturma: cinsiyet seçimi ---------- */
   function field(){
     let f = $i("cGenField"); const sk = $i("cSkin"); if(!sk) return null;
     if(!f){ f = document.createElement("div"); f.className = "field"; f.id = "cGenField"; f.innerHTML = `<label></label><div class="kd-gen" id="cGen"><button data-gen="m"></button><button data-gen="f"></button></div>`;
-      const host = sk.closest(".field"); host.parentNode.insertBefore(f, host);
+      const host = $i("cNatField") || sk.closest(".field"); host.parentNode.insertBefore(f, host);   // 12 Ara 2026 (kullanıcı: "milliyetin üstünde olsun cinsiyet")
       f.addEventListener("click", e => { const b = e.target.closest("[data-gen]"); if(!b || !C) return; C.gender = b.dataset.gen; try { SFX.tap(); } catch(_){} renderCreate(); }); }
     f.querySelector("label").textContent = en() ? "GENDER" : "CİNSİYET";
-    f.querySelector('[data-gen="m"]').innerHTML = `<i>♂</i>${en() ? "Male" : "Erkek"}`; f.querySelector('[data-gen="f"]').innerHTML = `<i>♀</i>${en() ? "Female" : "Kadın"}`;
+    const ic = d => `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;   // 12 Ara 2026 (kullanıcı: "cinsiyet logoları kayık olmuş"): yazı simgesi yerine ortalanmış çizim
+    f.querySelector('[data-gen="m"]').innerHTML = `${ic('<circle cx="8" cy="12" r="5"/><path d="M11.8 8.2L17 3M12.6 3H17v4.4"/>')}<span>${en() ? "Male" : "Erkek"}</span>`;
+    f.querySelector('[data-gen="f"]').innerHTML = `${ic('<circle cx="10" cy="7" r="5"/><path d="M10 12v7M6.8 15.8h6.4"/>')}<span>${en() ? "Female" : "Kadın"}</span>`;
     return f;
   }
   const oC = window.openCreate;
@@ -58,7 +77,7 @@
   st.textContent = `#cGenField{display:flex;align-items:center;gap:12px}#cGenField label{margin:0;flex:none}
     .kd-gen{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .kd-gen button{display:flex;align-items:center;justify-content:center;gap:8px;height:38px;border-radius:13px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;font-size:15px;letter-spacing:.3px}
-    .kd-gen button i{font-style:normal;font-size:17px;line-height:1;opacity:.85}
+    .kd-gen button svg{flex:none;display:block}.kd-gen button span{line-height:1}.kd-gen button[data-gen="m"] svg{color:#6fb6ff}.kd-gen button[data-gen="f"] svg{color:#ff8fc0}
     .kd-gen button.on{border-color:var(--orange,#ff7a1a);background:rgba(255,122,26,.2);box-shadow:0 0 0 2px rgba(255,122,26,.25)}
     @media (max-height:700px){.kd-gen button{height:32px}}`;
   document.head.appendChild(st);

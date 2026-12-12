@@ -329,6 +329,14 @@
   .yz-week small{display:block;font:800 9.5px/1.1 var(--ui);letter-spacing:.5px;color:#9fb6ff;text-transform:uppercase}
   .yz-week b{display:inline-flex;align-items:center;gap:2px;margin-top:4px;font:800 18px/1 var(--display,var(--ui));color:#7df0bd;white-space:nowrap}
   .yz-week b.neg{color:#ffb199}.yz-week b.zero{color:#fff}
+  /* 12 Ara 2026 (kullanıcı: "burayı da değiştirelim, hiç gözükmüyor neredeyse"): her kutu kendi renginde, simgeli, parlak ve büyük rakamlı */
+  #career#career .yz-week.yz-week{gap:7px}
+  #career#career .yz-week.yz-week div{position:relative;padding:9px 2px 9px !important;border-radius:16px !important;border:0 !important;border-image:none !important;background:linear-gradient(180deg,color-mix(in srgb,var(--wk) 34%,#1b2260),#141a4a) !important;box-shadow:inset 0 0 0 2.5px var(--wk),0 4px 0 #070d28 !important}
+  #career#career .yz-week.yz-week small{display:flex;align-items:center;justify-content:center;gap:3px;font:800 10.5px/1.1 var(--ui);letter-spacing:.3px;color:#fff !important}
+  #career#career .yz-week.yz-week small i{font-style:normal;font-size:12px;line-height:1}
+  #career#career .yz-week.yz-week b,#career#career .yz-week.yz-week b.zero{margin-top:6px;font:800 23px/1 var(--display,var(--ui));color:color-mix(in srgb,var(--wk) 62%,#fff) !important;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+  #career#career .yz-week.yz-week b.neg{color:#ffb39f !important}
+  #career#career .yz-week.yz-week b img{width:17px;height:17px}
   .yz-week b img{width:14px;height:14px}
   .yz-rel{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px 8px 8px}
   .yz-rel>i{flex:none;width:76px;height:57px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 95% at 50% 0,var(--mzc,#7a2a66) 0,#171d49 55%,#0a0e28 100%);box-shadow:inset 0 0 0 2px rgba(170,195,255,.2)}
@@ -427,8 +435,8 @@
   }
   function week(){
     const mo = weeklyMorale(), en = weeklyRecovery(), tr = Math.round((homeTrain()*(acLv() >= 3 ? 1.1 : 1) - 1)*100), w = weeklyCosts(), cost = w.up + w.ac;
-    return `<section class="yz-week"><div><small>${T("Moral", "Morale")}</small><b class="${mo ? "" : "zero"}">+${mo}</b></div><div><small>${T("Enerji", "Energy")}</small><b>+${en}</b></div>
-      <div><small>${T("Antrenman", "Training")}</small><b class="${tr ? "" : "zero"}">+%${tr}</b></div><div><small>${T("Masraf", "Upkeep")}</small><b class="${cost ? "neg" : "zero"}">${cost ? "−" : ""}${fmt(cost)}</b></div></section>`;
+    const cell = (col, ic, nm, val, cls) => `<div style="--wk:${col}"><small><i>${ic}</i>${nm}</small><b class="${cls}">${val}</b></div>`;
+    return `<section class="yz-week">${cell("#ff8fb8", "💗", T("Moral", "Morale"), "+" + mo, mo ? "" : "zero")}${cell("#6ff0b0", "⚡", T("Enerji", "Energy"), "+" + en, "")}${cell("#6fd6ff", "🏋️", T("Antrenman", "Training"), "+%" + tr, tr ? "" : "zero")}${cell("#ffd15c", "💰", T("Masraf", "Upkeep"), (cost ? "−" : "") + fmt(cost), cost ? "neg" : "zero")}</section>`;
   }
   function rel(){
     const R = relInit(), w = absW(), cap = moraleCap(); let gf, fam;
@@ -514,9 +522,9 @@
       <small>${T("Moralin yüksekken şutların daha isabetli, antrenmanların daha verimli olur.", "High morale means more accurate shots and better training.")}${wm ? T(` Her hafta <b>+${wm}</b> moral geliyor.`, ` You get <b>+${wm}</b> morale every week.`) : ""}${cap < 100 ? T(` İhmal yüzünden en fazla <b>${cap}</b> olabiliyor.`, ` Neglect caps it at <b>${cap}</b>.`) : ""}</small></section>`;
     const parts = relParts();
     return seg() + week() + moral
-      + parts.gf + (R.single ? "" : u.grid(SHOP_CAT.kiz, "t-soc"))
-      + parts.fam + u.grid(SHOP_CAT.aile, "t-soc")
-      + `<section class="pn white yz-rel" style="--mzc:#22508a"><i>${img("y_album")}</i><div><b>${T("Arkadaşların", "Friends")}</b><small>${T("Takım arkadaşlarınla vakit geçir: moralin ve takım uyumun artar.", "Spend time with your teammates: morale and chemistry go up.")}</small></div></section>` + u.grid(SHOP_CAT.dost, "t-soc");
+      + parts.gf + (R.single || !window.MN ? "" : MN.tile("luna")) + (R.single ? "" : u.grid(SHOP_CAT.kiz, "t-soc"))   // 12 Ara 2026: mini oyunlar (mini.js)
+      + parts.fam + (window.MN ? MN.tile("bire") : "") + u.grid(SHOP_CAT.aile, "t-soc")
+      + `<section class="pn white yz-rel" style="--mzc:#22508a"><i>${img("y_album")}</i><div><b>${T("Arkadaşların", "Friends")}</b><small>${T("Takım arkadaşlarınla vakit geçir: moralin ve takım uyumun artar.", "Spend time with your teammates: morale and chemistry go up.")}</small></div></section>` + (window.MN ? MN.tile("horse") : "") + u.grid(SHOP_CAT.dost, "t-soc");
   }
   function evim(){
     const open = owns("ev"), u = MU();

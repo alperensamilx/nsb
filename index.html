@@ -3486,7 +3486,7 @@ function tutEnd(done){
    denemesi; onları tamamlayınca bir takıma transfer olsun, sonra oyuna geçsin"). Yeni kariyerde oyuncu oluşturulunca gözlemcinin çağırdığı
    seçmeler başlar. Her aşama 3 deneme; en az biri başarılıysa sonraki aşamaya geçilir, hiçbiri olmazsa aşama baştan oynanır. Çıkış düğmesi yok.
    Uygulama seçme sırasında kapanırsa (S.tryWait) DEVAM ET'te seçmeler baştan açılır. Bitince transfer kartı, sonra koçun mesajı. */
-const TRY_N = 3;
+const TRY_N = 2;
 const TRY_STEPS = [
   {ic:"🎯", nm:()=>Lg("ŞUT","SHOOTING"), guide:true, cfg:()=>({type:"shot", range:"mid", px:FT_X - 20, solo:true}), ok:()=>!!M.ball.scored,
    hint:()=>Lg("Topa dokun, parmağını geri çek. Topun yanındaki gösterge yeşile gelince bırak", "Touch the ball and pull back. Release when the meter next to the ball turns green")},
@@ -3509,8 +3509,8 @@ function tryIntro(){
   if(!S) return;
   SFX.whistle();
   showModal(Lg("Seçmelere çağrıldın!","You're invited to a tryout!"), Lg("Gözlemcinin notu","The scout's note"),
-    Lg(`"Seni mahalle sahasında izledim evlat. Kulüpler oyuncu arıyor. Seçmelerde dört şey göreceğim: <b>şut, smaç, üçlük ve blok</b>. Her birinde <b>3 deneme</b> hakkın var, en az birini başarırsan sıradakine geçersin. Hepsini geçersen bir kulüple imzalarsın."`,
-       `"I watched you on the neighborhood court, kid. Clubs are looking for players. At the tryout I want to see four things: <b>shooting, dunks, threes and blocks</b>. You get <b>3 tries</b> at each; make at least one to move on. Pass them all and you sign with a club."`),
+    Lg(`"Seni mahalle sahasında izledim evlat. Kulüpler oyuncu arıyor. Seçmelerde dört şey göreceğim: <b>şut, smaç, üçlük ve blok</b>. Her birinde <b>${TRY_N} deneme</b> hakkın var, en az birini başarırsan sıradakine geçersin. Hepsini geçersen bir kulüple imzalarsın."`,
+       `"I watched you on the neighborhood court, kid. Clubs are looking for players. At the tryout I want to see four things: <b>shooting, dunks, threes and blocks</b>. You get <b>${TRY_N} tries</b> at each; make at least one to move on. Pass them all and you sign with a club."`),
     [{t:Lg("SEÇMELERE BAŞLA","START THE TRYOUT"), cls:"green", f:()=>{ tutHold(); setTimeout(startTryout, 80); }}],
     {icon:"📋", tag:Lg("SEÇMELER","TRYOUT"), quote:true});
 }
@@ -3533,7 +3533,7 @@ function tryRep(){
   const pass = d.hit > 0, last = d.n >= TRY_STEPS.length, nx = TRY_STEPS[d.n];
   d.reps.push(d.hit);
   const go = f => ()=>setTimeout(()=>{ if(M && M.tryout) f(); }, 60);
-  const dots = `<div class="drill-dots">${[0, 1, 2].map(j=>`<img src="assets/ui/${j < d.hit ? "check-on" : "check-off"}.png" alt="">`).join("")}</div>`;
+  const dots = `<div class="drill-dots">${[...Array(TRY_N).keys()].map(j=>`<img src="assets/ui/${j < d.hit ? "check-on" : "check-off"}.png" alt="">`).join("")}</div>`;
   if(pass) showModal(Lg("Aşama geçildi!","Stage cleared!"), `${st.ic} ${st.nm()} · ${d.hit}/${TRY_N}`,
     `${dots}${last ? Lg("Gözlemci not defterini kapattı. Kulüple konuşmaya gidiyor...", "The scout closes his notebook and goes to talk to the club...")
       : `<div class="tut-nx">${Lg("Sıradaki","Next")}: <b>${nx.ic} ${nx.nm()}</b> · ${Lg(`${TRY_N} deneme`, `${TRY_N} tries`)}</div>`}`,
@@ -3541,7 +3541,7 @@ function tryRep(){
     {icon:st.ic, tag:Lg(`SEÇME ${d.n}/${TRY_STEPS.length}`, `TRYOUT ${d.n}/${TRY_STEPS.length}`), cls:"tut-res"});
   else { d.reps.pop();
     showModal(Lg("Bir daha dene","Try again"), `${st.ic} ${st.nm()} · 0/${TRY_N}`,
-      `${dots}${Lg("Bu aşamayı geçmek için 3 denemeden en az biri olmalı. Gözlemci sana bir şans daha veriyor.", "You need at least one of 3 to clear this stage. The scout gives you another shot.")}<br><small>${st.hint()}</small>`,
+      `${dots}${Lg(`Bu aşamayı geçmek için ${TRY_N} denemeden en az biri olmalı. Gözlemci sana bir şans daha veriyor.`, `You need at least one of ${TRY_N} to clear this stage. The scout gives you another shot.`)}<br><small>${st.hint()}</small>`,
       [{t:Lg("↻ TEKRAR DENE","↻ TRY AGAIN"), cls:"royal", f:go(()=>{ d.r = 0; d.score -= d.hit; d.hit = 0; tryScene(); })}],
       {icon:st.ic, tag:Lg(`SEÇME ${d.n}/${TRY_STEPS.length}`, `TRYOUT ${d.n}/${TRY_STEPS.length}`), cls:"tut-res"}); }
 }
@@ -11091,24 +11091,25 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=48"></script>
-<script src="assets/saha.js?v=48"></script>
-<script src="assets/mac.js?v=48"></script>
-<script src="assets/hediye.js?v=48"></script>
-<script src="assets/elmas_ayakkabi.js?v=48"></script>
-<script src="assets/magaza.js?v=48"></script>
-<script src="assets/yasam.js?v=48"></script>
-<script src="assets/arayuz.js?v=48"></script>
-<script src="assets/giris.js?v=48"></script>
-<script src="assets/kariyer.js?v=48"></script>
-<script src="assets/gece.js?v=48"></script>
-<script src="assets/top.js?v=48"></script>
-<script src="assets/smac.js?v=48"></script>
-<script src="assets/yenile.js?v=48"></script>
-<script src="assets/magaza2.js?v=48"></script>
-<script src="assets/etkinlik.js?v=48"></script>
-<script src="assets/mahalle33.js?v=48"></script>
-<script src="assets/zorluk.js?v=48"></script>
-<script src="assets/kadin.js?v=48"></script>
+<script src="assets/oyuncu.js?v=49"></script>
+<script src="assets/saha.js?v=49"></script>
+<script src="assets/mac.js?v=49"></script>
+<script src="assets/hediye.js?v=49"></script>
+<script src="assets/elmas_ayakkabi.js?v=49"></script>
+<script src="assets/magaza.js?v=49"></script>
+<script src="assets/yasam.js?v=49"></script>
+<script src="assets/arayuz.js?v=49"></script>
+<script src="assets/giris.js?v=49"></script>
+<script src="assets/kariyer.js?v=49"></script>
+<script src="assets/gece.js?v=49"></script>
+<script src="assets/top.js?v=49"></script>
+<script src="assets/smac.js?v=49"></script>
+<script src="assets/yenile.js?v=49"></script>
+<script src="assets/magaza2.js?v=49"></script>
+<script src="assets/etkinlik.js?v=49"></script>
+<script src="assets/mahalle33.js?v=49"></script>
+<script src="assets/zorluk.js?v=49"></script>
+<script src="assets/kadin.js?v=49"></script>
+<script src="assets/mini.js?v=49"></script>
 </body>
 </html>
