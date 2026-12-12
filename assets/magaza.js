@@ -27,15 +27,17 @@
       get nm(){ return Lg("10'lu Süper Paket", "Super 10-Pack"); }, get desc(){ return Lg("10 süper içecek · tanesi 4,5 elmas", "10 super drinks · 4.5 gems apiece"); }});
     if(typeof SHOP_CAT === "object" && SHOP_CAT.perf && !SHOP_CAT.perf.includes("super10")) SHOP_CAT.perf.splice(SHOP_CAT.perf.indexOf("super4") + 1, 0, "super10");
   }
-  const GONE = ["at", "altinAraba", "elmasSaat"];
+  const GONE = ["at", "elmasSaat"];   // 12 Ara 2026: Altın Spor Araba → Üstü Açık Spor Araba, yeniden satışta (TOYS)
   const PERF = [[() => T("ANTRENMAN", "TRAINING"), ["top", "sutmak", "kosu", "agirlik", "video", "hoca"]], [() => T("TOPARLANMA VE SAĞLIK", "RECOVERY & HEALTH"), ["yatak", "diyet", "buz", "fizyo"]]];
   const LADS = [[() => T("GARAJ", "GARAGE"), ["araba", "sporaraba", "suv", "hiper"]], [() => T("EV", "HOME"), ["ev", "buyukev", "villa"]], [() => T("TEKNE", "BOATS"), ["yat", "motoryat"]]];
-  const TOYS = ["motor", "jetski", "tablo", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "heli", "jet", "ada"];
-  const DAILY = ["scooter", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
+  const TOYS = ["motor", "jetski", "tablo", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "heli", "jet", "altinAraba", "ada"];
+  const DAILY = ["bisiklet", "scooter", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
   const SOC = ["kiz", "aile", "dost"];
 
   /* ---------- oyuna eklenen ürünler ---------- */
   const NEW = [
+    /* 12 Ara 2026 (kullanıcı: "araçlarda önce bisiklet, sonra scooter"): bisiklet yeni, en ucuz araç. Çizimi ana oturum yapacak; şimdilik 🚲. */
+    {id:"bisiklet", ic:"🚲", price:800, fans:25, mo:0, tr:["Bisiklet", "+25 taraftar"], en:["Bicycle", "+25 fans"]},
     {id:"scooter", ic:"🛴", price:1800, fans:50, mo:0, tr:["Elektrikli Scooter", "+50 taraftar"], en:["E-Scooter", "+50 fans"]},
     {id:"oyunodasi", ic:"🎮", price:6000, fans:60, mo:1, tr:["Oyun Odası", "+60 taraftar, her hafta +1 moral"], en:["Game Room", "+60 fans, +1 morale every week"]},
     {id:"jetski", ic:"🌊", price:16000, fans:140, mo:1, up:80, tr:["Jet Ski", "+140 taraftar, her hafta +1 moral"], en:["Jet Ski", "+140 fans, +1 morale every week"]},
@@ -558,6 +560,7 @@
   #vShop .stabs.mz-t3{grid-template-columns:repeat(3,1fr)}
   #vShop .stabs.mz-t2{grid-template-columns:1fr 1fr}
   .topbar .wal[data-act]{cursor:pointer}
+  .mz-card.mz-sende{opacity:.93} .mz-card.mz-sende .mz-stage{box-shadow:inset 0 0 0 2px rgba(46,229,157,.7)} .mz-card.mz-sende .mz-ok{font-weight:900;letter-spacing:.5px}
   .mz-own{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 9px;border-radius:12px;background:rgba(6,12,40,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.09)}
   .mz-own>small{flex:0 0 100%;font:800 10.5px/1 var(--ui);letter-spacing:.6px;text-transform:uppercase;color:#aebcf2}
   .mz-own>span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:10px;background:rgba(45,226,230,.1);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.45)}
@@ -633,8 +636,9 @@
     return `<small>${d}</small>${up ? `<div class="mz-ch">${up}</div>` : ""}`;
   }
   const stage = (id, tone, extra, fallback) => `<div class="mz-stage ${tone}">${extra || ""}${art(id) || fallback || ""}</div>`;
-  function card(id, tone){
+  function card(id, tone, sende){
     const it = item(id); if(!it) return ""; const s = state(it);
+    if(sende && (s.owned || s.up)) return `<div class="pn white mz-card mz-sende">${stage(id, tone, `<span class="mz-flag ok"><img src="assets/ui/check-on.png" alt="">${T("SENDE", "OWNED")}</span>`, oldIcon(it))}<b>${it.nm}</b>${fx(it)}<div class="mz-act">${ok(T("SENDE", "OWNED"))}</div></div>`;
     const flag = s.owned || s.up ? `<span class="mz-flag ok"><img src="assets/ui/check-on.png" alt="">${T("Senin", "Yours")}</span>` : s.lockBy ? `<span class="mz-flag"><img src="assets/em/lock.png" alt="">${T("Kilitli", "Locked")}</span>` : "";
     return `<div class="pn white mz-card${s.lockBy ? " lock" : ""}">${stage(id, tone, flag, oldIcon(it))}<b>${it.nm}</b>${fx(it)}<div class="mz-act">${act(it, s)}</div></div>`;
   }
@@ -696,8 +700,8 @@
   /* ---------- sekmeler ---------- */
   function perf(){
     return hint(T("Enerji, antrenman ve sağlık: maça hazır çık.", "Energy, training and health: be ready for game day.")) + cooler()
-      + PERF.map(([t, ids]) => { const own = ids.filter(id => { const it = item(id); return it && state(it).owned; }), rest = ids.filter(id => !own.includes(id));
-          return sec(t()) + (rest.length ? grid(rest, "t-perf") : "") + (own.length ? `<div class="mz-own"><small>${T("Sahip oldukların", "You own")}</small>${own.map(id => `<span>${artImg(id)}<b>${item(id).nm}</b><img class="ck" src="assets/ui/check-on.png" alt=""></span>`).join("")}</div>` : ""); }).join("");
+      /* 12 Ara 2026 (kullanıcı: "aldıklarım listeden kayboluyor"): alınanlar yerinde kalır, "SENDE" işaretli, tekrar alınamaz */
+      + PERF.map(([t, ids]) => sec(t()) + `<div class="mz-grid">${ids.map(id => card(id, "t-perf", true)).join("")}</div>`).join("");
   }
   function ladder(title, ids){
     const its = ids.map(item).filter(Boolean); if(!its.length) return "";

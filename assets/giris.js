@@ -162,6 +162,14 @@
   #create.gz4 #cGenField .kd-gen button{height:48px;border-radius:15px;border:0;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
   #create.gz4 #cGenField .kd-gen button.on{background:rgba(255,122,26,.22);box-shadow:inset 0 0 0 2.5px #ff9a3c}
   @media (max-height:700px){#create.gz4 .stepper,#create.gz4 #cGenField .kd-gen button{height:42px}}
+  /* 12 Ara 2026 (kullanıcı: "isim girme yeri karşısında olsun, isim yazısının altında olmasın; arka plan lacivert siyah tonlarında olsun"): başlık solda, kutu karşısında */
+  #create.gz.gz4{background:radial-gradient(120% 46% at 50% -10%,rgba(70,110,255,.2),transparent 62%),linear-gradient(180deg,#0f1a3d 0,#080d24 46%,#03050d 100%)!important}
+  #create.gz4 .gz-form>.frow:first-child{display:block}
+  #create.gz4 .f-name,#create.gz4 .f-num,#create.gz4 #cGenField{display:grid!important;grid-template-columns:84px 1fr;align-items:center;gap:0 8px;width:auto;margin-top:9px}
+  #create.gz4 .f-name label,#create.gz4 .f-num label,#create.gz4 #cGenField label{margin:0!important}
+  #create.gz4 .gz-form>.frow:first-child .f-name{margin-top:0}
+  #create.gz4 .gz-form>.frow:first-child .f-num{margin-top:10px!important} #create.gz4 #cGenField{margin-top:10px!important}
+  #create.gz4 .stepper,#create.gz4 .inrow input,#create.gz4 #cGenField .kd-gen button{height:44px}
   </style>`);
   /* ---------- giriş: canlı saha ---------- */
   let dummy = null, raf = 0, lastT = 0, sampled = false;

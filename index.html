@@ -1663,17 +1663,19 @@ const SHOP = [
   {id:"motoryat", ic:"🛥", img:"motoryacht", need:"yat", get nm(){ return Lg("Lüks Motoryat", "Luxury Superyacht"); }, price:450000, get desc(){ return Lg("+2.000 taraftar, her hafta +7 moral (yatın yerine)", "+2,000 fans, +7 morale every week (replaces the yacht)"); }},
   {id:"ada",     ic:"🏝", em:"island", get nm(){ return Lg("Özel Ada", "Private Island"); }, price:1000000, get desc(){ return Lg("Kariyerin zirvesi: +4.000 taraftar, her hafta +8 moral ve +5 enerji", "The peak of your career: +4,000 fans, +8 morale and +5 energy every week"); }},
   // 12 Ara 2026: elmasla alınan lüksler (gem: fiyat elmas; oyun parasıyla alınmaz)
-  {id:"altinAraba", ic:"🏎️", img:"car", gold:true, gem:400, price:0, get nm(){ return Lg("Altın Spor Araba", "Gold Sports Car"); }, get desc(){ return Lg("Altın kaplama: +300 taraftar, her hafta +2 moral", "Gold-plated: +300 fans, +2 morale every week"); }},
+  {id:"altinAraba", ic:"🏎️", img:"car", gold:true, get price(){ const y = SHOP.find(x => x.id === "motoryat"); return y ? y.price*2 : 900000; }, get nm(){ return Lg("Üstü Açık Spor Araba", "Convertible Sports Car"); }, get desc(){ return Lg("+2.500 taraftar, her hafta +8 moral", "+2,500 fans, +8 morale every week"); }},   // 12 Ara 2026: eski Altın Spor Araba; fiyatı Lüks Motoryat'ın iki katı
   {id:"elmasSaat",  ic:"⌚", img:"watch", ice:true, gem:250, price:0, get nm(){ return Lg("Elmas Saat", "Diamond Watch"); }, get desc(){ return Lg("Taşlı özel saat: +150 taraftar, her hafta +1 moral", "Iced-out watch: +150 fans, +1 morale every week"); }},
   // Sosyal › Kız arkadaşın
   {id:"kizYemek", lsc:1, ic:"🍽", img:"dinner", gift:{mo:6, cool:"week", get msg(){ return Lg("Harika bir akşamdı!", "What a lovely evening!"); }, get done(){ return Lg("BU HAFTA ÇIKTINIZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Yemeğe Çıkar", "Dinner Date"); }, price:350, get desc(){ return Lg(`Kız arkadaşınla akşam yemeği · +${giftMo(this)} moral${giftTail(this)}`, `Dinner with your girlfriend · +${giftMo(this)} morale${giftTail(this)}`); }},
   {id:"kizSinema", lsc:1, ic:"🎟", em:"tickets", gift:{mo:4, cool:"week", get msg(){ return Lg("Film de akşam da çok güzeldi!", "Great movie, even better company!"); }, get done(){ return Lg("BU HAFTA GİTTİNİZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Sinemaya Götür", "Movie Night"); }, price:200, get desc(){ return Lg(`+${giftMo(this)} moral · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale · once a week${giftTail(this)}`); }},
   {id:"kizHediye", lsc:1, ic:"💐", em:"bouquet", gift:{mo:9, cool:"season", get msg(){ return Lg("Kız arkadaşın çok mutlu oldu!", "Your girlfriend loved it!"); }, get done(){ return Lg("BU SEZON ALDIN", "GIVEN THIS SEASON"); }}, get nm(){ return Lg("Sürpriz Hediye", "Surprise Gift"); }, price:1500, get desc(){ return Lg("Çiçek ve hediye · +9 moral · sezonda bir", "Flowers and a gift · +9 morale · once a season"); }},
   {id:"kizTatil", lsc:1, ic:"🏖", em:"beach", gift:{mo:14, cool:"season", get msg(){ return Lg("Deniz, güneş, ikiniz: tam dinlendin!", "Sun, sea and the two of you!"); }, get done(){ return Lg("BU SEZON GİTTİNİZ", "WENT THIS SEASON"); }}, get nm(){ return Lg("Hafta Sonu Kaçamağı", "Weekend Getaway"); }, price:6000, get desc(){ return Lg("+14 moral · sezonda bir", "+14 morale · once a season"); }},
+  {id:"kizKonser", lsc:1, ic:"🎤", em:"mic", gift:{mo:8, cool:"season", get msg(){ return Lg("Sahnenin önünde, ikiniz: unutulmaz bir geceydi!", "Front row, just the two of you: an unforgettable night!"); }, get done(){ return Lg("BU SEZON GİTTİNİZ", "WENT THIS SEASON"); }}, get nm(){ return Lg("Konsere Götür", "Concert Night"); }, price:1000, get desc(){ return Lg("+8 moral · sezonda bir", "+8 morale · once a season"); }},   // 12 Ara 2026
   /* 12 Ara 2026 (kullanıcı: "pırlanta kolye alınca yerine başka bir mücevher gelsin, aldıkça yenisi gelsin"): sıra JEWELS'te; kart sıradaki mücevheri gösterir */
   {id:"kizKolye", seq:true, ic:"💎", em:"gem", gift:{mo:20, get msg(){ return Lg("Gözleri parladı!", "Her eyes lit up!"); }}, get nm(){ const j = JEWELS[jewelIx()]; return Lg(j[0], j[1]); }, get price(){ return JEWELS[jewelIx()][2]; },
     get desc(){ const j = JEWELS[jewelIx()], first = !((S && S.jewel) | 0); return Lg(`Hemen +20 moral, ${first ? "her hafta +2 moral, " : ""}+${j[3]} taraftar`, `+20 morale now, ${first ? "+2 morale every week, " : ""}+${j[3]} fans`); }},
   // Sosyal › Arkadaşların (takım uyumu da artar)
+  {id:"dostOyun", lsc:1, ic:"🎲", em:"die", gift:{mo:2, mates:4, cool:"week", get msg(){ return Lg("Oyun gecesi kahkahayla bitti!", "Game night ended in laughter!"); }, get done(){ return Lg("BU HAFTA TOPLANDINIZ", "PLAYED THIS WEEK"); }}, get nm(){ return Lg("Oyun Gecesi", "Game Night"); }, price:300, get desc(){ return Lg(`+${giftMo(this)} moral, +4 uyum · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale, +4 team chemistry · once a week${giftTail(this)}`); }},   // 12 Ara 2026
   {id:"dostYemek", lsc:1, ic:"🥗", em:"salad", gift:{mo:3, mates:5, cool:"week", get msg(){ return Lg("Takım bir masada: uyum arttı!", "The whole team at one table!"); }, get done(){ return Lg("BU HAFTA ISMARLADIN", "TREATED THIS WEEK"); }}, get nm(){ return Lg("Takıma Yemek Ismarla", "Team Dinner"); }, price:500, get desc(){ return Lg(`+${giftMo(this)} moral, +5 uyum · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale, +5 team chemistry · once a week${giftTail(this)}`); }},
   {id:"dostParti", lsc:1, ic:"🎉", em:"party", gift:{mo:8, mates:8, cool:"season", get msg(){ return Lg("Parti efsaneydi!", "Legendary party!"); }, get done(){ return Lg("BU SEZON YAPTIN", "THROWN THIS SEASON"); }}, get nm(){ return Lg("Parti Ver", "Throw a Party"); }, price:2500, get desc(){ return Lg("+8 moral, +8 uyum · sezonda bir", "+8 morale, +8 team chemistry · once a season"); }},
   {id:"dostForma", ic:"👕", em:"jersey", gift:{mo:6, get msg(){ return Lg("Mahalle çocukları formalarını giydi!", "The neighborhood kids love their jerseys!"); }}, get nm(){ return Lg("Mahalleye Forma Dağıt", "Jerseys for the Kids"); }, price:4000, get desc(){ return Lg("Hemen +6 moral, +200 taraftar", "+6 morale now, +200 fans"); }},
@@ -1681,11 +1683,11 @@ const SHOP = [
 const JEWELS = [["Pırlanta Kolye", "Diamond Necklace", 30000, 150], ["Yakut Yüzük", "Ruby Ring", 45000, 180], ["Zümrüt Bilezik", "Emerald Bracelet", 65000, 220],
   ["Safir Küpe", "Sapphire Earrings", 90000, 270], ["İnci Gerdanlık", "Pearl Choker", 120000, 330], ["Altın Taç", "Gold Tiara", 160000, 400]];   // [ad TR, ad EN, fiyat, taraftar]
 const jewelIx = () => Math.min((S && S.jewel) | 0, JEWELS.length - 1), seqMore = it => !!(it && it.seq && ((S && S.jewel) | 0) < JEWELS.length);
-const SHOP_FANS = {motor:90, tablo:220, at:400, heli:900, motoryat:2000, ada:4000, altinAraba:300, elmasSaat:150, araba:40, sporaraba:150, suv:350, saat:250, villa:500, aileAraba:80, aileEv:300, telefon:30, kamera:120, kiyafet:100, yat:600, jet:1500, kizKolye:150, dostForma:200};
+const SHOP_FANS = {motor:90, tablo:220, at:400, heli:900, motoryat:2000, ada:4000, altinAraba:2500, elmasSaat:150, araba:40, sporaraba:150, suv:350, saat:250, villa:500, aileAraba:80, aileEv:300, telefon:30, kamera:120, kiyafet:100, yat:600, jet:1500, kizKolye:150, dostForma:200};
 const houseLv = () => owns("villa") ? {m:6, e:15} : owns("buyukev") ? {m:4, e:10} : owns("ev") ? {m:2, e:6} : {m:0, e:0};
 const weeklyMorale = () => (owns("suv") ? 5 : owns("sporaraba") ? 3 : owns("araba") ? 1 : 0) + houseLv().m + (owns("kulaklik") ? 1 : 0) + (owns("aileAraba") ? 1 : 0) + (owns("aileEv") ? 3 : 0) + academyMorale() + homeMorale()
   + (owns("evsinema") ? 2 : 0) + (owns("kiyafet") ? 1 : 0) + (owns("motoryat") ? 7 : owns("yat") ? 4 : 0) + (owns("jet") ? 6 : 0) + (owns("kizKolye") ? 2 : 0)
-  + (owns("motor") ? 1 : 0) + (owns("tablo") ? 2 : 0) + (owns("at") ? 3 : 0) + (owns("heli") ? 4 : 0) + (owns("ada") ? 8 : 0) + (owns("altinAraba") ? 2 : 0) + (owns("elmasSaat") ? 1 : 0) + (window.MZ_MORALE ? window.MZ_MORALE() : 0);   // 12 Ara 2026 yeni lüksler   // 10 Ara 2026 yeni Lüks ve Sosyal eşyalar
+  + (owns("motor") ? 1 : 0) + (owns("tablo") ? 2 : 0) + (owns("at") ? 3 : 0) + (owns("heli") ? 4 : 0) + (owns("ada") ? 8 : 0) + (owns("altinAraba") ? 8 : 0) + (owns("elmasSaat") ? 1 : 0) + (window.MZ_MORALE ? window.MZ_MORALE() : 0);   // 12 Ara 2026 yeni lüksler   // 10 Ara 2026 yeni Lüks ve Sosyal eşyalar
 // 12 Ara 2026 (kullanıcı: "haftalık hediyeler üst üste alınınca etkisi azalsın"): art arda haftalarda moral %100 → %60 → %35 → %20; bir hafta ara verince tazelenir
 const GIFT_RUN = [1, 0.6, 0.35, 0.2];
 const giftRun = it => { const G = S.giftRun && S.giftRun[it.id]; return G && G.w === absW() - 1 ? G.n : 0; };
@@ -2616,8 +2618,8 @@ const SHOP_TABS = [["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["dolap", "sho
 const lifeTabs = () => [["mah", "cityscape", () => Lg("Mahallem", "My Block")], ["saha", "ball", () => Lg("Mahalle Sahası", "Street Court")], ...(owns("ev") ? [["ev", "house-garden", () => Lg("Evim", "Home")]] : [])];
 const lifeHome = () => owns("ev") ? "ev" : "mah";   // 10 Ara 2026 (kullanıcı): Ailem sekmesi kalktı, aile hediyeleri ve moral kartı Mağaza › Aile'de   // Ailem = moral + aile hediyeleri, Mahallem = saha + akademi
 const SHOP_CAT = {perf:["icecek", "icecek4", "icecek4g", "super", "super4", "top", "sutmak", "yatak", "kosu", "agirlik", "buz", "diyet", "video", "fizyo", "hoca"], aile:["anneCicek", "aileTatil", "aileAraba", "aileEv"],
-  kiz:["kizSinema", "kizYemek", "kizHediye", "kizTatil", "kizKolye"], dost:["dostYemek", "dostParti", "dostForma"],
-  kendine:["kulaklik", "telefon", "kamera", "evsinema", "kiyafet", "araba", "motor", "saat", "ev", "sporaraba", "tablo", "suv", "buyukev", "at", "yat", "villa", "heli", "jet", "motoryat", "ada"], gemlux:["altinAraba", "elmasSaat"]};
+  kiz:["kizSinema", "kizYemek", "kizKonser", "kizHediye", "kizTatil", "kizKolye"], dost:["dostOyun", "dostYemek", "dostParti", "dostForma"],
+  kendine:["kulaklik", "telefon", "kamera", "evsinema", "kiyafet", "araba", "motor", "saat", "ev", "sporaraba", "tablo", "suv", "buyukev", "at", "yat", "villa", "heli", "jet", "motoryat", "ada"], gemlux:["elmasSaat"]};
 function shopCard(it){
   const have = it.use ? (S.items[it.pack ? it.pack.id : it.id]||0) : owns(it.id), price = priceOf(it), can = it.gem ? (S.gems || 0) >= it.gem : S.money >= price, owned = !it.use && have && !seqMore(it), full = bagFull(it), used = giftUsed(it);
   const lockBy = !owned && it.need && !owns(it.need) ? SHOP.find(x => x.id === it.need) : null;
@@ -5199,7 +5201,7 @@ function dunkSlam(){
   if(st.k === "spin" || st.k === "windmill") confetti(70);
   M.popups = M.popups.filter(p => !p.big); M.popups.push({txt:M.alley ? "ALLEY-OOP!" : st.nm, x:200, y:RIM_Y - 96, t:0, color:"#ffc83d", big:true});
   if(M.alley && !M.drill){ M.alleys = (M.alleys||0) + 1; M.alleyNm = M.alley.nm; chemAdd(M.alley.nm, 8); M.cheer = 3.2; }
-  SFX.dunk(); SFX.rim(); buzz([50, 30, 90]);
+  SFX.dunk(); SFX.rim(); buzz([90, 30, 140, 30]); setTimeout(() => buzz([60, 30, 80, 30]), 120);   // 12 Ara 2026: top çemberden geçerken güçlü çift titreşim (iOS: 4'lü desen = en güçlü vuruş)
 }
 
 /* =========================================================
@@ -6822,7 +6824,7 @@ function lifeCard(mode){
   if(mode === "mah" && owns("ev")){ const mus = flatMode() === "museum";
     return `<section class="pn white life-card"><canvas id="lifeCv" data-mode="mah" width="720" height="380"></canvas>
     <div class="life-tx"><b>${mus ? Lg("Mahallenin müzesi","The block's museum") : Lg("Eski mahallen","Your old block")}</b><small>${mus ? Lg("Eski daireni mahalleli müze yaptı", "The neighbors turned your old flat into a museum") : Lg("Eski dairende artık başkası oturuyor", "Someone else lives in your old flat now")}</small></div></section>`; }
-  const hs = owns("villa") ? Lg("Havuzlu villa","Villa") : owns("buyukev") ? Lg("Büyük ev","Big house") : owns("ev") ? Lg("Kendi evin","Your house") : Lg("Kiralık daire","Rented flat");
+  const hs = owns("villa") ? Lg("Havuzlu villa","Villa") : owns("buyukev") ? Lg("Büyük ev","Big house") : owns("ev") ? Lg("Kendi evin","Your house") : Lg("Sokağım","My street");
   const cars = ["suv", "sporaraba", "araba"].filter(owns).length;
   return `<section class="pn white life-card"><canvas id="lifeCv" data-mode="${mode || ""}" width="720" height="380"></canvas>
     <div class="life-tx"><b>${hs}</b><small>${cars ? Lg(`${cars} araba`, `${cars} car${cars > 1 ? "s" : ""}`) : Lg("Araba yok","No car")} · ${Lg(`Ev ${homeLv()}/${HOME_UP.length}`, `Home ${homeLv()}/${HOME_UP.length}`)}</small></div></section>`;
@@ -10031,7 +10033,7 @@ function gemShopHtml(inTab){
   h += row("xtr", im("trainer", ""), Lg("Uzman antrenör","Expert trainer"), xTr() ? Lg(`Aktif · ${S.xTr} maç kaldı · alırsan +${X_MATCH} maç`, `Active · ${S.xTr} games left · buy for +${X_MATCH}`) : Lg(`Antrenman 15 enerji (20 yerine), maç sonu +${XTR_BACK} enerji · ${X_MATCH} maç`, `Training costs 15 energy (not 20), +${XTR_BACK} energy after games · ${X_MATCH} games`), gemTx(XTR_G), "g");
   h += row("energy", im("bolt", ""), Lg(`Enerji doldur (+${GEM_E_N})`, `Energy refill (+${GEM_E_N})`), wk ? Lg("Bu hafta kullandın","Used this week") : S.energy >= 100 ? Lg("Enerjin zaten dolu","Energy already full") : Lg("Haftada bir kez · gün harcamaz","Once a week · no day used"), gemTx(GEM_E), "g", wk || S.energy >= 100);
   if(t3) h += row("t3", im("tv", ""), Lg("3. antrenmanı reklamsız aç","Unlock 3rd training, no ad"), Lg("Bu hafta için","For this week"), gemTx(GEM_T3), "g");
-  h += row("lux", im("gem", ""), Lg("Elmasla lüks","Gem luxury"), Lg("Altın Spor Araba, Elmas Saat","Gold Sports Car, Diamond Watch"), "›", "p");
+  h += row("lux", im("gem", ""), Lg("Elmasla lüks","Gem luxury"), Lg("Elmas Saat","Diamond Watch"), "›", "p");
   return h;
 }
 function gemShopClick(e, re, inSheet){
@@ -10999,7 +11001,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     motor:[[Lg("+90 taraftar","+90 fans"),0],[Lg("+1 moral","+1 morale"),1]], tablo:[[Lg("+220 taraftar","+220 fans"),0],[Lg("+2 moral","+2 morale"),1]],
     at:[[Lg("+400 taraftar","+400 fans"),0],[Lg("+3 moral","+3 morale"),1]], heli:[[Lg("+900 taraftar","+900 fans"),0],[Lg("+4 moral","+4 morale"),1],[Lg("+5 enerji","+5 energy"),1]],
     motoryat:[[Lg("+2.000 taraftar","+2,000 fans"),0],[Lg("+7 moral","+7 morale"),1]], ada:[[Lg("+4.000 taraftar","+4,000 fans"),0],[Lg("+8 moral","+8 morale"),1],[Lg("+5 enerji","+5 energy"),1]],
-    altinAraba:[[Lg("+300 taraftar","+300 fans"),0],[Lg("+2 moral","+2 morale"),1]], elmasSaat:[[Lg("+150 taraftar","+150 fans"),0],[Lg("+1 moral","+1 morale"),1]]});
+    altinAraba:[[Lg("+2.500 taraftar","+2,500 fans"),0],[Lg("+8 moral","+8 morale"),1]], elmasSaat:[[Lg("+150 taraftar","+150 fans"),0],[Lg("+1 moral","+1 morale"),1]]});
   function shopY(){ [$("vShop"), $("vLife")].forEach(shopY1); }   // 10 Ara 2026: Mağaza ve Yaşam (aile hediyeleri) aynı düzenlemeyi alır
   function shopY1(v){
     if(!v) return; const fxs = FX(), wk = Lg(" /hafta", " /week");
@@ -11124,26 +11126,26 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=57"></script>
-<script src="assets/saha.js?v=57"></script>
-<script src="assets/mac.js?v=57"></script>
-<script src="assets/hediye.js?v=57"></script>
-<script src="assets/elmas_ayakkabi.js?v=57"></script>
-<script src="assets/magaza.js?v=57"></script>
-<script src="assets/yasam.js?v=57"></script>
-<script src="assets/arayuz.js?v=57"></script>
-<script src="assets/giris.js?v=57"></script>
-<script src="assets/kariyer.js?v=57"></script>
-<script src="assets/gece.js?v=57"></script>
-<script src="assets/top.js?v=57"></script>
-<script src="assets/smac.js?v=57"></script>
-<script src="assets/yenile.js?v=57"></script>
-<script src="assets/magaza2.js?v=57"></script>
-<script src="assets/etkinlik.js?v=57"></script>
-<script src="assets/mahalle33.js?v=57"></script>
-<script src="assets/zorluk.js?v=57"></script>
-<script src="assets/kadin.js?v=57"></script>
-<script src="assets/mini.js?v=57"></script>
-<script src="assets/detay.js?v=57"></script>
+<script src="assets/oyuncu.js?v=58"></script>
+<script src="assets/saha.js?v=58"></script>
+<script src="assets/mac.js?v=58"></script>
+<script src="assets/hediye.js?v=58"></script>
+<script src="assets/elmas_ayakkabi.js?v=58"></script>
+<script src="assets/magaza.js?v=58"></script>
+<script src="assets/yasam.js?v=58"></script>
+<script src="assets/arayuz.js?v=58"></script>
+<script src="assets/giris.js?v=58"></script>
+<script src="assets/kariyer.js?v=58"></script>
+<script src="assets/gece.js?v=58"></script>
+<script src="assets/top.js?v=58"></script>
+<script src="assets/smac.js?v=58"></script>
+<script src="assets/yenile.js?v=58"></script>
+<script src="assets/magaza2.js?v=58"></script>
+<script src="assets/etkinlik.js?v=58"></script>
+<script src="assets/mahalle33.js?v=58"></script>
+<script src="assets/zorluk.js?v=58"></script>
+<script src="assets/kadin.js?v=58"></script>
+<script src="assets/mini.js?v=58"></script>
+<script src="assets/detay.js?v=58"></script>
 </body>
 </html>

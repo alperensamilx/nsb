@@ -112,10 +112,14 @@
   function chips(){
     if(dolap()){ const own = items(CAT).filter(x => x.own).length, nm = (CATS.find(c => c[0] === CAT) || CATS[0])[1]();
       return `<div class="m2-dh"><b>${up(nm)}</b><i>${own}</i><button class="${CAT === "dovme" ? "on" : ""}" data-m2cat="dovme">${T("Dövmelerim", "My tattoos")}</button><button data-stab="acc">＋ ${T("Mağazadan al", "Get more")}</button></div>`; }
-    const free = window.AZ && AZ.freeReady && AZ.freeReady() || Object.values((S.chest && S.chest.tk) || {}).some(n => n > 0);
-    /* 12 Ara 2026 (kullanıcı: "kutu açmalar nereye gitmiş, bulamadım"): Kutular sıranın başında, altın çerçeveli; ücretsiz hak varsa kırmızı nokta */
-    return `<div class="m2-cats">${[CATS.find(c => c[0] === "kutu")].concat(CATS.filter(c => c[0] !== "kutu")).map(([k, nm]) => { const n = k === "kutu" ? 3 : items(k).length;
-      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""} ${k === "kutu" ? "bx" + (free ? " fr" : "") : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; }).join("")}</div>`;
+    /* 12 Ara 2026 (kullanıcı: "kutular kategorilerden çıksın, kolay bulunan ayrı bir yere gelsin"): Kutular artık Günün Fırsatı'nın altındaki bantta (boxBand) */
+    return `<div class="m2-cats">${CATS.filter(c => c[0] !== "kutu").map(([k, nm]) => { const n = items(k).length;
+      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; }).join("")}</div>`;
+  }
+  const boxFree = () => !!(window.AZ && AZ.freeReady && AZ.freeReady()) || Object.values((S.chest && S.chest.tk) || {}).some(n => n > 0);
+  function boxBand(){
+    const on = CAT === "kutu", free = boxFree(), pic = window.AZ && AZ.chest ? `<img src="${AZ.chest("sokak", 0)}" alt="">` : "";
+    return `<button class="m2-boxb ${on ? "on" : ""} ${free ? "fr" : ""}" data-m2cat="${on ? "ayakkabi" : "kutu"}"><span class="m2-bxi">${pic}</span><span class="m2-bxt"><b>${T("KUTU AÇ", "OPEN BOXES")}</b><small>${free ? T("Ücretsiz kutun hazır!", "Your free box is ready!") : T("Ayakkabı, kıyafet ve elmas çıkabilir", "Sneakers, gear and gems inside")}</small></span><u>${on ? "✕" : "›"}</u></button>`;
   }
   function filters(list){
     if(dolap() || CAT === "top" || CAT === "smac" || CAT === "dovme" || CAT === "kutu") return "";
@@ -158,7 +162,8 @@
     const grid = CAT === "kutu" ? `<div id="m2box"></div>`
       : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Mağaza</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Shop</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
     return dolap() ? `<div class="m2 dl">${hero()}${chips()}${grid}${kombin()}${window.ET ? ET.kolBtn() : ""}${bar()}</div>`
-      : `<div class="m2 st">${hero()}${window.ET && CAT !== "kutu" ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${chips()}${filters(all)}${grid}${bar()}</div>`;   /* 12 Ara 2026 (kullanıcı: "günün fırsatı yukarılarda olsun, en altta değil") */
+      : CAT === "kutu" ? `<div class="m2 st">${hero()}${window.ET ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${boxBand()}${grid}${chips()}</div>`
+      : `<div class="m2 st">${hero()}${window.ET ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${boxBand()}${chips()}${filters(all)}${grid}${bar()}</div>`;   /* 12 Ara 2026 (kullanıcı: "günün fırsatı yukarılarda olsun, en altta değil") */
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
@@ -342,6 +347,14 @@
   .m2-cats span{display:grid;place-items:center;height:34px} .m2-cats span img.th,.m2-cats span canvas,.m2-cats span svg{width:44px!important;height:32px!important;object-fit:contain;display:block} .m2-cats span img.off{opacity:.45;filter:grayscale(1)} .m2-cats span em{font-style:normal;font-size:24px;line-height:1}
   .m2-cats b{display:block;margin-top:3px;font:800 10.5px/1 var(--ui);color:#dfe6ff;white-space:nowrap} .m2-cats i{position:absolute;left:5px;top:4px;font:800 8.5px/1 var(--ui);font-style:normal;color:#8f9ad0} .m2-cats button.on i{color:#5a648f}
   .m2-deal{margin-top:14px}
+  .m2-boxb{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:6px 12px 6px 6px;border-radius:14px;text-align:left;
+    background:radial-gradient(ellipse 60% 130% at 0 50%,rgba(255,200,61,.45),transparent 70%),linear-gradient(100deg,#5a3d10,#2c1c06 70%);box-shadow:inset 0 0 0 2px #ffc83d,0 4px 0 #1a1002}
+  .m2-boxb.on{background:linear-gradient(100deg,#7a5414,#3d2708 70%)}
+  .m2-bxi{flex:none;width:70px;height:52px;display:grid;place-items:center} .m2-bxi img{width:70px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+  .m2-bxt{flex:1;min-width:0} .m2-bxt b{display:block;font:900 15px/1.1 var(--ui);letter-spacing:.6px;color:#ffe08a} .m2-bxt small{display:block;margin-top:3px;font:700 11px/1.2 var(--ui);color:#f3dfb0}
+  .m2-boxb u{flex:none;text-decoration:none;font:900 20px/1 var(--ui);color:#ffe08a}
+  .m2-boxb.fr::before{content:"";position:absolute;left:6px;top:6px;width:11px;height:11px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 2px #2c1c06,0 0 8px #ff4d5e;animation:m2bxp 1.2s ease-in-out infinite}
+  @keyframes m2bxp{50%{transform:scale(1.25)}}
   /* dolabım: soyunma odası (sıcak ahşap tonları) */
   .m2.dl .m2-hero{background:linear-gradient(160deg,#6a4322,#2c1a0c);box-shadow:inset 0 0 0 2px #d39a55,0 5px 0 #140b04,0 12px 18px rgba(10,5,0,.7)}
   .m2.dl .m2-hero::before{content:"";position:absolute;inset:0;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 26px);pointer-events:none}

@@ -721,7 +721,10 @@
   #vTrain .th-row .h{font-size:20px}
   #vTrain .th-row small{margin-top:2px;font-size:10.5px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #vTrain .en-row>img{width:26px;height:26px}
-  #vTrain .y2-rec{margin-top:6px;gap:6px}
+  #vTrain .y2-rec{margin-top:6px;gap:6px;grid-auto-flow:row dense;grid-auto-rows:1fr}
+  /* 12 Ara 2026 (kullanıcı: "iki içecek alt alta aynı sütunda olsun"): solda Dinlen + Reklamla Dinlen, sağda Enerji + Süper İçecek; reklam karosu yoksa Dinlen iki satırı kaplar */
+  #vTrain .y2-rec>[data-rest],#vTrain .y2-rec>[data-adrest]{grid-column:1} #vTrain .y2-rec>.rcard:not([data-rest]):not([data-adrest]){grid-column:2}
+  #vTrain .y2-rec:not(:has(>[data-adrest]))>[data-rest]{grid-row:span 2}
   #vTrain .rcard.y2-rb{min-height:0;padding:4px 7px 4px 5px;border-radius:10px}
   #vTrain .rcard.y2-rb .r-ic,#vTrain .rcard.y2-rb .r-ic img{width:24px;height:24px}
   #vTrain .rcard.y2-rb .r-ic img.at-th{width:30px!important;height:22px!important;margin:0!important;position:static!important}

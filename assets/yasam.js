@@ -426,7 +426,7 @@
   const ok = t => `<span class="mz-ok"><img src="assets/ui/check-on.png" alt="">${t}</span>`;
   const wk = () => T(" /hafta", " /week");
   function hero(){
-    const lv = homeLv(), nm = owns("villa") ? T("Havuzlu villa", "Villa with a pool") : owns("buyukev") ? T("Büyük ev", "Big house") : owns("ev") ? T("Kendi evin", "Your own house") : T("Kiralık daire", "Rented flat");
+    const lv = homeLv(), nm = owns("villa") ? T("Havuzlu villa", "Villa with a pool") : owns("buyukev") ? T("Büyük ev", "Big house") : owns("ev") ? T("Kendi evin", "Your own house") : T("Sokağım", "My street");
     const cars = CARS.filter(owns).length, rooms = [[8, "h7"], [9, "h8"], [10, "h9"]].filter(x => lv >= x[0]);
     const home = owns("ev");
     return `<section class="yz-hero"><img class="yz-sc" ${home ? "" : 'style="aspect-ratio:360/236"'} src="${home ? sceneUrl() : streetUrl()}" alt="">${rooms.length ? `<div class="yz-rooms">${rooms.map(x => `<i>${img(x[1])}</i>`).join("")}</div>` : ""}
@@ -483,7 +483,7 @@
       <div class="mz-ln"><div><b>${sel + 1}. ${u.nm()}</b><small>${u.d()}</small>${u.run ? `<div class="mz-ch"><span class="neg">${runTx} −${fmt(u.run)}${wk()}</span></div>` : ""}${note}</div><div class="mz-act">${actH}</div></div>
       ${cstep ? `<button class="btn royal sm yz-go" data-act="cstep" data-cs="${sel}">${T("BU ADIMLA SAHAYI GÖR", "PREVIEW THE COURT")}</button>` : ""}</section>`;
   }
-  const LUXALL = ["araba", "sporaraba", "suv", "hiper", "yat", "motoryat", "motor", "jetski", "tablo", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "heli", "jet", "ada", "scooter", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
+  const LUXALL = ["araba", "sporaraba", "suv", "hiper", "yat", "motoryat", "motor", "jetski", "tablo", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "heli", "jet", "ada", "bisiklet", "scooter", "altinAraba", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
   function shelf(){
     const all = LUXALL.concat(MZ.COLS.reduce((a, C) => a.concat(C.items.map(x => x[0])), [])), mine = all.filter(owns);
     return sec(T(`VİTRİNİM · ${mine.length}/${all.length}`, `MY SHOWCASE · ${mine.length}/${all.length}`)) + (mine.length ? `<div class="yz-shelf">${mine.map(id => `<i title="${(SHOP.find(x => x.id === id) || {}).nm || ""}">${img(id)}</i>`).join("")}</div>` : hint(T("Lüks'ten aldıkların burada sergilenir.", "What you buy in Luxury is displayed here.")))
@@ -492,7 +492,7 @@
   /* 12 Ara 2026 (kullanıcı: "hayatım sekmesinde en üstte vitrinim olsun, ev ile hayatım aynı şey çıkıyor; vitrinde eşyalar, araçlar, mülklerim sekmeleri olsun"):
      Hayatım'ın başındaki ev sahnesi kalktı (o artık yalnızca Evim'de); yerine üç sekmeli vitrin geldi. Sahip olunanlar renkli, olmayanlar kilitli gölge. */
   const VTS = [["esya", () => T("Eşyalarım", "My Items"), ["kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat", "elmasSaat", "tablo", "z_okyanus", "z_lav", "z_galaksi", "z_saray", "s_forma", "s_top", "s_kupa", "s_yuzuk"]],
-    ["arac", () => T("Araçlarım", "My Vehicles"), ["scooter", "motor", "araba", "sporaraba", "suv", "hiper", "altinAraba", "jetski", "yat", "motoryat", "heli", "jet", "g_kum", "g_yildirim", "g_buzul", "g_gece"]],
+    ["arac", () => T("Araçlarım", "My Vehicles"), ["bisiklet", "scooter", "motor", "araba", "sporaraba", "suv", "hiper", "altinAraba", "jetski", "yat", "motoryat", "heli", "jet", "g_kum", "g_yildirim", "g_buzul", "g_gece"]],
     ["mulk", () => T("Mülklerim", "My Property"), ["ev", "buyukev", "villa", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "at", "ada"]]];
   function vitrin(){
     const have = id => SHOP.some(x => x.id === id), cur = VTS.find(x => x[0] === VT) || VTS[0], ids = cur[2].filter(have), mine = ids.filter(owns);
@@ -509,7 +509,7 @@
      Evim = ev satın alma + geliştirme + hayat hedefleri · Varlıklar = vitrin + o rafın satın alınabilirleri · İlişkiler = durum + hediyeler · Mahalle. */
   const MU = () => MZ.ui;
   function varlik(){
-    const cur = VTS.find(x => x[0] === VT) || VTS[0], u = MU(), buy = u.TOYS.concat(u.DAILY).filter(id => cur[2].includes(id));
+    const cur = VTS.find(x => x[0] === VT) || VTS[0], u = MU(), buy = cur[2].filter(id => u.TOYS.includes(id) || u.DAILY.includes(id));   // 12 Ara 2026: sıra vitrindeki gibi (bisiklet, scooter, ...)
     return seg() + week() + vitrin()
       + (VT === "arac" ? u.LADS.filter((x, i) => i !== 1).map(([t, ids]) => u.ladder(t(), ids)).join("") : "")
       + (buy.length ? sec(VT === "esya" ? T("EŞYALAR", "ITEMS") : VT === "arac" ? T("BÜYÜK OYUNCAKLAR", "BIG TOYS") : T("MÜLKLER", "PROPERTY")) + u.grid(buy, "t-lux") : "")
