@@ -833,9 +833,14 @@
   function trainPerf(){
     const v = document.getElementById("vTrain"); if(!v || !S || !v.children.length) return;
     let p = document.getElementById("mzPerf"); if(!p){ p = document.createElement("div"); p.id = "mzPerf"; p.className = "mz"; v.appendChild(p); }
-    p.innerHTML = `<div class="mz-ph"><b>${T("PERFORMANS", "BOOSTS")}</b><small>${T("İçecek, antrenman ve sağlık", "Drinks, training and health")}</small></div>` + perf();
+    /* 12 Ara 2026 (kullanıcı: "performans başlığı performanslar başlarken onların başında olsun"): başlık içecek dolabının altında, ürünlerin üstünde */
+    p.innerHTML = perf();
+    { const ph = `<div class="mz-ph" style="margin-top:14px"><b>${T("PERFORMANS", "BOOSTS")}</b><small>${T("Antrenman ve sağlık", "Training and health")}</small></div>`, cool = p.querySelector(".mz-cool"), hint = p.querySelector("p.hint");
+      if(hint) hint.remove(); if(cool) cool.insertAdjacentHTML("afterend", ph); else p.insertAdjacentHTML("afterbegin", ph); }
     p.querySelectorAll("canvas[data-can]").forEach(c => canArt(c, c.dataset.can));
   }
+  /* içeceği olmayan kutuya dokununca aşağıdaki içecek dolabına iner */
+  document.addEventListener("click", ev => { const b = ev.target.closest("[data-godrink]"); if(!b) return; try{ SFX.tap(); }catch(_){} const c = document.querySelector("#mzPerf .mz-cool") || document.getElementById("mzPerf"); if(c) c.scrollIntoView({behavior:"smooth", block:"center"}); });
   { const oT = window.renderTrain; if(typeof oT === "function") window.renderTrain = function(){ const r = oT.apply(this, arguments); try{ trainPerf(); }catch(e){ console.error("[magaza] perf", e); } return r; }; }
   { const oG = window.showGemShop; if(typeof oG === "function") window.showGemShop = function(){ const r = oG.apply(this, arguments);
       try{ const el = document.getElementById("gemshop"); if(el){ const fix = () => { el.querySelectorAll('.gs-row[data-g="balls"], .gs-row[data-g="drinks"], .gs-row[data-g="shoe"]').forEach(x => x.remove()); gemIcons(el); };

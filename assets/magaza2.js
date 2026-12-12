@@ -49,7 +49,9 @@
     return [];
   }
   // 12 Ara 2026: günün fırsatı / haftanın takımı indirimi (etkinlik.js) fiyatın üstüne işlenir
-  const items = cat => items0(cat).map(it => { const o = window.ET && !it.own && it.gem ? ET.off(cat, it.key) : 0; if(o){ it.gem0 = it.gem; it.gem = Math.max(10, Math.round(it.gem*(1 - o)/10)*10); it.deal = o; } return it; });
+  const items = cat => items0(cat).map(it => { const o = window.ET && !it.own && it.gem ? ET.off(cat, it.key) : 0; if(o){ it.gem0 = it.gem; it.gem = Math.max(10, Math.round(it.gem*(1 - o)/10)*10); it.deal = o; } return it; })
+    /* 12 Ara 2026 (kullanıcı: "sıralama sıradandan eşsize aşağı doğru gitsin"): aksesuarlarda önce sıradan, en altta eşsiz; kademe içinde ucuzdan pahalıya */
+    .map((it, i) => [it, i]).sort((a, b) => ["ayakkabi", "bandana", "bileklik", "corap"].includes(cat) ? ((a[0].R.t | 0) - (b[0].R.t | 0) || (a[0].gem0 || a[0].gem || a[0].coin || 0) - (b[0].gem0 || b[0].gem || b[0].coin || 0) || a[1] - b[1]) : a[1] - b[1]).map(x => x[0]);
   const find = (cat, key) => items(cat).find(x => String(x.key) === String(key));
   const thumb = (it, s) => it.html ? it.html(s) : `<img class="th" src="${it.th}" alt="" draggable="false">`;
 
@@ -110,8 +112,10 @@
   function chips(){
     if(dolap()){ const own = items(CAT).filter(x => x.own).length, nm = (CATS.find(c => c[0] === CAT) || CATS[0])[1]();
       return `<div class="m2-dh"><b>${up(nm)}</b><i>${own}</i><button class="${CAT === "dovme" ? "on" : ""}" data-m2cat="dovme">${T("Dövmelerim", "My tattoos")}</button><button data-stab="acc">＋ ${T("Mağazadan al", "Get more")}</button></div>`; }
-    return `<div class="m2-cats">${CATS.map(([k, nm]) => { const n = k === "kutu" ? 3 : items(k).length;
-      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; }).join("")}</div>`;
+    const free = window.AZ && AZ.freeReady && AZ.freeReady() || Object.values((S.chest && S.chest.tk) || {}).some(n => n > 0);
+    /* 12 Ara 2026 (kullanıcı: "kutu açmalar nereye gitmiş, bulamadım"): Kutular sıranın başında, altın çerçeveli; ücretsiz hak varsa kırmızı nokta */
+    return `<div class="m2-cats">${[CATS.find(c => c[0] === "kutu")].concat(CATS.filter(c => c[0] !== "kutu")).map(([k, nm]) => { const n = k === "kutu" ? 3 : items(k).length;
+      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""} ${k === "kutu" ? "bx" + (free ? " fr" : "") : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; }).join("")}</div>`;
   }
   function filters(list){
     if(dolap() || CAT === "top" || CAT === "smac" || CAT === "dovme" || CAT === "kutu") return "";
@@ -154,7 +158,7 @@
     const grid = CAT === "kutu" ? `<div id="m2box"></div>`
       : list.length ? `<div class="m2-grid">${list.map(cell).join("")}</div>` : `<p class="m2-none">${dolap() ? T("Bu yuvada henüz bir şeyin yok. <b>Mağaza</b> sekmesinden alabilirsin.", "Nothing in this slot yet. Get some in the <b>Shop</b> tab.") : T("Bu süzgeçte ürün yok.", "Nothing matches this filter.")}</p>`;
     return dolap() ? `<div class="m2 dl">${hero()}${chips()}${grid}${kombin()}${window.ET ? ET.kolBtn() : ""}${bar()}</div>`
-      : `<div class="m2 st">${hero()}${chips()}${filters(all)}${grid}${window.ET && !SEL ? `<div class="m2-deal">${ET.dealsHtml()}</div>` : ""}${bar()}</div>`;
+      : `<div class="m2 st">${hero()}${window.ET && CAT !== "kutu" ? `<div class="m2-deal top">${ET.dealsHtml()}</div>` : ""}${chips()}${filters(all)}${grid}${bar()}</div>`;   /* 12 Ara 2026 (kullanıcı: "günün fırsatı yukarılarda olsun, en altta değil") */
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
@@ -331,6 +335,8 @@
   .m2-stx>small{display:block;margin:4px 0 8px;font:700 11.5px/1.25 var(--ui);color:#c3ccf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-stx>small i{font-style:normal;color:#ffc83d;font-weight:800}
   .m2-cats{display:flex;gap:6px;margin:11px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} .m2-cats::-webkit-scrollbar{display:none}
   .m2-cats button{position:relative;flex:none;width:66px;padding:6px 2px 6px;border-radius:13px;background:#141a52;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center}
+  .m2-cats button.bx:not(.on){background:linear-gradient(180deg,#5a3d10,#2c1c06);box-shadow:inset 0 0 0 2px #ffc83d} .m2-cats button.bx:not(.on) b{color:#ffe08a}
+  .m2-cats button.bx.fr::before{content:"";position:absolute;left:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 2px #141a52}
   .m2-cats button.on{background:#fff;box-shadow:0 3px 0 #9aa6d6} .m2-cats button.on b{color:#141b3c}
   .m2-cats button.try::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#19e0ff;box-shadow:0 0 6px #19e0ff}
   .m2-cats span{display:grid;place-items:center;height:34px} .m2-cats span img.th,.m2-cats span canvas,.m2-cats span svg{width:44px!important;height:32px!important;object-fit:contain;display:block} .m2-cats span img.off{opacity:.45;filter:grayscale(1)} .m2-cats span em{font-style:normal;font-size:24px;line-height:1}
@@ -351,8 +357,8 @@
   .m2-chips{display:flex;gap:6px;margin:10px -14px 0;padding:0 14px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} .m2-chips::-webkit-scrollbar{display:none}
   .m2-chips button{flex:none;padding:8px 11px;border-radius:999px;background:#1a2260;font:800 12px/1 var(--ui);color:#c3ccf5;box-shadow:inset 0 0 0 2px #2c3a8a}
   .m2-chips button.on{background:#fff;color:#141b3c;box-shadow:none} .m2-chips i{font-style:normal;font-size:10px;opacity:.65}
-  .m2-fil{display:flex;gap:5px;margin:2px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none} .m2-fil::-webkit-scrollbar{display:none}
-  .m2-fil button{flex:none;padding:6px 8px;border-radius:8px;background:#141a52;color:var(--c,#aeb8ee);box-shadow:inset 0 0 0 1.5px var(--c,#2c3a8a);font:800 10.5px/1 var(--ui)}
+  .m2-fil{display:flex;gap:7px;margin:4px -14px 0;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none} .m2-fil::-webkit-scrollbar{display:none}
+  .m2-fil button{flex:none;min-width:58px;padding:11px 13px;border-radius:11px;background:#141a52;color:var(--c,#aeb8ee);box-shadow:inset 0 0 0 2px var(--c,#2c3a8a);font:800 13.5px/1 var(--ui)}
   .m2-fil button.on{background:var(--c,#fff);color:#141b3c}
   .m2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px}
   .m2-it{position:relative;padding:14px 3px 6px;border-radius:13px;text-align:center;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#151b55),#0f1444);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,#1b2550)}

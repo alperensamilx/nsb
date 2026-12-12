@@ -148,6 +148,20 @@
   #create.gz4 .styles button.on{background:linear-gradient(180deg,#ff9a3c,#e8641a)!important;box-shadow:0 4px 0 #a84a10,0 0 22px rgba(255,138,60,.5)!important}
   #create.gz4 .styles button.on small{color:#fff3e2!important}
   #create.gz4 .cfoot{background:none!important;box-shadow:none!important;border:0!important}
+  /* 12 Ara 2026 (kullanıcı: "kayıt ekranının arka planı daha koyu olsun, isim alttaki yazılarla aynı hizada olsun, yanındakiler dağınık olmasın, orasının düzeni de") */
+  #create.gz.gz4{background:radial-gradient(120% 46% at 86% -8%,rgba(255,138,60,.16),transparent 62%),linear-gradient(180deg,#171029 0,#0e0a1d 48%,#06050d 100%)!important}
+  #create.gz4 #cPreview .kr-tags img{width:18px!important;height:18px!important;margin-right:5px!important;vertical-align:-4px!important}
+  #create.gz4 #cPreview .kr-team{gap:5px}
+  #create.gz4 .gz-form .field label{display:block;margin:0 0 6px!important;padding-left:2px;line-height:16px}
+  #create.gz4 .gz-form .frow{gap:10px;align-items:flex-start}
+  #create.gz4 .f-num{flex:none;width:132px}
+  #create.gz4 .stepper{height:48px;gap:0;padding:0 6px;justify-content:space-between;align-items:center;border-radius:15px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+  #create.gz4 .stepper button{width:36px!important;height:36px!important;border-radius:11px!important;font-size:22px;line-height:1;box-shadow:0 2px 0 #a84a10!important}
+  #create.gz4 .stepper b{flex:1;text-align:center;font-size:26px;line-height:1}
+  #create.gz4 #cGenField{display:block}
+  #create.gz4 #cGenField .kd-gen button{height:48px;border-radius:15px;border:0;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+  #create.gz4 #cGenField .kd-gen button.on{background:rgba(255,122,26,.22);box-shadow:inset 0 0 0 2.5px #ff9a3c}
+  @media (max-height:700px){#create.gz4 .stepper,#create.gz4 #cGenField .kd-gen button{height:42px}}
   </style>`);
   /* ---------- giriş: canlı saha ---------- */
   let dummy = null, raf = 0, lastT = 0, sampled = false;

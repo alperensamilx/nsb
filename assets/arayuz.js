@@ -575,11 +575,12 @@
     setTimeout(() => { const n = $id("azAdN"); if(n) n.textContent = T("Ödülün 1 saniye sonra geliyor", "Your reward arrives in 1 second"); }, 1000);
     setTimeout(() => { o.remove(); done(); }, 2000);
   }
-  const priceTx = k => CH[k].free ? (freeReady() ? T("ÜCRETSİZ", "FREE") + (tok() > 1 ? " ×" + tok() : "") : adLeft() ? T("Reklamla", "Watch ad") : T("Yarın", "Tomorrow")) : gemTx(CH[k].gem);
-  const canOpen = k => CH[k].free ? (freeReady() || adLeft() > 0) : (S.gems || 0) >= CH[k].gem;
+  const ktok = k => (S.chest && S.chest.tk && S.chest.tk[k]) | 0;   /* 12 Ara 2026: günlük ödülden gelen kutu hakkı (elmaslı kutular için) */
+  const priceTx = k => !CH[k].free && ktok(k) > 0 ? T("ÜCRETSİZ", "FREE") + (ktok(k) > 1 ? " ×" + ktok(k) : "") : CH[k].free ? (freeReady() ? T("ÜCRETSİZ", "FREE") + (tok() > 1 ? " ×" + tok() : "") : adLeft() ? T("Reklamla", "Watch ad") : T("Yarın", "Tomorrow")) : gemTx(CH[k].gem);
+  const canOpen = k => ktok(k) > 0 ? true : CH[k].free ? (freeReady() || adLeft() > 0) : (S.gems || 0) >= CH[k].gem;
   function panel(){
     return `<section class="cz-panel ${RETRO ? "pn rt" : ""}"><h3>${T("KUTULAR", "BOXES")}</h3><p>${T("İçinden aksesuar çıkar: sıradandan eşsize. Sokak Kutusu günde bir ücretsiz, sonra günde 2 kez reklamla.", "Accessories inside, from common to ultra. The Street Box is free once a day, then twice a day by watching an ad.")}</p>
-      <div class="cz-row">${Object.keys(CH).map(k => `<button class="cz-c ${CH[k].free ? (freeReady() ? "free" : adLeft() ? "" : "wait") : ""}" data-cz="${k}" style="--c:${CH[k].col}"><img src="${chest(k, 0)}" alt=""><b>${CH[k].nm}</b><span>${priceTx(k)}</span></button>`).join("")}</div></section>`;
+      <div class="cz-row">${Object.keys(CH).map(k => `<button class="cz-c ${CH[k].free ? (freeReady() ? "free" : adLeft() ? "" : "wait") : ktok(k) > 0 ? "free" : ""}" data-cz="${k}" style="--c:${CH[k].col}"><img src="${chest(k, 0)}" alt=""><b>${CH[k].nm}</b><span>${priceTx(k)}</span></button>`).join("")}</div></section>`;
   }
   function openChest(kind){
     let st = "ask", res = null; const C0 = CH[kind];
@@ -594,7 +595,7 @@
       if(st === "ask" || st === "shake"){ const can = canOpen(kind);
         el.innerHTML = `${st === "shake" ? `<div class="cz-rays pre"></div>` : ""}<h2 style="position:relative">${C0.nm}</h2><p class="cz-sub" style="position:relative">${st === "shake" ? "…" : T("İçinden ne çıkabilir?", "What can it drop?")}</p><div class="cz-stage ${st === "shake" ? "shake" : ""}"><img src="${chest(kind, 0)}" alt=""></div>${odds()}
           <p class="cz-note">${T("Sahip olduğun parça tekrar çıkmaz. O kademede her şey sendeyse elmas iadesi gelir. Ayakkabılar nadirliğine göre Hız ve Şut bonusu verir.", "You never get a piece you already own. If you own everything in a tier, you get gems back. Shoes give Speed and Shot bonuses by rarity.")}</p>
-          <div class="cz-btns"><button class="cz-go ${C0.free ? "" : "g"}" data-czo="open" ${st === "shake" || (C0.free && !can) ? "disabled" : ""}>${C0.free ? (freeReady() ? T("ÜCRETSİZ AÇ", "OPEN FREE") : can ? T(`REKLAM İZLE VE AÇ · ${adLeft()}/${AD_MAX}`, `WATCH AD TO OPEN · ${adLeft()}/${AD_MAX}`) : T("YARIN YENİSİ GELİR", "NEW ONE TOMORROW")) : can ? `${T("AÇ", "OPEN")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button><button class="cz-x" data-czo="x">${T("KAPAT", "CLOSE")}</button></div>`; }
+          <div class="cz-btns"><button class="cz-go ${C0.free ? "" : "g"}" data-czo="open" ${st === "shake" || (C0.free && !can) ? "disabled" : ""}>${C0.free ? (freeReady() ? T("ÜCRETSİZ AÇ", "OPEN FREE") : can ? T(`REKLAM İZLE VE AÇ · ${adLeft()}/${AD_MAX}`, `WATCH AD TO OPEN · ${adLeft()}/${AD_MAX}`) : T("YARIN YENİSİ GELİR", "NEW ONE TOMORROW")) : ktok(kind) > 0 ? T("ÜCRETSİZ AÇ", "OPEN FREE") : can ? `${T("AÇ", "OPEN")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button><button class="cz-x" data-czo="x">${T("KAPAT", "CLOSE")}</button></div>`; }
       else { const R = RAR[res.r] || RAR[0], sub = res.t === "piece" ? T("Takım parçası · üstüne takıldı", "Set piece · now equipped") : res.t === "dup" ? `${T("Bu kademede her şey sende", "You own this whole tier")} → +${gemTx(res.gems)}`
           : res.t === "ord" ? T("Sıradan aksesuar · üstüne takıldı", "Common accessory · now equipped") : res.t === "drink" ? T("Antrenman sekmesinde kullan", "Use it in the Training tab") : T("Kasana eklendi", "Added to your wallet");
         el.style.setProperty("--rc", R.c);
@@ -602,10 +603,11 @@
           ${Array.from({length:10}, (_, i) => `<span class="cz-tw" style="left:${8 + (i*37 % 84)}%;top:${14 + (i*53 % 62)}%;animation-delay:${(i*.23).toFixed(2)}s;${i % 3 ? "" : "background:#fff;"}"></span>`).join("")}
           <div class="cz-stars">${Array.from({length:res.r + 1}, (_, i) => `<i style="animation-delay:${(.45 + i*.13).toFixed(2)}s"></i>`).join("")}</div>
           <div class="cz-item"><div class="im">${res.html || `<img src="${res.img}" alt="">`}</div><span class="rr">${R.nm}</span><b>${res.nm}</b><small>${sub}</small></div>
-          <div class="cz-btns" style="margin-top:16px;position:relative">${C0.free ? (adLeft() ? `<button class="cz-go" data-czo="again">${T(`REKLAMLA BİR DAHA AÇ · ${adLeft()}/${AD_MAX}`, `OPEN ANOTHER WITH AD · ${adLeft()}/${AD_MAX}`)}</button>` : "") : `<button class="cz-go g" data-czo="again">${canOpen(kind) ? `${T("BİR DAHA AÇ", "OPEN ANOTHER")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button>`}<button class="cz-x" data-czo="x">${T("TAMAM", "DONE")}</button></div>`; }
+          <div class="cz-btns" style="margin-top:16px;position:relative">${C0.free ? (adLeft() ? `<button class="cz-go" data-czo="again">${T(`REKLAMLA BİR DAHA AÇ · ${adLeft()}/${AD_MAX}`, `OPEN ANOTHER WITH AD · ${adLeft()}/${AD_MAX}`)}</button>` : "") : `<button class="cz-go g" data-czo="again">${ktok(kind) > 0 ? T("ÜCRETSİZ BİR DAHA AÇ", "OPEN ANOTHER FREE") : canOpen(kind) ? `${T("BİR DAHA AÇ", "OPEN ANOTHER")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button>`}<button class="cz-x" data-czo="x">${T("TAMAM", "DONE")}</button></div>`; }
       if(typeof emoSweep === "function") emoSweep(el);
     };
     const go = () => {
+      if(!C0.free && ktok(kind) > 0){ S.chest.tk[kind]--; return run(); }
       if(!canOpen(kind)){ if(!C0.free){ el.remove(); if(typeof showGemShop === "function") showGemShop(); } return; }
       if(C0.free && !freeReady()){ if(busy) return; busy = true;   // ücretsiz hak bitti: reklam izlenince açılır
         return boxAd(() => { busy = false; if(!el.isConnected || !adLeft()) return; S.chest = S.chest || {}; S.chest.adN = adUsed() + 1; S.chest.adW = wkKey(); run(); }); }
