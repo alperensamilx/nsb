@@ -28,11 +28,13 @@
     {id:"jump", ic:"🚀", tr:"Sıçrayarak Şut", en:"Jump Shot", k:"sut", n:7, sk:58, d:T("Uzak şutlarda yerden yükselip tepede bırakırsın: yeşil bölge %8 geniş, blok yeme ihtimali düşer.", "On longer shots you rise and release at the top: 8% wider green, fewer blocks.")},
     {id:"float", ic:"🪶", tr:"Floater", en:"Floater", k:"hiz", n:3, d:T("Sürüşte uzun savunmacı önünü keserse topu erken ve yüksek bırakırsın: bloklanan sürüşlerin bir kısmı yumuşak atışa döner.", "If a big blocks your drive you float it early and high: some blocked drives become soft shots.")},
     {id:"euro", ic:"💨", tr:"Euro Step", en:"Euro Step", k:"hiz", n:5, sk:45, d:T("Sürüşte yanlara iki adımla savunmacıyı şaşırtırsın: kaçan turnikelerin bir kısmı girer.", "Two side steps on the drive throw the defender off: some missed layups go in.")},
-    {id:"hook", ic:"🪝", tr:"Kanca Atış", en:"Hook Shot", k:"zip", n:3, d:T("Potaya yakın ve sıkışık şutlarda tek elle, kol baş üstünden yay çizerek atarsın: blok yeme ihtimali belirgin düşer.", "Close and crowded shots go up one-handed over your head: far fewer blocks.")},
+    {id:"hook", ic:"🪝", tr:"Kanca Atış", en:"Hook Shot", k:"hiz", n:4, d:T("Potaya yakın ve sıkışık şutlarda tek elle, kol baş üstünden yay çizerek atarsın: blok yeme ihtimali belirgin düşer.", "Close and crowded shots go up one-handed over your head: far fewer blocks.")},
     {id:"chase", ic:"🛡️", tr:"Kovalama Bloğu", en:"Chase-Down Block", k:"savunma", n:3, d:T("Blok sahnesinde zıplama penceresi %15 geniş.", "15% wider jump window when you go for a block.")},
   ];
   const nm = s => T(s.tr, s.en);
-  const st = () => { if(!S.sk || typeof S.sk !== "object") S.sk = {n:{}, on:{}}; S.sk.n = S.sk.n || {}; S.sk.on = S.sk.on || {}; return S.sk; };
+  const st = () => { if(!S.sk || typeof S.sk !== "object") S.sk = {n:{}, on:{}}; S.sk.n = S.sk.n || {}; S.sk.on = S.sk.on || {};
+    if(S.sk.n.zip){ S.sk.n.hiz = (S.sk.n.hiz || 0) + S.sk.n.zip; delete S.sk.n.zip; }   // 14 Ara 2026: Sıçrama çalışması kalktı; eski sayım Hız'a eklenir, ilerleme kaybolmaz
+    return S.sk; };
   const has = id => { if(!S) return false; const s = SK.find(x => x.id === id); return !!(s && (s.base || (S.sk && S.sk.on && S.sk.on[id]))); };
   const ready = s => { const q = st(); return (q.n[s.k] || 0) >= s.n && (!s.sk || (S.skills[s.k] || 0) >= s.sk); };
   const cond = s => { const q = st(), c = Math.min(q.n[s.k] || 0, s.n);
@@ -71,7 +73,36 @@
   if(typeof renderTrain === "function"){ const rt0 = window.renderTrain;
     window.renderTrain = function(){ const r = rt0.apply(this, arguments);
       try { const v = $("vTrain"), o = document.getElementById("ytList"); if(o) o.remove(); if(v && S) v.insertAdjacentHTML("beforeend", listHtml()); } catch(e){ window.__ytErr = String(e); }
+      try { quota(); } catch(e){ window.__ytErr = String(e); }
       return r; }; }
+  /* 14 Ara 2026 (kullanıcı: "antrenmanda 3 hak gözüksün"): haftalık ücretsiz hak açıkça: "BU HAFTA 2/3 HAK" + üç nokta (kalan hak dolu, kullanılan ✓);
+     4. hak reklamla açılır (📺), Reklamsız pakette ücretsiz (+1). */
+  function quotaHtml(){
+    const F = typeof TRAIN_FREE !== "undefined" ? TRAIN_FREE : 3, used = S.dayUsed || 0, left = Math.max(0, F - Math.min(used, F)), N = typeof dayN === "function" ? dayN() : F;
+    const ad = typeof adAny === "function" && adAny() && !(typeof noAds === "function" && noAds()), free4 = N > F && !ad;
+    const dots = Array.from({length:F}, (_, i) => `<i class="${i < used ? "used" : "on"}">${i < used ? "✓" : ""}</i>`).join("");
+    const x4 = N > F || ad ? `<span class="tq-x ${used > F ? "used" : used === F ? "now" : ""}">${free4 ? "+1" : "📺"}<small>${used > F ? T("4. hak bitti", "4th used") : free4 ? T("4. hak", "4th day") : S.adDay ? T("4. hak açık", "4th open") : T("4. hak reklamla", "4th with an ad")}</small></span>` : "";
+    return `<div class="tq ${left ? "" : "zero"}"><div class="tq-l"><small>${T("BU HAFTA", "THIS WEEK")}</small><b>${left}/${F}</b><small>${T("ÜCRETSİZ HAK", "FREE SESSIONS")}</small></div><div class="tq-d">${dots}</div>${x4}</div>`;
+  }
+  function quota(){
+    const v = $("vTrain"); if(!v || !S) return; const old = v.querySelector(".tq"); if(old) old.remove();
+    const td = v.querySelector(".thead .tdots"), ad = v.querySelector(".at-days");
+    v.querySelectorAll(".thead .th-row small, .at-h p").forEach(e => { if(/gün hakkın var|left this week/.test(e.textContent)) e.textContent = T("İyi çalışırsan daha çok gelişirsin. 3/3 yaparsan en çok gelişirsin.", "Train well to improve more. Go 3/3 for the biggest gain."); });   // gün sayısı artık hak kutusunda
+    if(td){ td.style.display = "none"; const th = v.querySelector(".thead .th-row"); (th || td).insertAdjacentHTML("afterend", quotaHtml()); }
+    else if(ad) ad.insertAdjacentHTML("beforebegin", quotaHtml());
+  }
+  const css2 = document.createElement("style");
+  css2.textContent = `.tq{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(10,16,48,.55);box-shadow:inset 0 0 0 2px rgba(255,200,61,.55)}
+  .tq.zero{box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+  .tq-l{display:flex;flex-direction:column;align-items:center;min-width:74px;line-height:1}.tq-l small{font:800 9.5px/1.1 var(--ui,sans-serif);letter-spacing:.6px;color:#c3ccf5}
+  .tq-l b{font:800 26px/1 'Bebas Neue','Barlow Condensed',sans-serif;color:#ffc83d;margin:2px 0}.tq.zero .tq-l b{color:#9aa6d6}
+  .tq-d{display:flex;gap:7px;flex:1}.tq-d i{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 13px/1 sans-serif;font-style:normal}
+  .tq-d i.on{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 45%,#d68a00);box-shadow:0 0 8px rgba(255,200,61,.7)}
+  .tq-d i.used{background:rgba(255,255,255,.12);color:#7ee8b5;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+  .tq-x{display:flex;flex-direction:column;align-items:center;font-size:18px;line-height:1;padding:3px 6px;border-radius:9px;background:rgba(255,255,255,.07)}
+  .tq-x small{font:800 8.5px/1.1 var(--ui,sans-serif);color:#c3ccf5;margin-top:3px;white-space:nowrap}.tq-x.now{box-shadow:inset 0 0 0 2px #19e0ff}.tq-x.used{opacity:.5}
+  .pn.white .tq,.rt .tq{background:#1b2363}`;
+  document.head.appendChild(css2);
 
   /* ---------- 2) oyun içi etkiler ---------- */
   const lineX = () => HOOP_CX - THREE_DIST - 1.5;                 // ayak ucu bunun gerisindeyse üçlük

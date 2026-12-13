@@ -98,22 +98,74 @@
   /* ---------- EV SAHNESİ (360×200, sıfırdan) ---------- */
   const SC = {};
   const CARS = ["g_gece", "g_buzul", "g_yildirim", "g_kum", "hiper", "suv", "sporaraba", "araba"];
+  /* ---------- VİLLA SAHNESİ (360×200; 13 Aralık 2026) ----------
+     Kullanıcı: "havuzlu villaya gelince eski eve yapılan değişiklikler geçerli olmasın, ona yeni tadilatlar olsun, farklı konumda olsun."
+     Konum: deniz kıyısında bir burun, gün batımı. Villanın kendi tadilat seviyesi S.villa (0–8), sırası:
+     1 tropik bahçe · 2 sonsuzluk havuzu · 3 güneşlenme terası · 4 bahçe ışıkları · 5 çatı jakuzisi · 6 iskele ve tekne · 7 helikopter pisti · 8 özel plaj. */
+  const palm = (x, y, s, beg) => { const tx = x - 2*s, ty = y - 30*s;
+    return ln(`M${x} ${y} Q${x + 4*s} ${y - 16*s} ${tx} ${ty}`, "#8a5a2b", 2.8*s) + `<g>${at("rotate", `-3 ${tx} ${ty};3 ${tx} ${ty};-3 ${tx} ${ty}`, 5, beg)}`
+      + [[-17, 5, "#2f9e52"], [-13, -6, "#4ed06a"], [-3, -11, "#2f9e52"], [9, -8, "#4ed06a"], [16, 3, "#2f9e52"], [6, 9, "#3db85a"], [-8, 10, "#3db85a"]].map(([dx, dy, f]) => ln(`M${tx} ${ty} Q${tx + dx*.55*s} ${ty + (dy - 7)*s} ${tx + dx*s} ${ty + dy*s}`, f, 3*s)).join("") + c(tx, ty, 1.8*s, "#7a4a24") + `</g>`; };
+  function villaScene(cars){
+    const vl = Math.max(0, Math.min(8, S.villa | 0)), key = ["villa", vl, cars.join("+")].join("|"); if(SC[key]) return SC[key];
+    let s = lg("sky", "#10154a,#3a2f8a,#c05a8a,#ffb070") + lg("sea", "#5a4aa8,#27306e,#141a4a") + lg("gr", vl >= 1 ? "#4cc46a,#1c7040" : "#6e8a54,#3f5a36") + lg("pv", "#4a5078,#2a2f52") + lg("pl", "#7df0ff,#1a8fe0") + lg("sd", "#ffe2a8,#e0b070")
+      + `<filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><filter id="sb1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2"/></filter>`;
+    s += r(0, 0, 360, 200, 0, U("sky")) + c(96, 108, 46, "#ffd98a", 'opacity=".55" filter="url(#sb)"') + c(96, 108, 15, "#fff3c0");
+    s += [[30, 20, 0], [150, 14, 1.4], [200, 34, .4], [250, 12, 1.1], [330, 26, 1.8], [286, 52, 2.2], [20, 56, 1.5]].map(([x, y, b]) => tw(x, y, 3, b, "#fff")).join("");
+    s += `<g opacity=".5">${at("translate", "0 0;40 0;0 0", 40)}${e(200, 44, 26, 6, "#fff")}${e(218, 40, 18, 6, "#fff")}${e(40, 70, 22, 5, "#fff")}</g>`;
+    s += `<g opacity=".7">${[[150, 9], [163, 14], [176, 7], [189, 12], [202, 6], [215, 10]].map(([x, h], i) => r(x, 110 - h, 11, h + 2, .5, "#2c2c78") + (i % 2 ? "" : `<rect x="${x + 3}" y="${113 - h}" width="2" height="2" fill="#ffd76a">${an("opacity", ".9;.2;.9", 4, i*.4)}</rect>`)).join("")}</g>`;   // körfezin karşısında şehir
+    s += r(0, 110, 360, 60, 0, U("sea")) + [[96, 114, 34], [96, 119, 26], [96, 124, 20], [96, 130, 30], [96, 137, 16]].map(([x, y, w], i) => `<rect x="${x - w/2}" y="${y}" width="${w}" height="1.6" rx=".8" fill="#ffd98a" opacity=".6">${an("opacity", ".7;.25;.7", 2.6, i*.35)}</rect>`).join("")
+      + [[20, 122], [170, 118], [300, 126], [230, 134], [50, 140]].map(([x, y], i) => `<path d="M${x} ${y} q5 -2.4 10 0 t10 0" fill="none" stroke="#fff" stroke-width=".8" opacity=".35">${at("translate", "0 0;6 0;0 0", 4, i*.5)}</path>`).join("");
+    if(vl >= 7) s += e(40, 141, 40, 8, "#2a5a3a") + e(40, 138, 20, 4.4, "#8f9bc8") + e(40, 138, 15, 3.2, "none", 'stroke="#ffd76a" stroke-width=".9"') + ln("M37 139.6 v-3.2 M43 139.6 v-3.2 M37 138 h6", "#fff", .9)
+      + `<g>${at("translate", "0 0;0 -1.2;0 0", 2.4)}${e(40, 129, 9, 3.6, "#e04a4a")}${p("M48 128 L60 126 L60 128.6 L48 130.4Z", "#e04a4a")}${e(36, 128.4, 3.6, 2, "#bfe9ff")}${ln("M35 133.4 H46 M37 132 v1.6 M44 132 v1.6", "#12183a", .9)}${ln("M40 125.6 v-1.8", "#12183a", .9)}<path d="M26 123.4 H54" stroke="#cfd6ff" stroke-width="1" stroke-linecap="round">${an("opacity", "1;.3;1", .3)}</path><circle cx="60" cy="126.6" r="1" fill="#ff5a6a">${an("opacity", "1;.1;1", 1)}</circle></g>`;
+    if(vl >= 6) s += r(118, 132, 3, 14, 0, "#5a3a22") + r(138, 132, 3, 14, 0, "#5a3a22") + p("M108 131 H150 L146 135 H112Z", "#9a6a3c") + ln("M112 133 H146", "#c08a54", .8)
+      + `<g>${at("translate", "0 0;0 -1;0 0", 3)}${p("M150 132 H196 L190 139 H156Z", "#fff")}${p("M160 132 V126 H182 L188 132Z", "#dfe6ff")}${r(163, 127.4, 15, 3, .6, "#27306e")}${ln("M172 126 V118", "#cfd6ff", .8)}${p("M172 118 L180 121 L172 123Z", "#ff5a6a")}${r(150, 137, 44, 1.2, .6, "#19e0ff", 'opacity=".7"')}<circle cx="166" cy="129" r="4" fill="#ffd76a" filter="url(#sb1)">${an("opacity", ".3;.7;.3", 3)}</circle></g>`;
+    s += p("M0 152 Q60 140 130 146 T260 143 Q320 141 360 147 V200 H0Z", U("gr"));
+    if(vl >= 8) s += p("M146 149 Q180 141 214 146 V157 Q180 151 148 160Z", U("sd")) + ln("M192 153 V141", "#7a84b0", 1.2) + p("M181 143 Q192 132 203 143Z", "#19e0ff") + p("M188.6 143 Q191.4 135 192 134 Q192.6 135 195.4 143Z", "#fff") + r(185, 152, 11, 2.2, 1, "#fff")
+      + ln("M162 154 l3 -4 M166 154 l-3 -4", "#7a4a24", 1.2) + `<path d="M164 151 q-2.6 -4 0 -7 q2.6 3 0 7Z" fill="#ff8a2a">${an("opacity", "1;.6;1", .5)}</path><circle cx="164" cy="150" r="8" fill="#ffb04a" filter="url(#sb1)">${an("opacity", ".35;.8;.35", .9)}</circle>`;
+    s += r(0, 181, 360, 3.4, 0, "#565c8e") + r(0, 184, 360, 16, 0, "#1c2042") + [10, 60, 110, 160, 210, 260, 310].map(x => r(x, 191, 24, 2, 1, "#ffd76a", 'opacity=".7"')).join("");
+    s += [[14, 160], [150, 172], [338, 176], [300, 168]].map(([x, y]) => ln(`M${x} ${y} l-1.6 -3.4 M${x + 1.6} ${y} v-4.4 M${x + 3.2} ${y} l1.6 -3.4`, vl >= 1 ? "#7fe08a" : "#9ab070", .8, 'opacity=".8"')).join("");
+    if(cars.length) s += p("M4 184 L30 156 H146 L128 184Z", U("pv"));
+    if(vl >= 1) s += (cars.length ? "" : palm(40, 166, 1.15, .3) + palm(96, 160, .9, 1.1)) + palm(346, 166, 1.05, .7) + e(164, 163, 10, 4.6, "#2f9e52") + e(158, 161.4, 6, 3.8, "#4ed06a")
+      + [[160, 160, "#ff6fa0"], [166, 161, "#ffd76a"], [171, 162.4, "#c9a8ff"], [70, 172, "#ff6fa0"], [77, 173, "#fff"]].filter(([x]) => !cars.length || x > 150).map(([x, y, f]) => c(x, y, 1.7, f)).join("");
+    s += e(262, 163, 86, 5, "#0b1030", 'opacity=".28"') + K.sprite("villa", "hs", 174, 47, 176) + e(262, 164.5, 50, 4.5, "#ffd76a", 'opacity=".18" filter="url(#sb1)"');
+    s += [[0, 166, 6], [-1.5, 170.4, 6.6], [.8, 175, 7.2], [-1, 179.6, 7.6]].map(([o, y, w]) => e(274 - (y - 166)*.8 + o, y, w, 1.8, "#c9cfe8") + e(273 - (y - 166)*.8 + o, y - .5, w*.55, .8, "#fff", 'opacity=".5"')).join("");
+    if(vl >= 5) s += r(236, 68.4, 30, 6, 3, "#fff") + r(238, 69.4, 26, 3.6, 1.8, U("pl")) + `<rect x="238" y="69.4" width="26" height="3.6" rx="1.8" fill="#7df0ff" filter="url(#sb1)">${an("opacity", ".3;.8;.3", 2.4)}</rect>` + [[244, 0], [252, .7], [259, 1.4]].map(([x, b]) => `<circle cx="${x}" cy="66" r="2" fill="#fff" opacity="0">${an("opacity", "0;.55;0", 2.4, b)}${an("cy", "66;54", 2.4, b)}</circle>`).join("");
+    if(vl >= 2) s += r(284, 167, 70, 13.6, 3, "#fff") + r(286.4, 169, 65.2, 9.6, 2, U("pl")) + `<g>${at("translate", "0 0;6 0;0 0", 3)}${ln("M294 173.6 h8 M312 173.6 h8 M330 173.6 h8", "#fff", 1.2, 'opacity=".8"')}</g>` + r(286.4, 169, 65.2, 9.6, 2, "#7df0ff", 'opacity=".4" filter="url(#sb)"');
+    if(vl >= 3) s += ln("M232 152 V176", "#7a84b0", 1.6) + p("M216 160 Q232 140 248 160Z", "#ff4d6a") + p("M227 160 Q231 145 232 143 Q233 145 237 160Z", "#fff") + p("M222 174 L240 170.4 L242 175 H224Z", "#fff") + ln("M225 175 V180 M240 175 V180", "#7a84b0", 1.4) + r(226, 171.6, 7, 2, .8, "#19e0ff");
+    if(vl >= 4) s += [[186, 0], [250, .6], [356, 1.2], [156, 1.8]].map(([x, b]) => r(x - .8, 163, 1.6, 15, .8, "#3a2a1c") + `<path d="M${x} 163 q-2.4 -3.6 0 -6.6 q2.4 3 0 6.6Z" fill="#ffb04a">${an("opacity", "1;.6;1", .6, b)}</path>` + `<circle cx="${x}" cy="160" r="9" fill="#ffd76a" filter="url(#sb1)">${an("opacity", ".25;.7;.25", 1.6, b)}</circle>`).join("");
+    cars.slice().reverse().forEach((id, i) => { const n = cars.length - 1 - i; s += K.sprite(id, "c" + n, n ? 70 : 6, n ? 126 : 132, 72); });
+    return SC[key] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">${s}</svg>`);
+  }
   function sceneUrl(){
     const lv = homeLv(), tier = owns("villa") ? "villa" : owns("buyukev") ? "buyukev" : owns("ev") ? "ev" : "", cars = CARS.filter(owns).slice(0, 2);
+    if(tier === "villa") return villaScene(cars);
     const key = [lv, tier, cars.join("+")].join("|"); if(SC[key]) return SC[key];
     const home = !!tier; let s = "";
     s += lg("sky", "#10154a,#3a2f8a,#b0568f,#ffa76a") + lg("gr", lv >= 1 ? "#4cc46a,#1c7040" : "#6e7a4e,#3f4a32") + lg("pv", "#3a4066,#23284a") + lg("pl", "#7df0ff,#1a8fe0") + lg("bk", "#b8603e,#70301e") + lg("gw", "#f4f6ff,#b9c3e6") + lg("rf2", "#ff8a5c,#c8402a") + `<filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><filter id="sb1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2"/></filter>`;
     s += r(0, 0, 360, 200, 0, U("sky")) + c(292, 122, 44, "#ffd98a", 'opacity=".5" filter="url(#sb)"') + c(292, 122, 15, "#fff3c0");
     s += [[30, 20, 0], [84, 34, .7], [140, 14, 1.4], [200, 30, .4], [250, 12, 1.1], [330, 26, 1.8], [108, 58, 2.2], [20, 62, 1.5]].map(([x, y, b]) => tw(x, y, 3, b, "#fff")).join("");
     s += `<g opacity=".5">${at("translate", "0 0;40 0;0 0", 40)}${e(70, 46, 26, 6, "#fff")}${e(88, 42, 18, 6, "#fff")}${e(230, 62, 22, 5, "#fff")}</g>`;
+    /* 13 Ara 2026 (kullanıcı: "kartın çizimini geliştir"): uzakta ikinci bina sırası, kayan yıldız, kaldırım, eve giden taş yol, posta kutusu, çalılar, çim öbekleri, pencere ışığının çime vuruşu */
+    s += `<path d="M150 16 l16 6" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity="0">${an("opacity", "0;0;.9;0;0", 9, 2)}${at("translate", "0 0;0 0;34 13;44 17;44 17", 9, 2)}</path>`;
+    for(let i = 0; i < 11; i++){ const x = i*34 - 10, h = 46 + (i*53) % 30; s += r(x, 132 - h, 26, h + 14, 1, "#3b3a8c", 'opacity=".55"') + (i % 3 === 1 ? r(x + 11, 126 - h, 1.6, 8, 0, "#3b3a8c", 'opacity=".55"') + `<circle cx="${x + 11.8}" cy="${125 - h}" r="1.1" fill="#ff5a6a">${an("opacity", "1;.15;1", 2.2, i*.3)}</circle>` : ""); }
     for(let i = 0; i < 15; i++){ const x = i*25 - 6, h = 22 + (i*37) % 34; s += r(x, 136 - h, 21, h + 20, 1, i % 2 ? "#2a2a6a" : "#33307a");
       for(let j = 0; j < 3; j++) for(let k = 0; k < Math.floor(h/9); k++) if((i*7 + j*3 + k*5) % 3 === 0) s += `<rect x="${x + 3 + j*6}" y="${140 - h + k*9}" width="3" height="4" fill="#ffd76a" opacity=".75">${(i + j + k) % 4 === 0 ? an("opacity", ".75;.15;.75", 5, (i + k) % 5) : ""}</rect>`; }
-    s += p("M0 146 Q50 120 120 140 T250 134 T360 142 V200 H0Z", "#232a6a") + p("M0 152 H360 V200 H0Z", home ? U("gr") : "#3d426a") + r(0, 184, 360, 16, 0, "#1c2042") + [10, 60, 110, 160, 210, 260, 310].map(x => r(x, 191, 24, 2, 1, "#ffd76a", 'opacity=".7"')).join("");
+    s += p("M0 146 Q50 120 120 140 T250 134 T360 142 V200 H0Z", "#232a6a") + p("M0 152 H360 V200 H0Z", home ? U("gr") : "#3d426a") + r(0, 181, 360, 3.4, 0, "#565c8e") + r(0, 183.6, 360, .9, 0, "#12183a", 'opacity=".5"')+ r(0, 184, 360, 16, 0, "#1c2042") + [10, 60, 110, 160, 210, 260, 310].map(x => r(x, 191, 24, 2, 1, "#ffd76a", 'opacity=".7"')).join("");
     if(home){
-      s += p("M4 184 L30 154 H146 L128 184Z", U("pv"));
+      /* 13 Ara 2026 (kullanıcı: "soldaki beton boşluk gitsin, ev yerde düzgün dursun"): araç ya da garaj yokken beton park yeri çizilmez, yerine bahçe;
+         ev çimin üstüne oturur (tabanı eskiden çimin 7 birim üstünde, tepe şeridinde kalıyordu). */
+      s += [[12, 158], [44, 172], [150, 160], [236, 176], [318, 163], [346, 176], [286, 180]].map(([x, y]) => ln(`M${x} ${y} l-1.6 -3.4 M${x + 1.6} ${y} v-4.4 M${x + 3.2} ${y} l1.6 -3.4`, lv >= 1 ? "#7fe08a" : "#8c9a62", .8, 'opacity=".8"')).join("");
+      const drive = cars.length > 0 || lv >= 5;
+      if(drive) s += p("M4 184 L30 154 H146 L128 184Z", U("pv"));
+      else s += tree(58, 160, 1.25, "#4ed06a", "#2f9e52", .4) + e(104, 166, 13, 6.5, "#2f9e52") + e(96, 163.5, 8, 5.5, "#4ed06a") + e(112, 164, 7, 5, "#4ed06a") + e(22, 170, 10, 5, "#2f9e52") + e(17, 168, 6, 4.2, "#4ed06a")
+        + [[98, 161.5, "#ff6fa0"], [109, 162.5, "#ffd76a"], [19, 166.5, "#fff"]].map(([x, y, f]) => c(x, y, 1.5, f)).join("");
       if(lv >= 2) s += tree(162, 156, 1.1, "#4ed06a", "#2f9e52", 0) + tree(340, 158, .9, "#ffb86a", "#f08a3a", .8);
       if(lv >= 5) s += r(20, 104, 116, 52, 2, U("gw")) + p("M12 108 L78 84 L144 108 L140 113 L78 91 L16 113Z", U("rf2")) + r(28, 118, 46, 38, 1.5, "#12183a") + r(82, 118, 46, 38, 1.5, "#12183a") + `<rect x="28" y="118" width="100" height="38" fill="#ffd76a" opacity=".22">${an("opacity", ".12;.3;.12", 4)}</rect>`;
-      s += K.sprite(tier, "hs", tier === "villa" ? 168 : 176, tier === "villa" ? 40 : 44, tier === "villa" ? 176 : 156);
+      s += e(tier === "villa" ? 256 : 254, 161, tier === "villa" ? 84 : 70, 5, "#0b1030", 'opacity=".28"') + K.sprite(tier, "hs", tier === "villa" ? 168 : 176, tier === "villa" ? 47 : 59, tier === "villa" ? 176 : 156);
+      { const dx = tier === "villa" ? 262 : tier === "buyukev" ? 232 : 254;   // kapının önünden kaldırıma taş yol
+        s += e(dx, 162.5, 46, 4.5, "#ffd76a", 'opacity=".2" filter="url(#sb1)"') + [[0, 164, 6], [-1.5, 168.6, 6.6], [.8, 173.4, 7.2], [-1, 178.4, 7.8]].map(([o, y, w]) => e(dx + o, y, w, 1.9, "#c9cfe8") + e(dx + o - 1, y - .5, w*.55, .8, "#fff", 'opacity=".5"')).join("");
+        if(tier === "ev") s += e(184, 160.5, 8, 4.6, "#2f9e52") + e(179, 159, 5, 3.8, "#4ed06a") + e(326, 161, 8.5, 4.8, "#2f9e52") + e(332, 159.4, 5.4, 4, "#4ed06a");
+        s += r(141.2, 170, 1.6, 11, .6, "#3a2a1c") + r(137, 164.6, 10, 6.4, 2.6, "#e04a4a") + r(137, 168, 10, 3, .5, "#b83232") + r(146.6, 162.6, 1, 4.4, .4, "#ffd76a") + r(146.6, 162.6, 3, 1.8, .3, "#ffd76a"); }
       if(lv >= 2) s += [[190, "#ff6fa0"], [200, "#ffd76a"], [212, "#c9a8ff"], [286, "#ff6fa0"], [298, "#ffd76a"]].map(([x, f]) => c(x, 160, 2.6, f) + c(x, 160, 1, "#fff")).join("");
       if(lv >= 6 && tier !== "villa") s += r(262, 166, 90, 15, 7.5, "#fff") + r(265, 168.4, 84, 10.2, 5, U("pl")) + `<g>${at("translate", "0 0;6 0;0 0", 3)}${ln("M274 173 h8 M292 173 h8 M310 173 h8 M328 173 h8", "#fff", 1.2, 'opacity=".8"')}</g>` + r(265, 168.4, 84, 10.2, 5, "#7df0ff", 'opacity=".4" filter="url(#sb)"');
       if(lv >= 7) s += ln("M246 150 V178", "#7a84b0", 1.6) + p("M228 158 Q246 136 264 158Z", "#ff4d6a") + p("M240 158 Q244 142 246 140 Q248 142 252 158Z", "#fff") + p("M226 172 L244 169 L246 174 H228Z", "#fff") + ln("M229 174 V180 M244 174 V180", "#7a84b0", 1.4);
@@ -427,10 +479,10 @@
   const wk = () => T(" /hafta", " /week");
   function hero(){
     const lv = homeLv(), nm = owns("villa") ? T("Havuzlu villa", "Villa with a pool") : owns("buyukev") ? T("Büyük ev", "Big house") : owns("ev") ? T("Kendi evin", "Your own house") : T("Sokağım", "My street");
-    const cars = CARS.filter(owns).length, rooms = [[8, "h7"], [9, "h8"], [10, "h9"]].filter(x => lv >= x[0]);
+    const vl = window.VL && VL.on(), cars = CARS.filter(owns).length, rooms = vl ? [] : [[8, "h7"], [9, "h8"], [10, "h9"]].filter(x => lv >= x[0]);   // 14 Ara 2026: villada eski evin odaları yok
     const home = owns("ev");
     return `<section class="yz-hero"><img class="yz-sc" ${home ? "" : 'style="aspect-ratio:360/236"'} src="${home ? sceneUrl() : streetUrl()}" alt="">${rooms.length ? `<div class="yz-rooms">${rooms.map(x => `<i>${img(x[1])}</i>`).join("")}</div>` : ""}
-      <div class="yz-cap"><div><b>${nm}</b><small>${owns("ev") ? T(`Ev ${lv}/${HOME_UP.length} · ${cars ? cars + " araç" : "araç yok"}`, `Home ${lv}/${HOME_UP.length} · ${cars ? cars + " car" + (cars > 1 ? "s" : "") : "no car"}`) : T("Işığı yanan balkon senin · her şey burada başladı", "The lit balcony is yours · it all began here")}</small></div>
+      <div class="yz-cap"><div><b>${nm}</b><small>${vl ? T(`Villa ${VL.lv()}/${VL.LIST.length} · ${cars ? cars + " araç" : "araç yok"}`, `Villa ${VL.lv()}/${VL.LIST.length} · ${cars ? cars + " car" + (cars > 1 ? "s" : "") : "no car"}`) : owns("ev") ? T(`Ev ${lv}/${HOME_UP.length} · ${cars ? cars + " araç" : "araç yok"}`, `Home ${lv}/${HOME_UP.length} · ${cars ? cars + " car" + (cars > 1 ? "s" : "") : "no car"}`) : T("Işığı yanan balkon senin · her şey burada başladı", "The lit balcony is yours · it all began here")}</small></div>
       <span>${T(`Sezon ${S.season} · Hafta ${S.week}`, `Season ${S.season} · Week ${S.week}`)}</span></div></section>`;
   }
   function week(){
@@ -457,7 +509,7 @@
     {id:"araba", fans:100, ok:() => CARS.some(owns), tr:["İlk araban", "Kendi arabanla antrenmana git"], en:["First car", "Drive yourself to practice"]},
     {id:"saha", fans:300, ok:() => courtLv() >= COURT_UP.length, pr:() => [courtLv(), COURT_UP.length], tr:["Mahallenin sahası", "Sahayı baştan sona yenile"], en:["The block's court", "Renovate the court end to end"]},
     {id:"ev", fans:300, ok:() => owns("ev"), tr:["Kendi evin", "Kiradan çık, kendi evine taşın"], en:["A home of your own", "Stop renting and move in"]},
-    {id:"evtam", fans:800, ok:() => homeLv() >= HOME_UP.length, pr:() => [homeLv(), HOME_UP.length], tr:["Hayalindeki ev", "Evin bütün geliştirmelerini yap"], en:["Dream home", "Finish every home upgrade"]},
+    {id:"evtam", fans:800, ok:() => homeLv() >= HOME_UP.length || !!(window.VL && VL.on() && VL.lv() >= VL.LIST.length), pr:() => window.VL && VL.on() ? [VL.lv(), VL.LIST.length] : [homeLv(), HOME_UP.length], /* 14 Ara 2026: villada villanın tadilatları; evde tamamlanmış hedef geri alınmaz */ tr:["Hayalindeki ev", "Evin bütün geliştirmelerini yap"], en:["Dream home", "Finish every home upgrade"]},
     {id:"kol", fans:400, ok:() => MZ.COLS.some(C => C.items.every(x => owns(x[0]))), tr:["Koleksiyoncu", "Bir elmas koleksiyonunu tamamla"], en:["Collector", "Complete a gem collection"]},
     {id:"villa", fans:1200, ok:() => owns("villa"), tr:["Havuzlu villa", "En büyük eve taşın"], en:["Villa life", "Move into the biggest house"]},
     {id:"akademi", fans:2000, ok:() => acLv() >= ACAD_UP.length, pr:() => [acLv(), ACAD_UP.length], tr:["Mahalleye vefa", "Mahalle Akademisi'ni tamamla"], en:["Giving back", "Finish the Street Academy"]},
@@ -478,7 +530,7 @@
     const actH = st === "done" ? ok(T("YAPILDI", "DONE")) : st === "lock" ? `<div class="mz-need"><button class="btn grey sm" disabled><b>${fmt(u.price)}</b></button></div>`
       : can ? `<button class="btn green sm" data-act="${actName}"><b>${fmt(u.price)}</b></button>` : `<div class="mz-need"><button class="btn grey sm" disabled><b>${fmt(u.price)}</b></button><i><u style="width:${Math.round(Math.min(1, S.money/u.price)*100)}%"></u></i></div>`;
     const note = st === "lock" ? `<small>${!open ? lockTx : T("Önce önceki adımları yap.", "Finish the earlier steps first.")}</small>` : "";
-    return `<section class="pn white mz-lad yz-lad"><div class="mz-lh"><b>${title}</b><span>${lv}/${n}</span></div><div class="mz-stage ${key === "home" ? "t-lux" : key === "court" ? "t-perf" : "t-acc"}">${flag}${img(key[0] + sel)}</div>
+    return `<section class="pn white mz-lad yz-lad"><div class="mz-lh"><b>${title}</b><span>${lv}/${n}</span></div><div class="mz-stage ${key === "home" || key === "villa" ? "t-lux" : key === "court" ? "t-perf" : "t-acc"}">${flag}${img(key[0] + sel)}</div>
       <div class="yz-steps" style="grid-template-columns:repeat(${n > 7 ? 5 : n},1fr)">${list.map((x, i) => `<div class="mz-stp ${i < lv ? "own" : i === lv && open ? "nx" : "lk"} ${i === sel ? "sel" : ""}" data-ysstep="${key}:${i}" title="${x.nm()}">${img(key[0] + i)}${i < lv ? `<i><img src="assets/ui/check-on.png" alt=""></i>` : ""}</div>`).join("")}</div>
       <div class="mz-ln"><div><b>${sel + 1}. ${u.nm()}</b><small>${u.d()}</small>${u.run ? `<div class="mz-ch"><span class="neg">${runTx} −${fmt(u.run)}${wk()}</span></div>` : ""}${note}</div><div class="mz-act">${actH}</div></div>
       ${cstep ? `<button class="btn royal sm yz-go" data-act="cstep" data-cs="${sel}">${T("BU ADIMLA SAHAYI GÖR", "PREVIEW THE COURT")}</button>` : ""}</section>`;
@@ -486,8 +538,8 @@
   const LUXALL = ["araba", "sporaraba", "suv", "hiper", "yat", "motoryat", "motor", "jetski", "tablo", "studyo", "kafem", "yazlik", "salon", "dagevi", "ciftlik", "rezidans", "heli", "jet", "ada", "bisiklet", "scooter", "altinAraba", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
   function shelf(){
     const all = LUXALL.concat(MZ.COLS.reduce((a, C) => a.concat(C.items.map(x => x[0])), [])), mine = all.filter(owns);
-    return sec(T(`VİTRİNİM · ${mine.length}/${all.length}`, `MY SHOWCASE · ${mine.length}/${all.length}`)) + (mine.length ? `<div class="yz-shelf">${mine.map(id => `<i title="${(SHOP.find(x => x.id === id) || {}).nm || ""}">${img(id)}</i>`).join("")}</div>` : hint(T("Lüks'ten aldıkların burada sergilenir.", "What you buy in Luxury is displayed here.")))
-      + `<button class="yz-tile" data-act="toluxury"><i>${img("sporaraba")}</i><span><b>${T("Yeni ev, araba, koleksiyon", "New homes, cars, collections")}</b><small>${T("Mağaza › Lüks", "Shop › Luxury")}</small></span><u>›</u></button>`;
+    return sec(T(`VİTRİNİM · ${mine.length}/${all.length}`, `MY SHOWCASE · ${mine.length}/${all.length}`)) + (mine.length ? `<div class="yz-shelf">${mine.map(id => `<i title="${(SHOP.find(x => x.id === id) || {}).nm || ""}">${img(id)}</i>`).join("")}</div>` : hint(T("Mağaza'dan aldığın araç ve eşyalar burada sergilenir.", "Vehicles and items you buy in the Shop are displayed here.")))
+      + `<button class="yz-tile" data-act="toluxury"><i>${img("sporaraba")}</i><span><b>${T("Yeni araba, eşya, koleksiyon", "New cars, items, collections")}</b><small>${T("Mağaza › Araçlar · Eşyalar", "Shop › Vehicles · Items")}</small></span><u>›</u></button>`;
   }
   /* 12 Ara 2026 (kullanıcı: "hayatım sekmesinde en üstte vitrinim olsun, ev ile hayatım aynı şey çıkıyor; vitrinde eşyalar, araçlar, mülklerim sekmeleri olsun"):
      Hayatım'ın başındaki ev sahnesi kalktı (o artık yalnızca Evim'de); yerine üç sekmeli vitrin geldi. Sahip olunanlar renkli, olmayanlar kilitli gölge. */
@@ -502,14 +554,18 @@
       return `<i class="${on ? "on" : "off"}" ${on ? "" : `data-ysitem="${id}" role="button"`}>${pic}<b>${it.nm}</b>${on ? "" : `<img class="yv-lk" src="assets/em/lock.png" alt="">`}${pr}</i>`; };
     return `<section class="yv"><div class="yv-top"><h3>${T("VİTRİNİM", "MY SHOWCASE")}</h3><span>${tot}/${all.length}</span></div>
       <div class="yv-tabs">${VTS.map(([k, t, l]) => { const a = l.filter(have); return `<button class="${k === VT ? "on" : ""}" data-ysvt="${k}">${t()}<small>${a.filter(owns).length}/${a.length}</small></button>`; }).join("")}</div>
-      <div class="yv-grid">${ids.filter(owns).concat(ids.filter(id => !owns(id))).map(cell).join("")}</div>
-      ${mine.length ? "" : `<p class="yv-none">${T("Bu rafta henüz bir şeyin yok.", "Nothing on this shelf yet.")}</p>`}</section>`;
+      <div class="yv-grid">${mine.map(cell).join("")}</div>
+      ${mine.length ? "" : `<p class="yv-none">${T("Bu rafta henüz bir şeyin yok.", "Nothing on this shelf yet.")}</p>`}
+      ${window.M3 ? `<button class="yv-go" data-m3open="${VT === "esya" ? "esya" : VT === "arac" ? "arac" : "mulk"}"><img src="assets/em/coin.png" alt="">${T("MAĞAZADAN AL", "GET MORE IN THE SHOP")} ›</button>` : ""}</section>`;   /* 15 Ara 2026 (kullanıcı: "Varlıklar'ın satın alma kısmı mağazaya gitsin"): rafta yalnızca sahip olunanlar; almak için Mağaza (magaza3.js) */
   }
   /* 12 Ara 2026 (onaylanan yeni yerleşim): Yaşam dört sekme. Her şey göründüğü yerde satın alınır; Mağaza'ya yönlendiren bağlantılar kalktı.
      Evim = ev satın alma + geliştirme + hayat hedefleri · Varlıklar = vitrin + o rafın satın alınabilirleri · İlişkiler = durum + hediyeler · Mahalle. */
   const MU = () => MZ.ui;
   function varlik(){
     const cur = VTS.find(x => x[0] === VT) || VTS[0], u = MU(), buy = cur[2].filter(id => u.TOYS.includes(id) || u.DAILY.includes(id));   // 12 Ara 2026: sıra vitrindeki gibi (bisiklet, scooter, ...)
+    if(window.M3) return seg() + week() + vitrin()   // 15 Ara 2026: satın alma Mağaza › Araçlar · Eşyalar'da; burada sahip olunanlar ve etkileri
+      + (VT === "mulk" ? hint(T("Evler <b>Evim</b> sekmesinden alınır.", "Houses are bought in the <b>Home</b> tab.")) : "")
+      + (VT === "esya" ? `<button class="yz-tile" data-m3open="kol"><i>${img("y_album")}</i><span><b>${T("Elmas koleksiyonları", "Gem collections")}</b><small>${T(`${MZ.COLS.reduce((a, C) => a + C.items.filter(x => owns(x[0])).length, 0)}/${MZ.COLS.reduce((a, C) => a + C.items.length, 0)} parça · Mağaza'da`, `${MZ.COLS.reduce((a, C) => a + C.items.filter(x => owns(x[0])).length, 0)}/${MZ.COLS.reduce((a, C) => a + C.items.length, 0)} pieces · in the Shop`)}</small></span><u>›</u></button>` : "");
     return seg() + week() + vitrin()
       + (VT === "arac" ? u.LADS.filter((x, i) => i !== 1).map(([t, ids]) => u.ladder(t(), ids)).join("") : "")
       + (buy.length ? sec(VT === "esya" ? T("EŞYALAR", "ITEMS") : VT === "arac" ? T("BÜYÜK OYUNCAKLAR", "BIG TOYS") : T("MÜLKLER", "PROPERTY")) + u.grid(buy, "t-lux") : "")
@@ -529,7 +585,8 @@
   function evim(){
     const open = owns("ev"), u = MU();
     return seg() + week() + hero() + u.ladder(u.LADS[1][0](), u.LADS[1][1])
-      + ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep"))
+      + (window.VL && VL.on() ? ladder("villa", T("VİLLANI GELİŞTİR", "UPGRADE YOUR VILLA"), VL.LIST, VL.lv(), true, "villaup", "", T("Masraf", "Upkeep"))   // 14 Ara 2026: villanın kendi tadilatları (villa.js)
+        : ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep")))
       + goals()
       + `<button class="yz-tile" data-act="album"><i>${img("y_album")}</i><span><b>${T("Kariyer albümü", "Career album")}</b><small>${T(`${(S.album || []).length} anı`, `${(S.album || []).length} memories`)}</small></span><u>›</u></button>`;
   }
@@ -568,5 +625,5 @@
   });
   /* Bir adım satın alınınca seçim sıradaki adıma döner. */
   ["homeUp", "courtUp", "academyUp"].forEach((fn, i) => { const o = window[fn]; if(typeof o === "function") window[fn] = function(){ delete PREV[["home", "court", "acad"][i]]; return o.apply(this, arguments); }; });
-  window.YZ = {paint, sceneUrl, streetUrl, seg:k => { SEG = k === "hayat" ? "var" : k; }, GOALS};
+  window.YZ = {paint, sceneUrl, streetUrl, seg:k => { SEG = k === "hayat" ? "var" : k; }, GOALS, clr:k => { delete PREV[k]; }};
 })();

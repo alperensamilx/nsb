@@ -3,7 +3,7 @@
       Top tepeye çıkınca (yeşil) dokun: sıçrar, topa vurursun. Yeşilde dokunursan çoğunlukla kazanırsın, erken/geç dokunursan çoğunlukla rakip alır;
       hiç dokunmazsan top rakibe gider. Kazanırsan ilk top bizde. Yedekte başlarsan hava atışı eskisi gibi anlatımda kendiliğinden olur.
    2) SIÇRAMA becerisi (S.skills.zip): hava atışında yeşil bölgeyi genişletir, smaçta (sürüş) yeşil bölgeyi ve blokta zıplama penceresini en çok %25 büyütür.
-      Sıçrama Çalışması (DRILLS.zip): hava atışı, blok, smaç.
+      14 Ara 2026: Sıçrama Çalışması kaldırıldı; Sıçrama smaç ve blokla kendiliğinden gelişir (bkz. 4).
    3) Boy: S.boy (detay.js yaşla birlikte uzatır). Sahada senin çizimin boyuna göre hafifçe büyür ya da küçülür (1,90 m'ye göre ±%2-3). */
 (function(){
   "use strict";
@@ -124,5 +124,25 @@
     ctx.save(); ctx.translate(x, gy); ctx.scale(k, k); ctx.translate(-x, -gy);
     try { return dp0.apply(this, arguments); } finally { ctx.restore(); } };
 
-  window.MC2 = {tipTap, tipSetup};
+  /* ---------- 4) 14 Ara 2026 (kullanıcı: "sıçrama antrenmanını çıkaralım, smaçla birlikte ve blokla birlikte gelişsin") ----------
+     Sıçrama Çalışması kaldırıldı. Sıçrama becerisi maçta ve antrenmanda (Smaç ve Savunma çalışmaları) bastığın her smaçla ve yaptığın her blokla
+     kendiliğinden biraz artar; beceri yükseldikçe artış küçülür, lig tavanındayken çok az artar. Serbest çalışma, seçmeler ve eğitim saymaz. */
+  const zipOk = () => !!(M && S && S.skills && !M.free && !M.tryout && !M.tut && (M.drill || !M.ft));
+  function zipGrow(base, x, y){
+    if(!zipOk()) return;
+    const v = zipV(), capped = typeof lgCapped === "function" && lgCapped();
+    const g = Math.max(0.03, base*(1 - v/130)*(capped ? 0.25 : 1));
+    S.skills.zip = Math.min(99, v + g);
+    const gt = g.toFixed(g < 0.1 ? 2 : 1).replace(".", T(",", ".")); try { pop(T(`+${gt} SIÇRAMA`, `+${gt} VERTICAL`), x, y, "#ff5ac8"); } catch(e){}
+  }
+  if(typeof dunkSlam === "function"){ const ds0 = dunkSlam;
+    window.dunkSlam = function(){ const r = ds0.apply(this, arguments);
+      try { if(M && M.player) zipGrow(0.3, M.player.x - 40, FLOOR - 262); } catch(e){ window.__mc2Err = String(e); }
+      return r; }; }
+  if(typeof blockRelease === "function"){ const br0 = blockRelease;
+    window.blockRelease = function(){ const r = br0.apply(this, arguments);
+      try { if(M && M.blk && M.blk.q === "block") zipGrow(0.4, M.player.x - 30, FLOOR - 236); } catch(e){ window.__mc2Err = String(e); }
+      return r; }; }
+
+  window.MC2 = {tipTap, tipSetup, zipGrow};
 })();

@@ -63,7 +63,7 @@
   /* ---------- neyin değiştiğini izle ---------- */
   const CARS = ["g_gece", "g_buzul", "g_yildirim", "g_kum", "hiper", "suv", "sporaraba", "araba"];
   const nmOf = id => { const it = SHOP.find(x => x.id === id); return it ? it.nm : ""; };
-  const homeState = () => ({lv:homeLv(), tier:owns("villa") ? "villa" : owns("buyukev") ? "buyukev" : owns("ev") ? "ev" : "", cars:CARS.filter(owns).slice(0, 2)});
+  const homeState = () => ({lv:window.VL && VL.on() ? VL.lv() : homeLv(), tier:owns("villa") ? "villa" : owns("buyukev") ? "buyukev" : owns("ev") ? "ev" : "", cars:CARS.filter(owns).slice(0, 2)});
   let who = null, hs = null, hImg = null, cLv = null, after = null;
   function check(){
     if(!S) return; if(S !== who){ who = S; hs = null; hImg = null; cLv = null; }
@@ -71,7 +71,7 @@
     const img = document.querySelector("#vLife .yz-hero > img.yz-sc");
     if(img){ const n = homeState(), key = s => s.lv + "|" + s.tier + "|" + s.cars.join("+");
       if(hs && key(hs) !== key(n) && hImg){ const o = hs, oldImg = hImg;
-        const what = n.tier !== o.tier ? nmOf(n.tier) : n.lv > o.lv ? HOME_UP[n.lv - 1].nm() : nmOf(n.cars.find(c => !o.cars.includes(c)) || n.cars[0]);
+        const what = n.tier !== o.tier ? nmOf(n.tier) : n.lv > o.lv ? (n.tier === "villa" && window.VL ? VL.LIST : HOME_UP)[n.lv - 1].nm() : nmOf(n.cars.find(c => !o.cars.includes(c)) || n.cars[0]);
         const title = n.tier !== o.tier ? T("YENİ EVİN!", "YOUR NEW HOME!") : n.lv > o.lv ? T("YENİLENDİ!", "UPGRADED!") : T("GARAJDA!", "IN THE GARAGE!");
         reveal(img.parentElement, img, (g, w, h) => g.drawImage(oldImg, 0, 0, w, h), title, what); }
       hs = n; const keep = new Image(); keep.src = img.getAttribute("src"); hImg = keep; }
@@ -89,11 +89,12 @@
   const rs = window.renderShop;
   window.renderShop = function(){ const r = rs.apply(this, arguments); try{ check(); }catch(e){ console.error("[yenile]", e); } return r; };
 
-  /* Saha tadilatı: "tamamlandı" penceresi canlandırma bittikten sonra açılır; sahaya ilk çıkışta yeniliğin adı yazar. */
+  /* Saha tadilatı: canlandırma bittikten sonra kısa bir bilgi yazısı çıkar; sahaya ilk çıkışta yeniliğin adı yazar.
+     15 Ara 2026 (kullanıcı: "sahayı tadilat edince sahayı ziyaret et bildirimi gelmesin"): "SAHAYA GİT" düğmeli pencere artık açılmaz. */
   const cu = window.courtUp;
   if(typeof cu === "function") window.courtUp = function(){
     const lv0 = courtLv(), sm = window.showModal; let held = null, ran = false, shown = false;
-    const open = () => { ran = true; if(held && !shown){ shown = true; sm.apply(window, held); } };
+    const open = () => { ran = true; if(held && !shown){ shown = true; const [ti, , tx, , op] = held; try{ toast(`${op && op.icon ? op.icon + " " : ""}<b>${ti}</b> · ${tx}`, "good"); }catch(e){} } };
     after = open;   // renderShop sırasında canlandırma başlarsa bitince, başlamazsa hemen çağrılır
     window.showModal = function(){ held = arguments; };
     try{ cu.apply(this, arguments); } finally { window.showModal = sm; }

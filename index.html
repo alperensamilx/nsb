@@ -2417,7 +2417,7 @@ function oppStrength(){
 const UPKEEP = {araba:60, sporaraba:250, suv:550, ev:150, buyukev:500, villa:1400, yat:1500, jet:4000, motor:50, at:700, heli:2500, motoryat:3500, ada:6000};
 const upkeepOf = id => owns(id) && !SHOP.some(x => x.need === id && owns(x.id)) ? (UPKEEP[id] || 0) : 0;
 const agentFee = () => S.league >= 1 && !xAg() ? Math.round(LEAGUES[S.league].wage*(S.wageMult||1)*0.1) : 0;
-function weeklyCosts(){ const car = id => ["araba", "sporaraba", "suv"].includes(id) && homeLv() >= 5 ? 0.7 : 1; const up = Math.round(Object.keys(UPKEEP).reduce((a, id) => a + upkeepOf(id)*car(id), 0)) + homeCost(); const ac = academyCost(); return {agent:agentFee(), up, ac, all:agentFee() + up + ac}; }   // garaj araba bakımını %30 düşürür; ev geliştirme bakımı da burada
+function weeklyCosts(){ const car = id => ["araba", "sporaraba", "suv"].includes(id) && homeLv() >= 5 && !(window.VL && VL.on()) ? 0.7 : 1; /* villada garaj yok */ const up = Math.round(Object.keys(UPKEEP).reduce((a, id) => a + upkeepOf(id)*car(id), 0)) + homeCost(); const ac = academyCost(); return {agent:agentFee(), up, ac, all:agentFee() + up + ac}; }   // garaj araba bakımını %30 düşürür; ev geliştirme bakımı da burada
 const sponsorWeekly = () => Math.round(S.sponsors.reduce((a,id)=>a+SPONSORS.find(s=>s.id===id).pay, 0)*(owns("saat") ? 1.2 : 1)*(acLv() >= 5 ? 1.1 : 1)*(xAg() ? 1.2 : 1)) + brandWeekly();
 const rtCls = v => v >= 7 ? "hi" : v >= 5.5 ? "mid" : "lo";
 
@@ -2592,7 +2592,7 @@ function renderTrain(){
       ${bonus.length ? `<div class="bonus">${bonus.map(([i,t])=>`<span class="tag green">${im(i)}${t}</span>`).join("")}</div>` : ""}
     </section>
     <button class="free-card" data-act="free"><span class="fc-ic">${emo("🏀", "em")}</span><div><b>${Lg("SERBEST ÇALIŞMA","FREE PRACTICE")}</b><small>${Lg("Sahayı, saati ve havayı seç: serbest atış, üçlük, smaç · enerji harcamaz", "Pick court, time and weather: free throws, threes, dunks · no energy used")}</small></div><i>›</i></button>
-    <div class="tgrid">${Object.entries(SKILLS).filter(([k]) => k !== "pas" && k !== "ucluk").map(([k,s])=>{   // 8 Aralık 2026 (kullanıcı): pas antrenmanı kaldırıldı; pas maçtaki asistlerle gelişir
+    <div class="tgrid">${Object.entries(SKILLS).filter(([k]) => k !== "pas" && k !== "ucluk" && k !== "zip").map(([k,s])=>{   // 8 Aralık 2026 (kullanıcı): pas antrenmanı kaldırıldı; pas maçtaki asistlerle gelişir
       const m = trainMult(k);
       return `<button class="pn white tcard" data-train="${k}" style="--c:${SK_INK[k]}" ${daysLeft<=0||inj||lowE?"disabled":""}>
         ${im(SK_IM[k],"t-ic")}
@@ -2645,7 +2645,7 @@ function renderShop(){
   // 10 Ara 2026 (kullanıcı: "C olsun"): Yaşam (vLife) ev sahnesi + Evim / Ailem / Mahallem; Mağaza (vShop) Performans / Aksesuar / Lüks. İkisi birlikte çizilir.
   let life = "";
   if(!lifeTabs().some(x => x[0] === LIFE_TAB)) LIFE_TAB = lifeHome();
-  const golux = `<button class="y-golux" data-act="toluxury">${im("car", "")}<span>${Lg("Yeni ev ve araba: <b>Yaşam › Varlıklar</b>", "New homes and cars: <b>Life › Assets</b>")}</span><i>›</i></button>`;
+  const golux = `<button class="y-golux" data-act="toluxury">${im("car", "")}<span>${Lg("Araba ve eşya: <b>Mağaza › Araçlar · Eşyalar</b>", "Cars and items: <b>Shop › Vehicles · Items</b>")}</span><i>›</i></button>`;
   if(LIFE_TAB === "saha") life = `${courtCard()}${academyCard()}`;
   else if(LIFE_TAB === "ev" || !owns("ev")) life = `${homeCard()}${golux}`;
   else life = golux;
@@ -3026,11 +3026,6 @@ const DRILLS = {
   hiz:   {get nm(){ return Lg("Smaç Çalışması", "Dunk Drill"); },    get what(){ return Lg("3 sürüş, giderek zor", "3 drives, each one harder"); },
           get steps(){ return Lg(["BOŞ POTA", "SAVUNMACI VAR", "SIKI SAVUNMA"], ["OPEN RIM", "ONE DEFENDER", "TIGHT DEFENSE"]); },
           get hint(){ return Lg("Gösterge YEŞİL bölgedeyken dokun. Smaç 1 puan, turnike yarım puan", "Tap while the marker is in the GREEN zone. Dunk 1 point, layup half a point"); }},
-  /* 13 Ara 2026 (kullanıcı: "sıçrama antrenmanı da koyalım mı sence"): Sıçrama Çalışması: hava atışı, blok, smaç (bkz. mac2.js) */
-  zip:   {get nm(){ return Lg("Sıçrama Çalışması", "Jump Drill"); }, get what(){ return Lg("Hava atışı, blok, smaç", "Tip-off, block, dunk"); },
-          get steps(){ return Lg(["HAVA ATIŞI", "BLOK", "SMAÇ"], ["TIP-OFF", "BLOCK", "DUNK"]); },
-          get hint(){ return M && M.type === "tip" ? Lg("Top tepeye çıkınca (yeşil) dokun: sıçra ve topa vur", "Tap when the ball peaks (green): jump and tip it")
-            : M && M.type === "block" ? Lg("Rakip şuta kalkınca dokun: zıpla ve blokla", "Tap when he rises to shoot: jump and block") : Lg("Gösterge YEŞİL bölgedeyken dokun: smaç", "Tap while the marker is in the GREEN zone: dunk"); }},
 };
 // i: alıştırma sırası (0-2). Zorluk = sıra + beceri seviyesi (0-1)
 const defPlan = () => S && S.defAlt ? ["steal", "block", "steal"] : ["block", "steal", "block"];   // sıradaki savunma çalışması
@@ -3160,12 +3155,14 @@ function scenePreview(c, o){
     if(o.full){ const xl = 2*midX - xr; sc = c.width/(xr - xl); ex = -xl; y0 = y1 - c.height/sc; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(sc, 0, 0, sc, ex*sc, -y0*sc);
     drawCrowd(ex, 0); drawFloor(ex, 0); if(street && pm.wx !== "clear") drawGroundWx(ex, 0);
-    if(o.full){ g.save(); g.beginPath(); g.rect(-ex - 10, 0, midX + ex + 10, y1 + 10); g.clip(); g.translate(2*midX, 0); g.scale(-1, 1);
-      drawFloor(ex, 0); drawHoopRig(); drawRim("back"); drawNet("back"); drawNet("front"); drawRim("front"); g.restore(); }
-    drawHoopRig(); drawRim("back"); drawNet("back");   // 8 Aralık 2026: önizlemede file de görünür (yeni file adımı dahil)
+    const nets = o.kids ? (pm.nets || (pm.nets = [null, null])) : null, useNet = i => { if(nets){ pm.net = nets[i]; if(!pm.net){ netInit(); nets[i] = pm.net; } } };
+    const mir = f => { g.save(); g.beginPath(); g.rect(-ex - 10, 0, midX + ex + 10, y1 + 10); g.clip(); g.translate(2*midX, 0); g.scale(-1, 1); useNet(1); try{ f(); } finally { g.restore(); useNet(0); } };
+    if(o.full) mir(() => { drawFloor(ex, 0); drawHoopRig(); drawRim("back"); drawNet("back"); if(!o.kids){ drawNet("front"); drawRim("front"); } });
+    useNet(0); drawHoopRig(); drawRim("back"); drawNet("back");   // 8 Aralık 2026: önizlemede file de görünür (yeni file adımı dahil)
     if(o.kids) drawKidsGame(pm.kt ?? performance.now()/1000);   // 11 Ara 2026 (kullanıcı: "çocuklar yerlerine ışınlanıyor"): saat duvar saatinden; kart yeniden çizilince oyun baştan başlamaz
     else { const px = FT_X - 20; drawPerson(px, FLOOR, pm.tc[0], S.skin, "me", String(S.num), pm.tc[1], S.acc); drawBall({x:px + 14, y:FLOOR - HAND_Y, ang:pm.t*0.5}); }
     drawNet("front"); drawRim("front");
+    if(o.full && o.kids) mir(() => { drawNet("front"); drawRim("front"); });
     if(street){ g.setTransform(1, 0, 0, 1, 0, 0); const dk = skyAt(hourOf()).dark; if(dk > 0.6){ g.globalAlpha = (dk - 0.6)/0.4; drawNightVignette(); g.globalAlpha = 1; }
       if(pm.wx === "rain") drawRain(); else if(pm.wx === "snow") drawSnow(); }
   }catch(e){ window.__pvErr = String(e && e.stack || e); } finally{ ctx = oldC; M = oldM; S.court = oldCourt; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
@@ -6860,10 +6857,10 @@ const HOME_UP = [
   {ic:"🎬", price:32000, run:930, nm:()=>Lg("Ev Sineması","Home Cinema"),         d:()=>Lg("Maç izleyip dinlen. Her hafta +2 moral, +5 enerji","Watch games and unwind. +2 morale, +5 energy every week")},
 ];
 const homeLv = () => owns("ev") ? (S.home | 0) : 0;
-const homeCost = () => homeLv() ? HOME_UP[homeLv() - 1].run : 0;
-const homeMorale = () => { const l = homeLv(); return (l >= 1) + (l >= 2) + (l >= 3) + (l >= 7) + (l >= 8) + (l >= 10 ? 2 : 0); };
-const homeEnergy = () => (homeLv() >= 6 ? 8 : 0) + (homeLv() >= 10 ? 5 : 0);
-const homeTrain = () => (homeLv() >= 4 ? 1.05 : 1)*(homeLv() >= 9 ? 1.1 : 1);
+const homeCost = () => window.VL && VL.on() ? VL.run() : homeLv() ? HOME_UP[homeLv() - 1].run : 0;   // 14 Ara 2026: villada villa listesi (villa.js)
+const homeMorale = () => { if(window.VL && VL.on()) return VL.mo(); const l = homeLv(); return (l >= 1) + (l >= 2) + (l >= 3) + (l >= 7) + (l >= 8) + (l >= 10 ? 2 : 0); };
+const homeEnergy = () => window.VL && VL.on() ? VL.en() : (homeLv() >= 6 ? 8 : 0) + (homeLv() >= 10 ? 5 : 0);
+const homeTrain = () => window.VL && VL.on() ? VL.tr() : (homeLv() >= 4 ? 1.05 : 1)*(homeLv() >= 9 ? 1.1 : 1);
 const LIFE_IMG = {};
 function lifeImg(n){ if(!LIFE_IMG[n]){ const i = new Image(); i.onload = () => { const c = document.getElementById("lifeCv"); if(c) drawLife(c); }; i.src = n.startsWith("em:") ? `assets/em/${n.slice(3)}.png` : `assets/shop/${n}.svg`; LIFE_IMG[n] = i; } return LIFE_IMG[n]; }
 function lifeCard(mode){
@@ -6873,7 +6870,7 @@ function lifeCard(mode){
   const hs = owns("villa") ? Lg("Havuzlu villa","Villa") : owns("buyukev") ? Lg("Büyük ev","Big house") : owns("ev") ? Lg("Kendi evin","Your house") : Lg("Sokağım","My street");
   const cars = ["suv", "sporaraba", "araba"].filter(owns).length;
   return `<section class="pn white life-card"><canvas id="lifeCv" data-mode="${mode || ""}" width="720" height="380"></canvas>
-    <div class="life-tx"><b>${hs}</b><small>${cars ? Lg(`${cars} araba`, `${cars} car${cars > 1 ? "s" : ""}`) : Lg("Araba yok","No car")} · ${Lg(`Ev ${homeLv()}/${HOME_UP.length}`, `Home ${homeLv()}/${HOME_UP.length}`)}</small></div></section>`;
+    <div class="life-tx"><b>${hs}</b><small>${cars ? Lg(`${cars} araba`, `${cars} car${cars > 1 ? "s" : ""}`) : Lg("Araba yok","No car")} · ${window.VL && VL.on() ? Lg(`Villa ${VL.lv()}/${VL.LIST.length}`, `Villa ${VL.lv()}/${VL.LIST.length}`) : Lg(`Ev ${homeLv()}/${HOME_UP.length}`, `Home ${homeLv()}/${HOME_UP.length}`)}</small></div></section>`;
 }
 // 10 Ara 2026 (kullanıcı: "Mahallem'e tıklayınca beton saha açılsın"): Mahallem sekmesinde üstte ev yerine mahalle sahası, bugünkü tadilatıyla.
 // Oyuncu serbest atış çizgisinde; projektörler varsa akşam ışıklar yanık. Sahneye dokununca sahaya çıkılır (SAHAYI GÖR ile aynı).
@@ -6894,7 +6891,7 @@ function homeCard(){
   return `<div class="sec"><span class="tag royal">${Lg("Evini Geliştir","Upgrade Your Home")}</span></div>
     <section class="pn white court-card">
       <div class="cc-steps home-steps">${HOME_UP.map((u, i) => `<span class="${i < lv ? "on" : i === lv && open ? "nx" : ""}" title="${u.nm()}">${emo(u.ic, "em")}</span>`).join("")}</div>
-      ${!open ? `<div class="cc-nx"><div><b>${Lg("Önce kendi evini al","Buy your own house first")}</b><small>${Lg("Yaşam › Varlıklar'ten ev alınca bahçeni ve evini adım adım geliştirebilirsin.","Buy a house in Life › Assets, then upgrade your home step by step.")}</small></div></div>`
+      ${!open ? `<div class="cc-nx"><div><b>${Lg("Önce kendi evini al","Buy your own house first")}</b><small>${Lg("Yaşam › Evim'den ev alınca bahçeni ve evini adım adım geliştirebilirsin.","Buy a house in Life › Home, then upgrade your home step by step.")}</small></div></div>`
         : nx ? `<div class="cc-nx"><div><b>${lv + 1}. ${nx.nm()}</b><small>${nx.d()}<br><i class="s-up">${Lg(`Masraf: haftada ${fmt(nx.run)}`, `Costs: ${fmt(nx.run)} a week`)}</i></small></div>
         <button class="btn ${S.money >= nx.price ? "green" : "grey"} sm" data-act="homeup" ${S.money >= nx.price ? "" : "disabled"}>${fmt(nx.price)}</button></div>`
         : `<div class="cc-nx"><div><b>${Lg("Evin tamamen hazır!","Your home is complete!")}</b><small>${Lg("Hayalindeki ev artık senin.","Your dream home is all yours.")}</small></div></div>`}
@@ -7369,7 +7366,7 @@ function makeCrowd(ex){
     M.street = {bl, spots:Array.from({length:90}, () => [r(), r(), r()])};
   }
   const kids = () => { if(V.k !== "street" || courtLv() < 7 || acLv() < 2) return; const n = acLv() >= 4 ? 7 : 4;   // 9 Ara: sarı formalı akademi çocukları tribünün ön basamağında
-    for(let i = 0; i < n; i++) fans.push({x:BL_SEC[1][0] + 12 + i*19 + rnd(-2, 2), y:BL_SEAT[0] - 14*0.72, sc:0.72, c:"#ffc62a", s:pick(skins), ph:Math.random()*6.3, home:true, kid:true}); };
+    for(let i = 0; i < n; i++) fans.push({x:206 + 12 + i*19 + rnd(-2, 2), y:BL_SEAT[0] - 14*0.72, sc:0.72, c:"#ffc62a", s:pick(skins), ph:Math.random()*6.3, home:true, kid:true}); };
   if(M.drill){ if(M.free) kids(); return fans; }   // antrenmanda tribün boş (serbest çalışmada akademi çocukları izler)
   if(V.k === "street" && courtLv() >= 7){
     kids();   // tadilatın 7. adımı: mahalleli tribünün üç basamağında oturur (üst basamak önce çizilir)
@@ -7509,6 +7506,7 @@ function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel 
   const cl = courtLv();
   if(cl >= 4) drawFloodTowers(dark);
   /* mahalle sahasindaki pano kaldirildi (12 Ara 2026) */
+  if(cl >= 6 && (M.full || M.zoom)) drawScoreboard(dark);   /* 15 Ara 2026: skorbord tadilati alininca orta cizginin ustunde yeniden gorunur (yeni cizim); kullanici: yalnizca uzak goruntude (tam saha / yari saha atisi), sut anindaki yakin goruntude yok */
   ctx.fillStyle = "#3a3e47"; ctx.fillRect(-ex, 392, W + 2*ex, 40);   // kaldırım
   ctx.fillStyle = "rgba(255,255,255,.06)"; for(let x = -ex; x < W + ex; x += 34) ctx.fillRect(x, 392, 1.5, 40);
   drawTree(dark, wx);
@@ -7735,10 +7733,11 @@ function drawBirds(ex, ey){   // sabah: sürü halinde uçan kuşlar
    4 projektör kuleleri (hava karardıkça yanar, sahaya ışık iner), 5 profesyonel pota (drawHoopRig'de salon potası: cam pano, minder, şut saati),
    6 skorbord (serbest çalışmada isabet ve seri, maçta skor), 7 tribün (maçta mahalleli üç basamakta oturur, bkz. makeCrowd). */
 const FL_X = [104, 316], FL_Y = 150;
+const FL_MID = W/2 + (BASE_X - 14*CM*COURT_K - W/2)/STREET_BG, FL_ALL = [...FL_X, ...FL_X.map(x => 2*FL_MID - x)];   /* 15 Ara 2026: orta cizgiye gore aynali iki kule daha (sahanin iki yaninda) */
 const floodOn = dark => clamp((dark - 0.06)/0.45, 0, 1);
 function drawFloodTowers(dark){   // tel örgünün arkasında iki kafes direkli ışık kulesi, tepesinde 2x4 lamba
   const on = floodOn(dark);
-  for(const x of FL_X){
+  for(const x of FL_ALL){
     ctx.fillStyle = "#3c4252"; ctx.fillRect(x - 4, FL_Y + 12, 2.2, 394 - FL_Y - 12); ctx.fillRect(x + 2, FL_Y + 12, 2.2, 394 - FL_Y - 12);
     ctx.strokeStyle = "#3c4252"; ctx.lineWidth = 1; ctx.beginPath();
     for(let y = FL_Y + 14; y < 392; y += 12){ ctx.moveTo(x - 3, y); ctx.lineTo(x + 3, y + 12); }   // çapraz bağlar
@@ -7755,26 +7754,30 @@ function drawFloodTowers(dark){   // tel örgünün arkasında iki kafes direkli
 function drawFloodBeams(dark){   // ışık huzmeleri tel örgünün önünden sahanın ortasına doğru iner
   const on = floodOn(dark); if(!on) return;
   ctx.save(); ctx.globalCompositeOperation = "lighter";
-  for(const x of FL_X){ const tx = x < W/2 ? x + 70 : x - 80;
+  for(const x of FL_ALL){ const mr = x < FL_MID, xr = mr ? 2*FL_MID - x : x, tr = xr < W/2 ? xr + 70 : xr - 80, tx = mr ? 2*FL_MID - tr : tr;
     const g = ctx.createLinearGradient(0, FL_Y + 10, 0, 524); g.addColorStop(0, `rgba(255,246,210,${0.15*on})`); g.addColorStop(1, "rgba(255,246,210,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 20, FL_Y + 10); ctx.lineTo(x + 20, FL_Y + 10); ctx.lineTo(tx + 100, 524); ctx.lineTo(tx - 100, 524); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 }
-function drawScoreboard(dark){   // direk üstünde ışıklı skorbord: serbest çalışmada isabet ve seri, maçta skor
-  // 12 Ara 2026 (kullanıcı: "mahalle sahasında bilbord ortada olsun"): tam saha görünümünde (Yaşam › Mahalle) skorbord orta çizginin üstünde durur; maçta yeri aynı
-  const w = 84, h = 52, x = ((M.pv && M.full) || M.zoom ? W/2 + (BASE_X - 14*CM*COURT_K - W/2)/STREET_BG : 192) - w/2, y = 194, px = x + w/2, d = M.drill;
-  ctx.fillStyle = "#2b3040"; ctx.fillRect(px - 2.5, y + h, 5, 394 - y - h);
-  ctx.fillStyle = "#10131e"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.fill();
-  ctx.strokeStyle = "#ffc62a"; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = "#56308a"; ctx.fillRect(x + 3, y + 3, w - 6, 10);
-  ctx.textAlign = "center"; ctx.fillStyle = "#ffe08a"; ctx.font = "800 8px 'Barlow Condensed', sans-serif"; ctx.fillText(Lg("MAHALLE", "THE BLOCK"), px, y + 11);
-  const [l, r, a, b] = d ? [Lg("İSABET", "MADE"), Lg("SERİ", "STREAK"), d.score | 0, d.streak | 0] : [Lg("BİZ", "HOME"), Lg("RAKİP", "AWAY"), M.us | 0, M.them | 0];
-  ctx.fillStyle = "rgba(235,240,255,.78)"; ctx.font = "700 7px 'Barlow Condensed', sans-serif"; ctx.fillText(l, x + w*0.27, y + 22); ctx.fillText(r, x + w*0.73, y + 22);
-  ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(px - 0.5, y + 16, 1, h - 20);
-  ctx.save(); ctx.fillStyle = "#ffb52e"; ctx.shadowColor = "#ff9a1f"; ctx.shadowBlur = 3 + clamp(dark, 0, 1)*8; ctx.font = "800 22px 'Barlow Condensed', sans-serif";
-  ctx.fillText(String(a).padStart(2, "0"), x + w*0.27, y + h - 6); ctx.fillText(String(b).padStart(2, "0"), x + w*0.73, y + h - 6); ctx.restore();
+function drawScoreboard(dark){   // 15 Ara 2026 (kullanıcı: "skorboard koyunca gözükmüyo"): orta çizginin üstünde iki ayaklı ışıklı skorbord; serbest çalışmada isabet ve seri, maçta skor, Mahallem'de çocukların maçı
+  const w = 104, h = 58, px = W/2 + (BASE_X - 14*CM*COURT_K - W/2)/STREET_BG, x = px - w/2, y = 206, d = M.drill, nt = clamp(dark, 0, 1);
+  ctx.fillStyle = "#2b3040"; ctx.fillRect(px - 14, y + h, 4, 394 - y - h); ctx.fillRect(px + 10, y + h, 4, 394 - y - h); ctx.fillRect(px - 14, y + h + 22, 28, 3);   // iki ayak ve bağ
+  if(nt > 0.2){ ctx.save(); ctx.globalCompositeOperation = "lighter"; const gl = ctx.createRadialGradient(px, y + h/2, 6, px, y + h/2, 80); gl.addColorStop(0, `rgba(255,190,90,${0.28*nt})`); gl.addColorStop(1, "rgba(255,190,90,0)"); ctx.fillStyle = gl; ctx.fillRect(px - 80, y + h/2 - 80, 160, 160); ctx.restore(); }
+  ctx.fillStyle = "#0b0e18"; ctx.beginPath(); ctx.roundRect(x - 3, y - 3, w + 6, h + 6, 6); ctx.fill();
+  ctx.fillStyle = "#151a2b"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.fill(); ctx.strokeStyle = "#ffc62a"; ctx.lineWidth = 1.6; ctx.stroke();
+  const hd = ctx.createLinearGradient(0, y, 0, y + 13); hd.addColorStop(0, "#6a3db0"); hd.addColorStop(1, "#46257e"); ctx.fillStyle = hd; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, 12, [3, 3, 0, 0]); ctx.fill();
+  ctx.textAlign = "center"; ctx.fillStyle = "#ffe08a"; ctx.font = "800 9px 'Barlow Condensed', sans-serif"; ctx.fillText(Lg("MAHALLE SAHASI", "STREET COURT"), px, y + 11.5);
+  const K = M.kids && window.__kids && __kids.G;
+  const [l, r, a, b] = d ? [Lg("İSABET", "MADE"), Lg("SERİ", "STREAK"), d.score | 0, d.streak | 0] : K ? [Lg("EV", "HOME"), Lg("KONUK", "AWAY"), K.score[0] % 100, K.score[1] % 100] : [Lg("BİZ", "HOME"), Lg("RAKİP", "AWAY"), M.us | 0, M.them | 0];
+  ctx.fillStyle = "rgba(235,240,255,.8)"; ctx.font = "700 7.5px 'Barlow Condensed', sans-serif"; ctx.fillText(l, x + w*0.22, y + 24); ctx.fillText(r, x + w*0.78, y + 24);
+  ctx.fillStyle = "#05070d"; for(const cx of [x + w*0.22, x + w*0.78]){ ctx.beginPath(); ctx.roundRect(cx - 17, y + 27, 34, 25, 3); ctx.fill(); }
+  ctx.beginPath(); ctx.roundRect(px - 11, y + 31, 22, 16, 2); ctx.fill();
+  ctx.save(); ctx.shadowColor = "#ff9a1f"; ctx.shadowBlur = 3 + nt*8; ctx.fillStyle = "#ffb52e"; ctx.font = "800 23px 'Barlow Condensed', sans-serif";
+  ctx.fillText(String(a).padStart(2, "0"), x + w*0.22, y + 48.5); ctx.fillText(String(b).padStart(2, "0"), x + w*0.78, y + 48.5);
+  ctx.shadowColor = "#ff3b3b"; ctx.fillStyle = "#ff5a4a"; ctx.font = "800 13px 'Barlow Condensed', sans-serif"; ctx.fillText(String(24 - Math.floor((M.at || M.t || 0) % 24)).padStart(2, "0"), px, y + 44); ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(x + 3, y + 15, w - 6, 1); ctx.textAlign = "left";
 }
-const BL_SEC = [[-40, 178], [206, 352]], BL_SEAT = [406, 389, 372];   // tribün bölümleri (ortada skorbord direğine yer) ve basamakların oturak hizası
+const BL_SEC = [[-522, -100], [-70, 352]], BL_SEAT = [406, 389, 372];   /* 15 Ara 2026: tribun sahanin bastan sona boyunca; ortada skorbord diregine aralik */   // tribün bölümleri (ortada skorbord direğine yer) ve basamakların oturak hizası
 function drawAcadSign(dark){   // 9 Ara: akademi tabelası (skorbord direğinin solunda, binaların önünde)
   const x = 30, y = 312, w = 140, h = 22;
   ctx.fillStyle = "#1c1f2a"; ctx.fillRect(x + 10, y + h, 3, 18); ctx.fillRect(x + w - 13, y + h, 3, 18);
@@ -8373,7 +8376,8 @@ function drawFloor(ex, ey){
     ctx.fillStyle = rgba(M.tc[0], .25); courtPath([...arcPts(mid, -cr, -Math.PI/2, Math.PI/2), ...arcPts(mid, cr, Math.PI/2, -Math.PI/2)], true); ctx.fill(); }
   if(street && cl >= 4){ const on = floodOn(skyAt(hourOf()).dark); if(on){   // projektörler sahayı aydınlatır
     ctx.save(); ctx.globalCompositeOperation = "lighter"; const g = ctx.createRadialGradient(215, top + 50, 10, 215, top + 50, 270);
-    g.addColorStop(0, `rgba(255,246,210,${0.13*on})`); g.addColorStop(1, "rgba(255,246,210,0)"); ctx.fillStyle = g; ctx.fillRect(x0, top, x1 - x0, H + ey - top); ctx.restore(); } }
+    g.addColorStop(0, `rgba(255,246,210,${0.13*on})`); g.addColorStop(1, "rgba(255,246,210,0)"); ctx.fillStyle = g; ctx.fillRect(x0, top, x1 - x0, H + ey - top);
+    const mx = 2*(BASE_X - 14*CM*COURT_K) - 215, g2 = ctx.createRadialGradient(mx, top + 50, 10, mx, top + 50, 270); g2.addColorStop(0, `rgba(255,246,210,${0.13*on})`); g2.addColorStop(1, "rgba(255,246,210,0)"); ctx.fillStyle = g2; ctx.fillRect(x0, top, x1 - x0, H + ey - top); ctx.restore(); } }   /* 15 Ara: karsi yari da aydinlanir */
   // uzaklaştıkça kararan gölge
   const fg = ctx.createLinearGradient(0, FLOOR, 0, H + ey);
   fg.addColorStop(0, "rgba(6,10,23,0)"); fg.addColorStop(1, "rgba(6,10,23,.55)");
@@ -11234,33 +11238,36 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=60"></script>
-<script src="assets/saha.js?v=60"></script>
-<script src="assets/mac.js?v=60"></script>
-<script src="assets/hediye.js?v=60"></script>
-<script src="assets/elmas_ayakkabi.js?v=60"></script>
-<script src="assets/magaza.js?v=60"></script>
-<script src="assets/yasam.js?v=60"></script>
-<script src="assets/arayuz.js?v=60"></script>
-<script src="assets/giris.js?v=60"></script>
-<script src="assets/kariyer.js?v=60"></script>
-<script src="assets/gece.js?v=60"></script>
-<script src="assets/top.js?v=60"></script>
-<script src="assets/smac.js?v=60"></script>
-<script src="assets/yenile.js?v=60"></script>
-<script src="assets/magaza2.js?v=60"></script>
-<script src="assets/etkinlik.js?v=60"></script>
-<script src="assets/mahalle33.js?v=60"></script>
-<script src="assets/zorluk.js?v=60"></script>
-<script src="assets/kadin.js?v=60"></script>
-<script src="assets/mini.js?v=60"></script>
-<script src="assets/detay.js?v=60"></script>
-<script src="assets/mac2.js?v=60"></script>
-<script src="assets/yetenek.js?v=60"></script>
-<script src="assets/hakem.js?v=60"></script>
-<script src="assets/bicim.js?v=60"></script>
-<script src="assets/tanitim.js?v=60"></script>
-<script src="assets/bayram.js?v=60"></script>
-<script src="assets/seyirci.js?v=60"></script>
+<script src="assets/oyuncu.js?v=61"></script>
+<script src="assets/saha.js?v=61"></script>
+<script src="assets/mac.js?v=61"></script>
+<script src="assets/hediye.js?v=61"></script>
+<script src="assets/elmas_ayakkabi.js?v=61"></script>
+<script src="assets/magaza.js?v=61"></script>
+<script src="assets/yasam.js?v=61"></script>
+<script src="assets/arayuz.js?v=61"></script>
+<script src="assets/giris.js?v=61"></script>
+<script src="assets/kariyer.js?v=61"></script>
+<script src="assets/gece.js?v=61"></script>
+<script src="assets/top.js?v=61"></script>
+<script src="assets/smac.js?v=61"></script>
+<script src="assets/yenile.js?v=61"></script>
+<script src="assets/magaza2.js?v=61"></script>
+<script src="assets/etkinlik.js?v=61"></script>
+<script src="assets/mahalle33.js?v=61"></script>
+<script src="assets/zorluk.js?v=61"></script>
+<script src="assets/kadin.js?v=61"></script>
+<script src="assets/mini.js?v=61"></script>
+<script src="assets/detay.js?v=61"></script>
+<script src="assets/mac2.js?v=61"></script>
+<script src="assets/yetenek.js?v=61"></script>
+<script src="assets/hakem.js?v=61"></script>
+<script src="assets/bicim.js?v=61"></script>
+<script src="assets/tanitim.js?v=61"></script>
+<script src="assets/bayram.js?v=61"></script>
+<script src="assets/seyirci.js?v=61"></script>
+<script src="assets/villa.js?v=61"></script>
+<script src="assets/ustcubuk.js?v=61"></script>
+<script src="assets/magaza3.js?v=61"></script>
 </body>
 </html>

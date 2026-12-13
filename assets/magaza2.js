@@ -101,6 +101,7 @@
     const f0 = fansOf(S.acc), f1 = fansOf(pvAcc()), tr = trying();
     const pose = [T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE];
     /* 13 Ara 2026 (kullanıcı: "en üstte dolabıma git yeri olmasın"): vitrinin üstündeki şerit yalnızca bir ürünü denerken çıkar (küçük oyuncu, tarz bonusu, denemeyi sıfırla) */
+    if(!dolap() && SEL && find(SEL.cat, SEL.key)) return "";   // 13 Ara 2026: seçili ürün varken önizleme alttaki satın alma kartında (bar v3)
     if(!dolap()) return !tr ? "" : `<section class="m2-st try"><div class="m2-pv sm" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><u>⟳</u></div>
       <div class="m2-stx"><b>${T("DENİYORSUN", "TRYING ON")}</b><small>${T(`Tarz bonusu <i>+%${f1} taraftar</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`, `Style bonus <i>+${f1}% fans</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}`)}</small>
         <div class="m2-btns one"><button class="m2-b d" data-m2="reset">↺ ${T("DENEMEYİ SIFIRLA", "RESET TRY-ON")}</button></div></div></section>`;
@@ -111,14 +112,41 @@
       </div></section>`;
   }
   const CAT_IC = {dovme:"🖋️", kutu:"🎁"};
+  /* kategori simgeleri (96×72, kalın lacivert çizgi, oyunun çizim dili) */
+  const CAT_COL = {ayakkabi:["#ffa23a", "#e0560c"], bandana:["#ff6a7a", "#c81e3a"], bileklik:["#3fe0d0", "#0f8f96"], corap:["#6aa8ff", "#2552d8"], smac:["#b98cff", "#6a34d8"], dovme:["#ff7ac0", "#c8267e"], top:["#ffc83d", "#e07a00"]};
+  const CAT_SVG = (() => { const O = 'stroke="#0a1038" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"', G = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    return {
+      ayakkabi: () => G("a", "#ffb04a", "#f0600f") + `<path d="M8 52 H90 V55 Q90 64 81 64 H16 Q8 64 8 57Z" fill="#fff" ${O}/><path d="M12 52 V13 Q12 8 17 8 H31 Q36 8 36 13 Q37 27 48 32 L72 39 Q88 43 90 52Z" fill="url(#a)" ${O}/>
+        <path d="M68 38 Q87 42 90 52 H64 Q62 43 68 38Z" fill="#fff" ${O}/><path d="M12 14 H36" stroke="#0a1038" stroke-width="3"/><path d="M12 9 H36 V15 H12Z" fill="#2b3aa8"/><path d="M39 27 l8 -5 M45 31 l8 -5 M51 34 l8 -5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M25 30 l2.6 5.4 5.9 .8 -4.3 4.1 1.1 5.9 -5.3 -2.9 -5.3 2.9 1.1 -5.9 -4.3 -4.1 5.9 -.8z" fill="#fff3a0" stroke="#0a1038" stroke-width="2" stroke-linejoin="round"/><path d="M14 58.5 H84" stroke="#c9d2f5" stroke-width="2.4" stroke-linecap="round"/>`,
+      bandana: () => G("a", "#ff7a86", "#d0223e") + `<path d="M80 38 L95 44 L88 52Z M78 42 L90 64 L77 57Z" fill="#d0223e" ${O}/><ellipse cx="46" cy="28" rx="38" ry="13" fill="#7a1024" ${O}/>
+        <path d="M8 28 Q46 52 84 28 V44 Q46 68 8 44Z" fill="url(#a)" ${O}/><path d="M8 33 Q46 57 84 33" fill="none" stroke="#fff" stroke-width="2.6" opacity=".85"/><path d="M8 40.5 Q46 64.5 84 40.5" fill="none" stroke="#fff" stroke-width="2.6" opacity=".85"/>
+        <path d="M46 41.4 l2.5 5.2 5.7 .8 -4.1 4 1 5.6 -5.1 -2.7 -5.1 2.7 1 -5.6 -4.1 -4 5.7 -.8z" fill="#fff3a0" stroke="#0a1038" stroke-width="2" stroke-linejoin="round"/>`,
+      bileklik: () => G("a", "#5af0e0", "#12a0a6") + `<path d="M26 18 V52 Q26 62 48 62 Q70 62 70 52 V18Z" fill="url(#a)" ${O}/><path d="M26 31 Q48 41 70 31 V38 Q48 48 26 38Z" fill="#fff"/><path d="M26 43 Q48 53 70 43 V46 Q48 56 26 46Z" fill="#fff" opacity=".7"/>
+        <path d="M26 18 V52 Q26 62 48 62 Q70 62 70 52 V18" fill="none" ${O}/><ellipse cx="48" cy="18" rx="22" ry="8" fill="#0b5a66" ${O}/><path d="M31 24 V50" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>`,
+      corap: () => G("a", "#ffffff", "#dfe6ff") + `<path d="M32 8 H58 V38 L78 50 Q88 57 82 64 Q77 69 66 66 L40 58 Q32 55 32 46Z" fill="url(#a)" ${O}/><path d="M32 17 H58 V22 H32Z" fill="#2f6bff"/><path d="M32 25 H58 V30 H32Z" fill="#ff8a1f"/>
+        <path d="M70 46 L78 50 Q88 57 82 64 Q77 69 66 66 L62 64.6 Q72 58 70 46Z" fill="#c9d6ff"/><path d="M32 8 H58 V38 L78 50 Q88 57 82 64 Q77 69 66 66 L40 58 Q32 55 32 46Z" fill="none" ${O}/><path d="M32 13 H58" stroke="#0a1038" stroke-width="2.4"/>`,
+      smac: () => G("a", "#ffc98a", "#e0600f") + `<path d="M36 2 v9 M48 0 v9 M60 2 v9" stroke="#ffd76a" stroke-width="3.4" stroke-linecap="round"/><path d="M22 34 Q48 26 74 34" fill="none" stroke="#0a1038" stroke-width="8" stroke-linecap="round"/><path d="M22 34 Q48 26 74 34" fill="none" stroke="#c8401a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="48" cy="27" r="15" fill="url(#a)" ${O}/><path d="M33 27 H63 M48 12 V42 M38 16 Q45 27 38 38 M58 16 Q51 27 58 38" fill="none" stroke="#4a1700" stroke-width="2"/>
+        <path d="M24 37 L33 64 M36 40 L40 66 M48 41 V67 M60 40 L56 66 M72 37 L63 64 M28 49 H68 M31 58 H65" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M21 34 Q48 46 75 34" fill="none" stroke="#0a1038" stroke-width="9" stroke-linecap="round"/><path d="M21 34 Q48 46 75 34" fill="none" stroke="#ff7a1a" stroke-width="5" stroke-linecap="round"/>`,
+      dovme: () => G("a", "#ff8aa0", "#e0264a") + `<path d="M48 66 L18 38 Q7 20 24 11 Q39 6 48 22 Q57 6 72 11 Q89 20 78 38Z" fill="url(#a)" ${O}/><path d="M24 20 Q26 15 32 14" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>
+        <path d="M4 40 L12 34 V46Z M92 40 L84 34 V46Z" fill="#e0c890" ${O}/><path d="M10 32 Q48 20 86 32 V46 Q48 34 10 46Z" fill="#fff3d0" ${O}/><path d="M22 37 Q48 28 74 37" fill="none" stroke="#0a1038" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 5"/>`,
+      top: () => `<radialGradient id="a" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffd39a"/><stop offset=".45" stop-color="#ff8a1f"/><stop offset="1" stop-color="#b8440a"/></radialGradient><circle cx="48" cy="36" r="27" fill="url(#a)" ${O}/>
+        <path d="M21 36 Q48 41 75 36 M48 9 Q52 36 48 63 M28 18 Q44 36 28 54 M68 18 Q54 36 68 54" fill="none" stroke="#4a1700" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="38" cy="23" rx="9" ry="4.6" fill="#fff" opacity=".4" transform="rotate(-35 38 23)"/>`,
+    }; })();
+  const CAT_URL = {};
+  const catIcon = k => CAT_URL[k] || (CAT_URL[k] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72">${(CAT_SVG[k] || CAT_SVG.top)()}</svg>`));
   function chips(){
     if(dolap()){ const own = items(CAT).filter(x => x.own).length, nm = (CATS.find(c => c[0] === CAT) || CATS[0])[1]();
       return `<div class="m2-dh"><b>${up(nm)}</b><i>${own}</i><button class="${CAT === "dovme" ? "on" : ""}" data-m2cat="dovme">${T("Dövmelerim", "My tattoos")}</button><button data-stab="acc">＋ ${T("Mağazadan al", "Get more")}</button></div>`; }
     /* 12 Ara 2026 (kullanıcı: "kutular kategorilerden çıksın, kolay bulunan ayrı bir yere gelsin"): Kutular artık Günün Fırsatı'nın altındaki bantta (boxBand) */
     /* 13 Ara 2026 (kullanıcı: "smaç, dövme ve topu başka yere mi koysak, kutu açın altında aksesuarlar yazsın"): kutu bandının altında AKSESUARLAR başlığıyla
        ayakkabı, bandana, bileklik ve çorap; onun altında kendi başlığıyla smaç, dövme ve top. Simgeler aynı. */
+    /* 13 Ara 2026 (kullanıcı, ekran görüntüsüyle: "bu kısmı beğenmedim"): gri küçük resimler ve emoji yerine her kategoriye kendi renkli çizimi (catIcon),
+       kutular satırı doldurur, her kategorinin kendi vurgu rengi var; seçili olan beyaz kutu yerine o renkle dolar. Sayı sağ üstte küçük rozet. */
     const btn = ([k, nm]) => { const n = items(k).length;
-      return `<button class="${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" data-m2cat="${k}"><span>${CAT_IC[k] ? `<em>${CAT_IC[k]}</em>` : slotTh(k)}</span><b>${nm()}</b><i>${n}</i></button>`; };
+      return `<button class="c2 ${CAT === k ? "on" : ""} ${TRY[k] != null ? "try" : ""}" style="--c1:${CAT_COL[k][0]};--c2:${CAT_COL[k][1]}" data-m2cat="${k}"><span><img class="ci" src="${catIcon(k)}" alt=""></span><b>${nm()}</b><i>${n}</i></button>`; };
     const grp = ks => ks.map(k => CATS.find(c => c[0] === k)).filter(Boolean).map(btn).join("");
     return `<div class="m2-lab m2-sec">${T("AKSESUARLAR", "ACCESSORIES")}</div><div class="m2-cats">${grp(["ayakkabi", "bandana", "bileklik", "corap"])}</div>
       <div class="m2-lab m2-sec">${T("SMAÇ · DÖVME · TOP", "DUNKS · TATTOOS · BALLS")}</div><div class="m2-cats m2-cats2">${grp(["smac", "dovme", "top"])}</div>`;
@@ -130,7 +158,8 @@
   }
   function filters(list){
     if(dolap() || CAT === "top" || CAT === "smac" || CAT === "dovme" || CAT === "kutu") return "";
-    const F = [["all", T("Tümü", "All"), ""], ["own", T("Sende", "Owned") + " " + list.filter(x => x.own).length, ""], ["0", T("Sıradan", "Common"), C0]].concat([1, 2, 3, 4].map(t => [String(t), E.TIERS[t].nm.charAt(0) + E.TIERS[t].nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR"), E.TIERS[t].c]));
+    /* 13 Ara 2026 (kullanıcı: "sende filtresi de gitsin, tümü de gitsin"): yalnızca nadirlik filtreleri; hiçbiri seçili değilken hepsi görünür, seçili olana yeniden dokununca filtre kalkar */
+    const F = [["0", T("Sıradan", "Common"), C0]].concat([1, 2, 3, 4].map(t => [String(t), E.TIERS[t].nm.charAt(0) + E.TIERS[t].nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR"), E.TIERS[t].c]));
     return `<div class="m2-fil">${F.map(([k, t, c]) => `<button class="${FIL === k ? "on" : ""}" data-m2fil="${k}" ${c ? `style="--c:${c}"` : ""}>${t}</button>`).join("")}</div>`;
   }
   const priceTx = it => it.gem ? gem(it.gem) : it.coin ? fmt(it.coin) : "";
@@ -150,14 +179,25 @@
     play:`<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M5 3.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 5 3.2z"/></svg>`};
   function bar(){
     if(!SEL) return ""; const it = find(SEL.cat, SEL.key); if(!it) return "";
-    const key = it.cat + ":" + it.key, sub = (it.R.nm ? it.R.nm.charAt(0) + it.R.nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR") + " · " : "") + (it.worn ? (it.multi ? T("açık", "on") : T("üstünde", "wearing")) : it.own ? T("sende", "owned") : it.lock ? it.lock : T("deniyorsun", "trying on"));
+    const key = it.cat + ":" + it.key, sub = (it.R.nm ? it.R.nm.charAt(0) + it.R.nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR") + " · " : "") + (it.worn ? (it.multi ? T("açık", "on") : T("üstünde", "wearing")) : it.own ? T("sende", "owned") : it.lock ? it.lock : it.cat === "dovme" ? T("İncele'de üstünde gör", "see it on you in Details") : T("deniyorsun", "trying on"));
     let act;
     if(it.lock) act = `<span class="m2-b x">🔒 ${T("KİLİTLİ", "LOCKED")}</span>`;
     else if(!it.own) act = `<button class="m2-b buy ${ARM === key ? "arm" : ""}" data-m2="buy"><span>${ARM === key ? T("ONAYLA", "CONFIRM") : T("SATIN AL", "BUY")}</span><i>${priceTx(it)}</i></button>`;
     else if(it.multi) act = `<button class="m2-b ${it.worn ? "x" : "buy"}" data-m2="wear"><span>${it.worn ? T("KAPAT", "TURN OFF") : T("AÇ", "TURN ON")}</span></button>`;
     else if(it.worn) act = it.cat === "ayakkabi" || it.cat === "top" ? `<span class="m2-b x">✓ ${T("ÜSTÜNDE", "ON")}</span>` : `<button class="m2-b x" data-m2="off">${T("ÇIKAR", "TAKE OFF")}</button>`;
     else act = `<button class="m2-b buy" data-m2="wear"><span>${T("GİY", "WEAR")}</span></button>`;
-    return `<div class="m2-bar v2" style="--c:${it.R.c}"><div class="m2-bi"><span class="m2-th">${thumb(it, 42)}</span><div><b>${it.nm}</b>${sub}</div>${it.plain && it.own ? `<button class="m2-b o" data-m2="renk">${T("RENK", "COLOUR")}</button>` : ""}</div>
+    /* 13 Ara 2026 (kullanıcı: "satın al, incele, sahada gör kısmını da yeniden tasarlayalım"): mağazada üç eşit düğmeli çubuk yerine tek satın alma kartı:
+       solda ürünün oyuncunun üstündeki canlı önizlemesi (dokununca duruş değişir), sağda nadirlik etiketi, ad, durum ve tarz bonusu, altında iki küçük yardımcı
+       düğme (İncele, Sahada dene), en altta tam genişlikte tek ana düğme. Üstteki ayrı "DENİYORSUN" kartı bu sırada çıkmaz. Dolabım'da eski çubuk kalır. */
+    if(!dolap()){ const wearable = ["ayakkabi", "bandana", "bileklik", "corap"].includes(it.cat), f0 = fansOf(S.acc), f1 = fansOf(pvAcc()), tr = trying();
+      const rn = it.R.nm ? it.R.nm.charAt(0) + it.R.nm.slice(1).toLocaleLowerCase(LANG === "en" ? "en-US" : "tr-TR") : "";
+      const st = it.worn ? (it.multi ? T("Açık", "On") : T("Üstünde", "Wearing")) : it.own ? T("Sende var", "Owned") : it.lock ? it.lock : wearable ? T("Deniyorsun", "Trying on") : it.cat === "dovme" ? T("İncele'de üstünde gör", "See it on you in Details") : "";
+      return `<div class="m2-bar v3" style="--c:${it.R.c}"><button class="m2-bx" data-m2="unsel" aria-label="${T("Kapat", "Close")}">✕</button>
+        ${wearable ? `<div class="m2-pv3" data-m2="pose"><canvas id="m2pv" width="264" height="352"></canvas><u>⟳</u></div>` : `<div class="m2-pv3 th">${thumb(it, 84)}</div>`}
+        <div class="m2-in3">${rn ? `<em class="m2-rr">${up(rn)}</em>` : ""}<b>${it.nm}</b><small>${st}${wearable ? `${st ? " · " : ""}${T("Tarz", "Style")} <i>+%${f1}</i>${f1 !== f0 ? (f1 > f0 ? " ▲" : " ▼") : ""}` : ""}</small>
+          <div class="m2-sec3"><button class="m2-b o" data-m2="incele">${IC.look}${T("İncele", "Details")}</button><button class="m2-b o" data-m2="saha">${IC.play}${T("Sahada dene", "On court")}</button></div></div>
+        <div class="m2-buy3">${it.plain && it.own ? `<button class="m2-b o" data-m2="renk">${T("RENK", "COLOUR")}</button>` : ""}${tr && wearable ? `<button class="m2-b o rs" data-m2="reset" aria-label="${T("Denemeyi sıfırla", "Reset try-on")}">↺</button>` : ""}${act}</div></div>`; }
+    return `<div class="m2-bar v2" style="--c:${it.R.c}"><button class="m2-bx" data-m2="unsel" aria-label="${T("Kapat", "Close")}">✕</button><div class="m2-bi"><span class="m2-th">${thumb(it, 42)}</span><div><b>${it.nm}</b>${sub}</div>${it.plain && it.own ? `<button class="m2-b o" data-m2="renk">${T("RENK", "COLOUR")}</button>` : ""}</div>
       <div class="m2-ba"><button class="m2-b o" data-m2="incele">${IC.look}${T("İNCELE", "DETAILS")}</button><button class="m2-b o" data-m2="saha">${IC.play}${T("SAHADA DENE", "ON COURT")}</button>${act}</div></div>`;
   }
   function html(){
@@ -174,7 +214,7 @@
   }
   function after(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
-    const st = v.querySelector(".stabs"); if(st){ st.classList.add("mz-t2"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.ord("corap"); i.dataset.m2 = 1; i.classList.add("mz-tab"); } } }
+    const st = v.querySelector(".stabs"); if(st){ st.classList.add("mz-t2"); const d = st.querySelector('[data-stab="dolap"]'); if(d){ const i = d.querySelector("img"); if(i && !i.dataset.m2){ i.src = AZ.tab ? AZ.tab("dolap") : AZ.ord("corap"); i.dataset.m2 = 1;   /* 13 Ara 2026: eski çorap simgesine dönmesin (kullanıcı: "Dolabıma tıklayınca logo eski logoya dönüyor") */ i.classList.add("mz-tab"); } } }
     const bx = v.querySelector(".cz-panel"), slot = v.querySelector("#m2box");
     if(bx){ if(slot) slot.appendChild(bx); else if(v.querySelector(".m2")) bx.remove(); }
     v.querySelectorAll("canvas[data-m2kc]").forEach(c => { const k = (S.kombin || [])[+c.dataset.m2kc]; if(k) person(c, komAcc(k)); });
@@ -216,12 +256,13 @@
     else if(it.cat === "smac"){ if(!gemSpend(it.gem)) return; dk().own.push(it.key); ok(T(`💥 <b>${it.nm}</b> smacı senin!`, `💥 <b>${it.nm}</b> dunk unlocked!`)); }
   }
   function pick(it){
+    if(SEL && SEL.cat === it.cat && String(SEL.key) === String(it.key) && !dolap()){ SEL = null; ARM = ""; if(!it.own) delete TRY[it.cat]; try{ SFX.tap(); }catch(e){} renderShop(); return; }   // 14 Ara 2026: seçili karta yeniden dokununca alt çubuk kapanır
     SEL = {cat:it.cat, key:it.key}; ARM = "";
     if(it.lock){ delete TRY[it.cat]; }
     else if(it.multi){ if(!it.own) TRY.smac = it.key; else delete TRY.smac; }
     else if(it.worn) delete TRY[it.cat];
     else if(dolap()){ wear(it); return; }
-    else TRY[it.cat] = it.key;
+    else if(it.cat !== "dovme") TRY[it.cat] = it.key;   // 14 Ara 2026: dövme denemesi üstte yapışık kalıyordu (küçük önizlemede dövme seçilmiyor); dövme İncele'de büyük gösteriliyor
     try{ SFX.tap(); }catch(e){} renderShop();
   }
 
@@ -261,6 +302,8 @@
       ${setRow}${facts}
       <div class="m2-act"><button class="m2-b" data-m2="saha">▶ ${T("SAHADA DENE", "TRY ON COURT")}</button><span id="m2sa"></span></div></div>`,
       [{t:T("KAPAT", "CLOSE"), cls:"ghost", f:() => { SH = null; }}], {cls:"dolap m2-sheet", top:`<span class="tag yellow">${T("İNCELE", "DETAILS")}</span>`, onShow: box => {
+        const md = $("modal"), bg = e => { if(e.target !== md) return; md.removeEventListener("click", bg); if(document.querySelector("#modal .m2-sh")){ SH = null; closeModalNow(); } };   // 14 Ara 2026: arka plana dokununca da kapanır
+        md.addEventListener("click", bg);
         const sa = box.querySelector("#m2sa"), key = it.cat + ":" + it.key;
         const paint = () => { const c = find(it.cat, it.key) || it;
           sa.innerHTML = c.lock ? `<span class="m2-b x">🔒 ${c.lock}</span>` : !c.own ? `<button class="m2-b g" data-m2s="buy">${ARM === key ? T("ONAYLA", "CONFIRM") : T("SATIN AL", "BUY")} · ${priceTx(c)}</button>`
@@ -300,11 +343,12 @@
     if(b.dataset.m2kdel != null){ e.stopPropagation(); S.kombin.splice(+b.dataset.m2kdel, 1); tap(); done(); return; }
     if(b.dataset.m2k != null){ komWear(+b.dataset.m2k); return; }
     if(b.dataset.m2cat){ if(CAT !== b.dataset.m2cat){ tap(); CAT = b.dataset.m2cat; SEL = null; ARM = ""; if(TRY[CAT] != null){ const it = find(CAT, TRY[CAT]); if(it) SEL = {cat:CAT, key:it.key}; } renderShop(); } return; }
-    if(b.dataset.m2fil){ if(FIL !== b.dataset.m2fil){ tap(); FIL = b.dataset.m2fil; renderShop(); } return; }
+    if(b.dataset.m2fil){ tap(); FIL = FIL === b.dataset.m2fil ? "all" : b.dataset.m2fil; renderShop(); return; }
     if(b.dataset.m2it != null){ const it = find(CAT, b.dataset.m2it); if(it) pick(it); return; }
     const a = b.dataset.m2, it = SEL ? find(SEL.cat, SEL.key) : null;
     if(a === "pose"){ POSE = (POSE + 1) % 4; tap(); const pv = document.getElementById("m2pv"); if(pv) person(pv, pvAcc(), POSE); const lb = document.querySelector(".m2-pv s"); if(lb) lb.textContent = [T("Duruş", "Standing"), T("Koşu", "Running"), T("Havada", "In the air"), T("Yakın", "Close-up")][POSE]; }
     else if(a === "reset"){ TRY = {}; SEL = null; ARM = ""; tap(); renderShop(); }
+    else if(a === "unsel"){ SEL = null; ARM = ""; tap(); renderShop(); }   // 14 Ara 2026: alt çubuğu kapat
     else if(a === "godolap"){ tap(); SHOP_TAB = "dolap"; SEL = null; renderShop(); }
     else if(a === "ksave") komSave();
     else if(a === "saha") saha();
@@ -314,7 +358,7 @@
     else if(a === "incele" && it){ tap(); incele(it); }
     else if(a === "renk" && it){ tap(); openDolap(it.cat); }
   });
-  function go(cat, key){ CAT = cat; FIL = "all"; ARM = ""; const n = find(cat, key); if(n){ if(dolap() && !n.own) SHOP_TAB = "acc"; SEL = {cat, key:n.key}; if(!n.own && !n.lock) TRY[cat] = n.key; } else SEL = null; renderShop();
+  function go(cat, key){ CAT = cat; FIL = "all"; ARM = ""; const n = find(cat, key); if(n){ if(dolap() && !n.own) SHOP_TAB = "acc"; SEL = {cat, key:n.key}; if(!n.own && !n.lock && cat !== "dovme") TRY[cat] = n.key; } else SEL = null; renderShop();
     setTimeout(() => { const el = document.querySelector("#vShop .m2-it.sel"); if(el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); }
   const rs = window.renderShop;
   window.renderShop = function(){ if(TR && !(M && M.free)) restore(); const r = rs.apply(this, arguments); try{ after(); }catch(e){ console.error("[magaza2]", e); } return r; };
@@ -398,6 +442,7 @@
   .m2-bar .m2-th{flex:none;width:52px} .m2-bar .m2-th img.th{height:38px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))} .m2-bar .m2-th canvas,.m2-bar .m2-th svg{width:38px!important;height:38px!important;border-radius:8px;display:block;margin:0 auto}
   .m2-bar>div{flex:1;min-width:0;font:700 10px/1.25 var(--ui);color:#5a648f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-bar>div b{display:block;font:800 13.5px/1.1 var(--ui);color:#141b3c;overflow:hidden;text-overflow:ellipsis}
   .m2-bar .m2-b{flex:none;padding:11px 9px}
+  .m2-bx{position:absolute;top:-11px;right:-5px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:#141b3c;color:#fff;font:900 14px/28px var(--ui,sans-serif);text-align:center;padding:0;box-shadow:0 2px 0 #070b26,0 0 0 2px #fff}
   .m2-btns.one{grid-template-columns:1fr}
   .m2-bar.v2{display:block;padding:9px;border-radius:18px;background:linear-gradient(180deg,#222b80,#0f1444);color:#fff;box-shadow:inset 0 0 0 2px var(--c,#3b4ab0),0 5px 0 #070b26,0 -8px 20px rgba(4,8,30,.65)}
   .m2-bar.v2 .m2-bi{display:flex;align-items:center;gap:8px} .m2-bar.v2 .m2-bi>div{flex:1;min-width:0;font:700 10.5px/1.25 var(--ui);color:#b9c4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -410,9 +455,33 @@
   .m2-bar.v2 .m2-b.buy i{font-style:normal;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.28);font:800 11px/1 var(--ui)} .m2-bar.v2 .m2-b.buy i img{width:12px;height:12px}
   .m2-bar.v2 .m2-b.buy.arm{background:linear-gradient(180deg,#ffd964,#f0a400)!important;box-shadow:0 4px 0 #a87400!important;color:#3a2600!important}
   .m2-bar.v2 .m2-b.x{background:#4a5384!important;box-shadow:none!important;color:#dfe6ff!important}
+  .m2-bar.v3{display:grid;grid-template-columns:98px 1fr;gap:9px 11px;padding:10px;border-radius:20px;background:linear-gradient(180deg,#2c3796,#141a52);color:#fff;box-shadow:inset 0 0 0 2.5px var(--c,#3b4ab0),inset 0 5px 0 2.5px rgba(255,255,255,.07),0 5px 0 #070b26,0 -10px 24px rgba(4,8,30,.75)}
+  .m2-pv3{position:relative;width:98px;height:118px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 50%,#1a2060),#0c1038 80%);box-shadow:inset 0 0 0 2px var(--c)}
+  .m2-pv3 canvas{width:98px!important;height:131px!important;display:block;margin-top:6px} .m2-pv3.th img.th,.m2-pv3.th canvas,.m2-pv3.th svg{width:80px!important;height:80px!important;margin:0;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+  .m2-pv3 u{position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;background:#0c1038;color:#fff;font:800 13px/22px var(--ui);text-align:center;text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--c)}
+  .m2-in3{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding-right:18px}
+  .m2-in3 .m2-rr{align-self:flex-start;padding:3.5px 8px 3px;border-radius:7px;background:var(--c);color:#0a1038;font:900 9.5px/1 var(--ui);font-style:normal;letter-spacing:1px}
+  .m2-bar.v3 .m2-in3>b{color:#fff;display:block;font:800 19px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-in3>small{font:700 11.5px/1.2 var(--ui);color:#b9c4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .m2-in3>small i{font-style:normal;color:#7dffb8}
+  .m2-sec3{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;margin-top:4px}
+  .m2 .m2-bar.v3 .m2-b{white-space:nowrap} .m2 .m2-bar.v3 .m2-b.o{height:36px;padding:0 4px;border-radius:11px;gap:5px;font-size:11px;background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 2px #5f73e0!important;color:#fff!important}
+  .m2-buy3{grid-column:1/-1;display:flex;gap:7px} .m2 .m2-bar.v3 .m2-buy3 .m2-b{flex:1;height:50px;border-radius:14px;font-size:15px;letter-spacing:.8px;gap:9px}
+  .m2 .m2-bar.v3 .m2-buy3 .m2-b.o{flex:none;height:50px;padding:0 13px;font-size:12px} .m2 .m2-bar.v3 .m2-buy3 .m2-b.o.rs{width:50px;padding:0;font-size:20px}
+  .m2 .m2-bar.v3 .m2-b.buy{background:linear-gradient(180deg,#52e896,#1fa863)!important;box-shadow:0 4px 0 #107a45,inset 0 2px 0 rgba(255,255,255,.4)!important;color:#fff!important;text-shadow:0 1.5px 0 rgba(0,0,0,.25)}
+  .m2 .m2-bar.v3 .m2-b.buy i{font-style:normal;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9px;background:rgba(0,0,0,.3);font:800 13.5px/1 var(--ui);text-shadow:none} .m2 .m2-bar.v3 .m2-b.buy i img{width:15px;height:15px}
+  .m2 .m2-bar.v3 .m2-b.buy.arm{background:linear-gradient(180deg,#ffd964,#f0a400)!important;box-shadow:0 4px 0 #a87400!important;color:#3a2600!important;text-shadow:none}
+  .m2 .m2-bar.v3 .m2-b.x{background:#4a5384!important;box-shadow:none!important;color:#dfe6ff!important}
   .m2.dl .m2-bar.v2 .m2-b.o{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 2px #5f73e0!important} .m2.dl .m2-bar.v2 .m2-b.buy{background:linear-gradient(180deg,#48e08d,#1fa863)!important;box-shadow:0 4px 0 #107a45!important}
   .m2-lab{margin:12px 0 6px;font:800 10.5px/1 var(--ui);letter-spacing:.8px;color:#8f9ad0}
   .m2-lab.m2-sec{margin:12px 0 0;color:#c3ccf5} .m2-cats2{justify-content:flex-start}
+  .m2-cats:has(.c2){display:grid;grid-template-columns:repeat(4,1fr);gap:7px;overflow:visible;margin:9px 0 0;padding:0 0 4px} .m2-cats.m2-cats2:has(.c2){grid-template-columns:repeat(3,1fr)}
+  .m2-cats button.c2{width:auto;min-width:0;padding:9px 2px 8px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--c1) 30%,#141a52),#141a52 70%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c1) 45%,#2c3a8a),0 3px 0 #080b2a;transition:transform .12s}
+  .m2-cats button.c2:active{transform:translateY(2px)}
+  .m2-cats button.c2 span{height:40px} .m2-cats button.c2 span img.ci{width:54px;height:40px;display:block;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+  .m2-cats button.c2 b{margin-top:5px;font-size:11.5px;color:#fff;letter-spacing:.2px}
+  .m2-cats button.c2 i{left:auto;right:5px;top:5px;min-width:17px;padding:2.5px 4px;border-radius:8px;background:#0a0f38;color:#c9d2ff;font-size:8.5px;text-align:center;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c1) 50%,transparent)}
+  .m2-cats button.c2.on{background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),inset 0 6px 8px rgba(255,255,255,.25),0 3px 0 color-mix(in srgb,var(--c2) 60%,#000),0 0 14px color-mix(in srgb,var(--c1) 60%,transparent)}
+  .m2-cats button.c2.on b{color:#fff;text-shadow:0 1.5px 0 rgba(0,0,0,.35)} .m2-cats button.c2.on i{background:rgba(10,15,56,.75);color:#fff;box-shadow:none}
+  .m2-cats button.c2.try::after{right:auto;left:6px;top:6px}
   .m2-kom{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .m2-kc{position:relative;padding:6px;border-radius:12px;background:#141a52;box-shadow:inset 0 0 0 2px #2c3a8a;text-align:center;font:800 10.5px/1.2 var(--ui);color:#fff;cursor:pointer}
   .m2-kc canvas{width:100%;aspect-ratio:1/1.2;border-radius:9px;display:block;margin-bottom:4px} .m2-kc b{display:block} .m2-kc span{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:7px;background:#3558ff;font-size:10px}
