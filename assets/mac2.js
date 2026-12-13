@@ -24,16 +24,24 @@
     M.extras = [opp].concat(M.drill ? [] : [{x:mid - 120, us:true, n:jn(true, 1), y:FLOOR - 10, jump:0, role:"mate"}, {x:mid - 190, us:true, n:jn(true, 2), y:FLOOR - 10, jump:0, role:"mate"},
       {x:mid + 110, us:false, n:jn(false, 1), y:FLOOR - 10, jump:0}, {x:mid + 175, us:false, n:jn(false, 2), y:FLOOR - 10, jump:0}]);
     const h = 150, y0 = FLOOR - 112, gw = typeof tipGreen === "function" ? tipGreen(zipV()) : 0.18;
-    M.tip = {t:0, toss:0.9, y0, h, vy0:Math.sqrt(2*G*h), cx:Math.round(mid - 5), opp, tap:null, oppT:null, res:null, endT:null, gw:gw*(1 - (typeof lgDiff === "function" ? lgDiff() : 0)*0.35), jt:-1, ojt:-1};
+    M.tip = {t:0, toss:TIP_PREP, y0, h, vy0:Math.sqrt(2*G*h), cx:Math.round(mid - 5), opp, tap:null, oppT:null, res:null, endT:null, gw:gw*(1 - (typeof lgDiff === "function" ? lgDiff() : 0)*0.35), jt:-1, ojt:-1};
     const b = M.ball; b.held = true; b.x = M.tip.cx; b.y = y0; b.vx = b.vy = 0;
+    /* 16 Ara 2026 (kullanıcı: "ilk hava topunda nasil yapilcagi anlatilsin"): kariyerdeki ilk hava atışında hakem beklemede; ekranda üç adımlık anlatım,
+       oyuncu dokununca "HAZIR…" ve atış. Topa yükselirken "Yeşili bekle…", yeşilde büyük "DOKUN!". Bir kez gösterilir (S.tips.tipoff). */
+    if(!M.drill && S && !(S.tips && S.tips.tipoff)){ M.tip.learn = true; M.tip.wait = true; M.tip.toss = Infinity; }
     const ht = $("hint"); if(ht) ht.textContent = T("Top tepeye çıkınca (yeşil) dokun: sıçra ve topa vur", "Tap when the ball peaks (green): jump and tip it");
-    setTimeout(() => { try { if(M && M.type === "tip") banner(T("HAVA ATIŞI", "TIP-OFF"), "#ffd84a"); } catch(e){} }, 150);
     return M;
   }
+  /* 16 Ara 2026 (kullanıcı: "hava topu cok ani oluyo onceden bi bilgisi olsun"): hakem topu atmadan önce 1,7 sn hazırlık.
+     İlk 1 sn büyük "HAVA ATIŞI" başlığı, sonra "HAZIR…"; altında tek satır ne yapılacağı; gösterge bu sırada yanıp söner.
+     Top atılınca bilgi yazıları kalkar. Erken dokunuş sayılmaz (tipTap k.t < k.toss iken çalışmaz). Eskiden 0,9 sn "HAZIR OL…" ve kısa bir afiş vardı. */
+  const TIP_PREP = 1.7, TIP_TITLE = 1.0;
   const tipV = () => { const k = M.tip, b = M.ball; return clamp((k.y0 - b.y)/k.h, 0, 1); };
   const tipGrade = v => { const g = M.tip.gw; return v >= 1 - g ? "perfect" : v >= 1 - g*2.2 ? "good" : "weak"; };
   function tipTap(){
-    const k = M.tip; if(!k || k.tap || k.res || k.t < k.toss) return;
+    const k = M.tip; if(!k || k.tap || k.res) return;
+    if(k.wait){ k.wait = false; k.toss = k.t + 1.0; k.oppT = null; S.tips = S.tips || {}; S.tips.tipoff = 1; try { save(); SFX.tap(); } catch(e){} return; }   // anlatım okundu: 1 sn sonra hakem atar
+    if(k.t < k.toss) return;
     const v = tipV(), g = tipGrade(v);
     k.tap = {v, g, t:k.t}; k.jt = 0;
     try { SFX.release(); buzz(14); } catch(e){}
@@ -51,7 +59,8 @@
     banner(won ? T("TOP BİZDE!", "OUR BALL!") : T("TOP RAKİPTE", "THEIR BALL"), won ? "#5dffb4" : "#ff7a8a");
   }
   function tipUpdate(dt){
-    const k = M.tip, b = M.ball; k.t += dt;
+    const k = M.tip, b = M.ball; const t0 = k.t; k.t += dt;
+    if(t0 < k.toss && k.t >= k.toss){ const ht = $("hint"); if(ht) ht.textContent = ""; try { SFX.whistle(); } catch(e){} }   // top atıldı: bilgi yazısı kalkar, kısa düdük
     k.vy = () => (k.t < k.toss ? -1 : -k.vy0 + G*(k.t - k.toss));
     if(!k.res){
       if(k.t >= k.toss){ const s = k.t - k.toss; b.y = k.y0 - (k.vy0*s - 0.5*G*s*s); b.x = k.cx; }
@@ -74,9 +83,10 @@
     if(M.drill){ sceneEnd(); return; }   // çalışma: drillRep puanlar
     M.inScene = false; try { SFX.bed(BED_LIVE); } catch(e){}
     show("live"); courtResize();
-    feed(won ? T(`Hakem topu havaya attı... <b>${M.meN}</b> sıçradı ve topa ilk o vurdu! İlk top <b>${nick(S.team)}</b>'da.`, `The referee tosses it up... <b>${M.meN}</b> rises and gets there first! First possession to the <b>${nick(S.team)}</b>.`)
-      : T(`Hakem topu havaya attı... <b>${nick(M.opp)}</b> hava atışını kazandı. Maç başladı!`, `The referee tosses it up... the <b>${nick(M.opp)}</b> win the tip. We're underway!`), {cls:won ? "me" : "", noTime:true});
-    try { courtTip(won); hustleRoll(1); } catch(e){}
+    const ot = !!M.tipOt; M.tipOt = false;   /* 16 Ara 2026: uzatma hava atışı (Amerika Ligi, milli maç) */
+    feed(won ? T(`Hakem topu havaya attı... <b>${M.meN}</b> sıçradı ve topa ilk o vurdu! ${ot ? "Uzatmada" : "İlk"} top <b>${nick(S.team)}</b>'da.`, `The referee tosses it up... <b>${M.meN}</b> rises and gets there first! ${ot ? "Overtime" : "First"} possession to the <b>${nick(S.team)}</b>.`)
+      : T(`Hakem topu havaya attı... <b>${nick(M.opp)}</b> hava atışını kazandı. ${ot ? "Uzatma" : "Maç"} başladı!`, `The referee tosses it up... the <b>${nick(M.opp)}</b> win the tip. ${ot ? "Overtime is" : "We're"} underway!`), {cls:won ? "me" : "", noTime:true});
+    try { courtTip(won); if(!ot) hustleRoll(1); } catch(e){}
     M.live = true; M.lt = performance.now(); requestAnimationFrame(liveLoop);
     liveResume(1.6);
   }
@@ -90,10 +100,41 @@
     ctx.globalAlpha = 0.9; ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill(); ctx.globalAlpha = 1;
     ctx.shadowColor = "#2fd897"; ctx.shadowBlur = q === "perfect" ? 14 : 8; ctx.fillStyle = "#2fd897"; ctx.fillRect(x - 1, Y(1), w + 2, Math.max(3, h*k.gw)); ctx.shadowBlur = 0;
     if(k.t >= k.toss){ const my = Y(v); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(x - 6, my - 2, w + 12, 4, 2); ctx.fill(); }
+    if(k.t < k.toss){   // hazırlık: gösterge yanıp söner, yeşilin yanında "DOKUN" etiketi; ortada başlık ve tek satır bilgi
+      const a = 0.55 + Math.sin(k.t*12)*0.45; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(x - 7, y - 7, w + 14, h + 14, 11); ctx.stroke();
+      ctx.textAlign = "left"; ctx.font = "800 italic 15px 'Barlow Condensed', sans-serif"; ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)";
+      const gl = T("◀ YEŞİLDE DOKUN", "◀ TAP ON GREEN"), gy = Y(1) + h*k.gw/2 + 5; ctx.strokeText(gl, x + w + 10, gy); ctx.fillStyle = "#7ff0bd"; ctx.fillText(gl, x + w + 10, gy);
+      ctx.restore();
+      if(k.wait){ tipLearn(); return; }
+      if(k.t < TIP_TITLE) bigCue(M.tipOt ? T("UZATMA · HAVA ATIŞI", "OVERTIME TIP-OFF") : T("HAVA ATIŞI", "TIP-OFF"), W/2, 214, "#ffd84a", M.tipOt ? 28 : 34);
+      else bigCue(T("HAZIR…", "READY…"), W/2, 214, "#ffffff");
+      smallCue(T("Top en tepeye çıkınca dokun: sıçra ve topa vur", "Tap when the ball peaks: jump and tip it"), W/2, 250);
+      return;
+    }
+    if(!k.tap && k.learn){ ctx.restore(); if(q === "perfect") bigCue(T("DOKUN!", "TAP!"), W/2, 250); else smallCue(T("Yeşili bekle… gösterge yeşile gelince dokun", "Wait for green… tap when the meter turns green"), W/2, 250); return; }
     if(!k.tap){ ctx.textAlign = "center"; ctx.font = "800 italic 17px 'Barlow Condensed', sans-serif"; ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)";
-      const t = k.t < k.toss ? T("HAZIR OL…", "GET READY…") : q === "perfect" ? T("ŞİMDİ DOKUN!", "TAP NOW!") : T("TOP YÜKSELİYOR…", "BALL GOING UP…");
-      ctx.strokeText(t, W/2, 250); ctx.fillStyle = q === "perfect" && k.t >= k.toss ? "#5dffb4" : "#fff"; ctx.fillText(t, W/2, 250); }
+      const t = q === "perfect" ? T("ŞİMDİ DOKUN!", "TAP NOW!") : T("TOP YÜKSELİYOR…", "BALL GOING UP…");
+      ctx.strokeText(t, W/2, 250); ctx.fillStyle = q === "perfect" ? "#5dffb4" : "#fff"; ctx.fillText(t, W/2, 250); }
     ctx.restore();
+  }
+  /* ilk hava atışı anlatımı: gökyüzünde koyu kart, üç adım, altta yanıp sönen "HAZIRSAN DOKUN" */
+  function tipLearn(){
+    const L = [T("Hakem topu havaya atacak.", "The referee will toss the ball up."),
+      T("Soldaki gösterge topun yüksekliğini gösterir.", "The meter on the left shows the ball's height."),
+      T("Gösterge YEŞİLE gelince (top en tepede) dokun:", "When the meter turns GREEN (ball at its peak), tap:"),
+      T("sıçrarsın, topa vurursun. Erken ya da geç olursa", "you jump and tip it. Too early or too late and"),
+      T("top çoğunlukla rakibe gider.", "the other team usually gets it.")];
+    const x0 = 22, w = W - 44, y0 = 128, h = 172;
+    ctx.save(); ctx.fillStyle = "rgba(8,14,40,.84)"; ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 16); ctx.fill();
+    ctx.strokeStyle = "rgba(255,216,74,.75)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = "center"; ctx.font = "900 italic 24px 'Barlow Condensed', sans-serif"; ctx.fillStyle = "#ffd84a"; ctx.fillText(M.tipOt ? T("UZATMA · HAVA ATIŞI", "OVERTIME TIP-OFF") : T("HAVA ATIŞI NASIL YAPILIR?", "HOW THE TIP-OFF WORKS"), W/2, y0 + 30);
+    ctx.textAlign = "left"; ctx.font = "700 13.5px 'Baloo 2', sans-serif";
+    const rows = [[1, L[0]], [2, L[1]], [3, L[2]], [0, L[3]], [0, L[4]]];
+    rows.forEach(([n, t], i) => { const yy = y0 + 58 + i*21;
+      if(n){ ctx.fillStyle = n === 3 ? "#2fd897" : "#ffd84a"; ctx.beginPath(); ctx.arc(x0 + 20, yy - 4.5, 8.5, 0, 6.3); ctx.fill(); ctx.fillStyle = "#0b1030"; ctx.textAlign = "center"; ctx.font = "900 12px 'Baloo 2', sans-serif"; ctx.fillText(n, x0 + 20, yy); ctx.textAlign = "left"; ctx.font = "700 13.5px 'Baloo 2', sans-serif"; }
+      ctx.fillStyle = n === 3 ? "#7ff0bd" : "#fff"; ctx.fillText(t, x0 + 36, yy); });
+    ctx.restore();
+    bigCue(T("HAZIRSAN DOKUN", "TAP WHEN READY"), W/2, y0 + h + 40, "#5dffb4", 28);
   }
   cv.addEventListener("pointerdown", e => { if(M && M.phase === "tip" && M.tip){ e.preventDefault(); try { SFX.unlock(); } catch(_){} tipTap(); } });
 
@@ -109,7 +150,7 @@
   window.draw = function(){ const r = dr0.apply(this, arguments); try { if(M && M.type === "tip") drawTipMeter(); } catch(e){ window.__mc2Err = String(e && e.stack || e); } return r; };
   const pe0 = playEvent;
   window.playEvent = function(e){
-    if(e && e.k === "tip" && M && M.onCourt && !M.tut){ M.hold = true; M.ff = false; try { SFX.whistle(); } catch(_){} sceneStart({type:"tip"}); return 0; }
+    if(e && e.k === "tip" && M && M.onCourt && !M.tut){ M.tipOt = !!e.ot; M.hold = true; M.ff = false; try { SFX.whistle(); } catch(_){} sceneStart({type:"tip"}); return 0; }
     return pe0.apply(this, arguments); };
 
   /* ---------- 2) Sıçrama: smaç yeşili ---------- */

@@ -204,6 +204,47 @@
   ${R}.kr-hero .kr-meta .kr-tags span{font:800 11.5px/1 var(--ui);letter-spacing:.4px;padding:0;background:none!important;box-shadow:none!important;color:#fff}
   ${R}.kr-hero .kr-meta .kr-tags span.tier{display:none}
   ${R}.kr-hero .tierbar{margin-top:11px!important}
+  /* 13 Ara 2026: ilk kart düzeni (kart() → .kr-hero.ko) */
+  ${R}.kr-hero.ko{display:block!important;position:relative;overflow:hidden;padding:12px 12px 0!important}
+  ${R}.kr-hero.ko .ko-num{position:absolute;right:-8px;top:-34px;z-index:0;font:800 italic 178px/1 var(--display);color:rgba(255,255,255,.07);pointer-events:none}
+  ${R}.kr-hero.ko .ko-top{position:relative;z-index:1;display:flex;gap:10px;align-items:stretch}
+  ${R}.kr-hero.ko .ko-l{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;color:var(--t1)}
+  ${R}.kr-hero.ko .ko-ovr{cursor:pointer}
+  ${R}.kr-hero.ko .ko-ovr b{display:block;font:800 italic 58px/.9 var(--display);color:var(--t1);text-shadow:0 3px 0 rgba(0,0,0,.28)}
+  ${R}.kr-hero.ko .ko-ovr small{display:block;font:800 12px/1 var(--display);letter-spacing:2.5px;opacity:.85;margin:3px 0 0 2px;color:var(--t1)!important}
+  ${R}.kr-hero.ko .ko-tags{display:flex;gap:5px;margin-top:9px}
+  ${R}.kr-hero.ko .ko-tags span{font:800 italic 13px/1 var(--display);letter-spacing:.8px;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.32);color:#fff}
+  ${R}.kr-hero.ko .ko-name{margin-top:auto;max-width:100%;font:800 italic 26px/1 var(--display);text-transform:uppercase;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  ${R}.kr-hero.ko .ko-team{display:flex;align-items:center;gap:5px;margin-top:5px;font:600 12.5px/1.15 var(--ui);color:rgba(255,255,255,.85)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  ${R}.kr-hero.ko .ko-top{min-height:178px}
+  ${R}.kr-hero.ko .ko-l{position:relative;z-index:2;max-width:64%}
+  ${R}.kr-hero.ko .ko-av{position:absolute;right:-12px;bottom:0;top:-12px;width:52%;z-index:1;overflow:hidden;pointer-events:none}
+  ${R}.kr-hero.ko .ko-av .avatar{position:absolute!important;right:0!important;left:auto!important;bottom:-4px!important;height:176px!important;width:auto!important;transform:none!important;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+  ${R}.kr-hero.ko .ko-tags span.tier{display:inline-flex!important;background:var(--t1)!important;color:#1c1208!important}
+  ${R}.kr-hero.ko .ko-num{right:-6px;top:-30px}
+  ${R}.kr-hero.ko + .tierbar{margin:8px 0 10px!important}
+  /* 13 Ara 2026 (kullanıcı: "üst tarafı büyük kartın altında kalsın"): çubuk kartın altından çıkıyor; üst kenarı kartın arkasında */
+  ${R}.kr-hero.ko{z-index:2}
+  ${R}.kr-hero.ko + .tierbar.ko-tint{position:relative;z-index:1;margin-top:-26px!important;padding:30px 10px 7px!important;border-radius:0 0 12px 12px!important;width:calc(100% - 40px)!important;margin-left:20px!important;margin-bottom:0!important;gap:7px!important}
+  /* ("alttaki yer olmadan"): çubuğun altındaki boşluk yok, enerji kutuları hemen altında */
+  ${R}.kr-hero.ko + .tierbar.ko-tint + *{margin-top:6px!important}
+  /* ("daha da yaklaşsın, küçük olsun") */
+  ${R}.kr-hero.ko + .tierbar.ko-tint img{width:20px!important;height:20px!important}
+  ${R}.kr-hero.ko + .tierbar.ko-tint .tb-tx{font-size:10.5px!important}
+  ${R}.kr-hero.ko + .tierbar.ko-tint .tb-go{font-size:14px!important}
+  ${R}.kr-hero.ko + .tierbar.ko-tint .meter{margin-top:4px!important}
+  #cPreview .kr-hero.ko + .tierbar.ko-tb{width:100%;margin:8px 0 4px!important}
+  ${R}.tierbar.ko-tint{box-sizing:border-box!important;width:100%!important;margin-left:0!important;margin-right:0!important;padding:10px 12px 11px!important;border:0!important;border-image:none!important;border-radius:14px!important;background:radial-gradient(ellipse 90% 90% at 18% 0,rgba(255,255,255,.18),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 18px),var(--tb)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 75%,transparent),inset 0 2px 0 rgba(255,255,255,.28),0 4px 0 color-mix(in srgb,var(--t2) 45%,#000),0 8px 16px rgba(0,0,0,.4)!important;color:#fff}
+  ${R}.tierbar.ko-tint img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))} ${R}.tierbar.ko-tint .meter > span{background:rgba(0,0,0,.35)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t1) 45%,transparent)!important}
+  ${R}.tierbar.ko-tint .tb-tx,${R}.tierbar.ko-tint .tb-go{color:#fff!important} ${R}.tierbar.ko-tint .tb-tx b{color:var(--t1)!important}
+  ${R}.kr-hero.ko .ko-attrs{position:relative;z-index:1;display:flex;margin:12px -12px 0;background:rgba(0,0,0,.38);border-top:1px solid rgba(255,255,255,.1)}
+  ${R}.kr-hero.ko .ko-attrs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 0 7px;border-left:1px solid rgba(255,255,255,.07)}
+  ${R}.kr-hero.ko .ko-attrs div:first-child{border-left:0}
+  ${R}.kr-hero.ko .ko-attrs b{font:800 23px/1 var(--display);color:var(--t1)}
+  ${R}.kr-hero.ko .ko-attrs small{font:700 11px/1 var(--display);letter-spacing:1.2px;color:rgba(255,255,255,.65)!important}
+  ${R}.kr-hero.ko > .tierbar,${R}.kr-hero.ko > .kr-elo{position:relative;z-index:1;margin-left:0!important;margin-right:0!important}
+  ${R}.kr-hero.ko > .tierbar{margin-top:10px!important}
+  ${R}.kr-hero.ko > :last-child{margin-bottom:12px!important}
 `);
   const TIERC = { bronz: ["#d08a55", "#ffd2a8", "#8a4f26"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
   /* kartın kendisi (portre + ad, takım, bilgi, yetenek kareleri): Kariyer ve kayıt ekranı aynı üreticiyi kullanır */
@@ -221,12 +262,28 @@
     /* 12 Ara 2026 (kullanıcı: "çok dağınık duruyor, en baştan tasarlar mısın, en iyi nasıl olur bunu düşün"): kart baştan. Tek bakışta üç şey:
        solda portre (YETENEK rozeti portrenin köşesinde, forma numarası zaten formada), sağda üstte beş kare yetenek, altında ad, takım ve tek satır bilgi.
        Lig ve sezon/hafta etiketleri kalktı (hemen alttaki lig kutusunda zaten yazıyor). */
-    h.innerHTML = `<div class="kr-stage">${av ? av.outerHTML : ""}<div class="kr-ovr" data-act="skillhelp" role="button"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><i class="kr-shine"></i><em class="kr-tier">${tnm}</em></div>
-      <div class="kr-id"><b class="kr-name"${tx(".pc-name b").length > 11 ? ` style="font-size:${tx(".pc-name b").length > 14 ? 20 : 23}px"` : ""}>${tx(".pc-name b")}</b><small class="kr-team">${tm2}</small>
-        <div class="kr-meta"><span class="kr-tags">${tags}</span>${age ? `<span>${age}</span>` : ""}</div>
-        <div class="kr-attrs">${attrs}</div></div>`;
+    /* 13 Ara 2026 (kullanıcı: "ilk haline geri döndür ama oyuncu fotoğrafı yenideki kalsın, takım adı olmasın ilk kayıt olurken, kariyer ekranına da onu koyalım"):
+       ilk kartın düzeni (profil_2_kayit_eski): solda büyük YETENEK, oyun tarzı, ad, alt satır; sağda yeni çerçeveli portre (seviye şeridiyle), arkada soluk forma numarası,
+       altta tam genişlik beş yetenek şeridi. Kayıtta alt satır takım değil ülke (oyunun kendi kartı takımsız oyuncuya ülkeyi yazar). */
+    h.classList.add("ko");
+    const nm = tx(".pc-name b");
+    h.innerHTML = `<div class="ko-num">${tx(".pc-num")}</div><div class="ko-top"><div class="ko-l"><div class="ko-ovr" data-act="skillhelp" role="button"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div>
+        <div class="ko-tags">${/class="tier"/.test(tags) ? tags : tags + (tnm ? `<span class="tier">${tnm}</span>` : "")}</div><b class="ko-name"${nm.length > 11 ? ` style="font-size:${nm.length > 14 ? 19 : 22}px"` : ""}>${nm}</b><small class="ko-team">${team}</small></div>
+      <div class="ko-av">${av ? av.outerHTML : ""}</div></div>
+      <div class="ko-attrs">${[...pc.querySelectorAll(".pc-attrs div")].map(d => `<div><b>${d.querySelector("b").textContent}</b><small>${d.querySelector("small").textContent}</small></div>`).join("")}</div>`;
+    /* 13 Ara 2026 (kullanıcı: "gümüş seviyeye şu kadar kaldı şeyini de ekleyelim geri"): kayıt ekranında da kartın altında küçük seviye çubuğu (kartın kendi yeteneğinden; dokunulmaz) */
+    /* 13 Ara 2026 (kullanıcı: "kayıt ekranında olmasın"): kayıt ekranındaki çubuk kapalı; yalnız Kariyer'de */
+    if(false && pc.closest("#cPreview") && typeof TIERS !== "undefined"){ try {
+      const o = parseFloat(tx(".ovr")) || 0; let i = 0; TIERS.forEach((t, k) => { if(o >= t.min) i = k; }); const t = TIERS[i], nx = TIERS[i + 1];
+      const txt = nx ? T(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o} YETENEK</b> kaldı · ${o}/${nx.min}`, `<b>${nx.min - o} OVR</b> to <b>${nx.nm}</b> · ${o}/${nx.min}`) : T("<b>EFSANE</b> seviyedesin, en tepedesin!", "You're a <b>LEGEND</b>, the very top!");
+      const pct = nx ? 100 * (o - t.min) / (nx.min - t.min) : 100;
+      setTimeout(() => { if(!h.isConnected || h.nextElementSibling && h.nextElementSibling.classList.contains("tierbar")) return;
+        h.insertAdjacentHTML("afterend", `<button class="tierbar ko-tb"${typeof createMode !== "undefined" && createMode === "edit" ? ` data-act="tiers"` : ""}><img src="assets/shop/tier-${t.id}.svg" alt=""><span class="tb-tx">${txt}${typeof meter === "function" ? meter("tierm", pct, "gold thin") : ""}</span><span class="tb-go">›</span></button>`); tint(h, h.nextElementSibling); }, 0);   // Kariyer'dekiyle birebir (kullanıcı: "bu şekilde olsun, yazı yine aynı kalabilir")
+    } catch(e){ console.error("[kariyer] kayıt çubuğu", e); } }
     return h;
   }
+  /* 13 Ara 2026 (kullanıcı: "kartla aynı renkte olsun çerçeveleri de"): seviye çubuğu kartın madeni ve çerçeve rengini alır */
+  const tint = (h, tb) => { if(!h || !tb) return; ["--tb", "--tc", "--t1", "--t2"].forEach(k => tb.style.setProperty(k, h.style.getPropertyValue(k))); tb.classList.add("ko-tint"); };
   function paint(){
     const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
     const h = card(pc);
@@ -234,8 +291,8 @@
     /* 12 Ara 2026 (kullanıcı: "eskisi gibi kartın altında gümüş seviyesine şu kadar kaldı diyen şey olsun, elolar ve ona karşılık gelen ligler gözüksün"):
        kartın altında sıradaki seviyeye kalan yetenek ve altı seviyenin ligleriyle şeridi. Dokununca seviye listesi açılır. */
     if(!v.querySelector(".tierbar") && typeof tierBar === "function") h.insertAdjacentHTML("beforeend", tierBar());
-    { const tb = v.querySelector(".tierbar"); if(tb) h.appendChild(tb); }
-    if(typeof TIERS !== "undefined" && typeof LEAGUES !== "undefined" && typeof tierIdx === "function"){ const ci = tierIdx(ovr());
+    { const tb = v.querySelector(".tierbar"); if(tb){ h.after(tb); tint(h, tb); } }   /* 13 Ara 2026 (kullanıcı: "kariyer sekmesinden kartı alalım, sadece o kartı kullanalım artık"): eski kart, altında yalnız küçük "GÜMÜŞ seviyeye ... kaldı" çubuğu; lig şeridi yok */
+    if(false){ const ci = tierIdx(ovr());
       h.insertAdjacentHTML("beforeend", `<button class="kr-elo" data-act="tiers">${TIERS.map((t, i) => { const C = TIERC[t.id] || TIERC.bronz, lg = LEAGUES[i] ? LEAGUES[i].name.replace(/ Ligi$| League$/, "") : "";
         return `<span class="${i < ci ? "ok" : i === ci ? "cur" : "lk"}" style="--c:${C[0]};--c1:${C[1]};--c2:${C[2]}"><i></i><b>${t.nm}</b><small>${lg}</small><em>${t.min}+</em></span>`; }).join("")}</button>`); }   // seviye ilerlemesi kartın içine taşınır (dokununca seviye listesi yine açılır)
     { const go = v.querySelector(".y-go"), pb = go && go.querySelector('.btn[data-act="play"]'), sm = pb && pb.querySelector("small");

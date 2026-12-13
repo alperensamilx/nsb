@@ -11,7 +11,7 @@
   show();
   /* 12 Ara 2026 (kullanıcı: "girişte seçmelerin olmadığı ve 3m elmas 3m altın olan bir link atar mısın test için"): deneme modu.
      ?test=KOD bir kez açılınca o cihazda kalıcı olur (?test=kapat ile kapanır): yeni kariyerde seçmeler atlanır, altın ve elmas 3.000.000'un altına düşmez. */
-  const TKEY = "nsb_test", TCODE = "E94ALUKDZ4", q0 = new URLSearchParams(location.search), tq = q0.get("test");
+  const TKEY = "nsb_test", TCODE = "UEM2UA08RZASFGTR", q0 = new URLSearchParams(location.search), tq = q0.get("test");
   /* 12 Ara 2026 (kullanıcı: "linkte şu an sayfa kapalı diyor arkadaşlarıma attığımda"): kod doğruysa adres artık temizlenmez. Eskiden ?test=... adresten
      siliniyordu; adres çubuğundan kopyalanıp paylaşılan bağlantı kodsuz kalıyor, kaydı tutmayan tarayıcılarda (gizli sekme, uygulama içi tarayıcı) da
      kapı "kapalı" sayfasına atıyordu. Bilgi notu yalnızca ilk açılışta gösterilir. */

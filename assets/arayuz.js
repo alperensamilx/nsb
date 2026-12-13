@@ -247,9 +247,9 @@
   /* 12 Ara 2026 (kullanıcı: "sandık bize uygun değil sanki" → ayakkabı kutusu önerisi → "Evet, çiz"): sandık yerine ayakkabı kutusu.
      Yalnızca çizim ve isim değişti; oranlar, fiyatlar ve haftalık ücretsiz hak aynı. Kod içindeki adlar (chest, CH, cz-) aynı kaldı. */
   const CH = {
-    sokak: {get nm(){ return T("Sokak Kutusu", "Street Box"); }, odds:[78.5, 17, 3, 1, .5], free:1, col:"#c98a4b", pal:["#d6a66c,#b27c42,#8c5c2c", "#4e2c10", "#ecdcae", "#e6bc86,#c48e50"]},
-    yildiz: {get nm(){ return T("Yıldız Kutusu", "Star Box"); }, odds:[40, 36, 17, 5.5, 1.5], gem:150, col:"#58b8ff", pal:["#62b6ff,#2b7fe0,#1b4fb0", "#0d2a70", "#ffd95a", "#96d6ff,#3f93ea"]},
-    efsane: {get nm(){ return T("Efsane Kutusu", "Legend Box"); }, odds:[0, 36, 38, 20, 6], gem:450, col:"#ffc83d", pal:["#414868,#1f2238,#0c0e1c", "#000", "#ffc83d", "#565e8a,#272a44"]},
+    sokak: {get nm(){ return T("Sokak Kutusu", "Street Box"); }, odds:[78.5, 17, 3, .5, .5, .5], free:1, col:"#c98a4b", pal:["#d6a66c,#b27c42,#8c5c2c", "#4e2c10", "#ecdcae", "#e6bc86,#c48e50"]},
+    yildiz: {get nm(){ return T("Yıldız Kutusu", "Star Box"); }, odds:[40, 36, 17, 3, 2.5, 1.5], gem:150, col:"#58b8ff", pal:["#62b6ff,#2b7fe0,#1b4fb0", "#0d2a70", "#ffd95a", "#96d6ff,#3f93ea"]},
+    efsane: {get nm(){ return T("Efsane Kutusu", "Legend Box"); }, odds:[0, 36, 38, 11, 9, 6], gem:450, col:"#ffc83d", pal:["#414868,#1f2238,#0c0e1c", "#000", "#ffc83d", "#565e8a,#272a44"]},
   };
   const chestSvg = (k, open) => { const [g, dk, mt, lidG] = CH[k].pal, col = CH[k].col;
     const label = r(75, 58, 17, 12, 1.5, "#fff", 'opacity=".9"') + ln("M78 61 V67 M80.4 61 V67 M83 61 V67 M85.2 61 V67 M88.6 61 V67", "#1b2550", 1.1) + ln("M78 68.4 H89", "#1b2550", .8, 'opacity=".5"');
@@ -476,7 +476,7 @@
   .cz-item b{display:block;margin-top:7px;font-family:var(--display);font-style:italic;font-weight:800;font-size:24px;letter-spacing:.5px;line-height:1.05}
   .cz-item small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#c6d0fa;line-height:1.3}
   .cz-item small img{width:15px;height:15px;vertical-align:-3px}
-  .cz-odds{width:min(88vw,330px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 4px}
+  .cz-odds{width:min(88vw,330px);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:2px 0 4px}
   .cz-odds div{padding:5px 2px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.06);box-shadow:inset 0 -3px 0 var(--rc);font-size:9px;font-weight:800;letter-spacing:.4px;color:var(--rc);line-height:1.2}
   .cz-odds div b{display:block;font-size:14px;color:#fff;letter-spacing:0} .cz-odds div.z{opacity:.35}
   .cz-note{width:min(88vw,330px);margin:0 0 10px;font-size:10.5px;line-height:1.35;color:#8f9bd6;text-align:center;font-weight:600}
@@ -539,8 +539,8 @@
   }
 
   /* ---------- 8) SANDIKLAR ---------- */
-  const RAR = [{get nm(){ return T("SIRADAN", "COMMON"); }, c:"#58b8ff"}].concat((window.EA && EA.TIERS || []).slice(1));
-  const DUP = [0, 40, 70, 130, 260], EAOK = !!(window.EA && EA.pGrant);
+  const RAR = [{get nm(){ return T("SIRADAN", "COMMON"); }, c:"#3b85f2"}].concat((window.EA && EA.TIERS || []).slice(1));
+  const DUP = [0, 40, 70, 130, 130, 260]   /* 16 Ara 2026: 6 kademe (gizemli eklendi) */, EAOK = !!(window.EA && EA.pGrant);
   /* 12 Ara 2026 (kullanıcı: "her gün 1 olsun, kutuların değeri olsun; gerçek hayatta 1 gün"): haklar oyun haftasına değil gerçek güne bağlı (today(): saat geri alınırsa yeni gün sayılmaz) */
   const wkKey = () => "d:" + (typeof today === "function" ? today() : new Date().toDateString()), tok = () => (S.chest && S.chest.tok) | 0, freeReady = () => tok() > 0 || !(S.chest && S.chest.free === wkKey());   // tok: günlük görevlerden gelen ücretsiz kutu hakkı
   const ORD = [{o:"bandana"}, {o:"bileklik"}, {o:"corap"}, {o:"shoe", m:0}, {o:"shoe", m:1}, {o:"shoe", m:2}, {o:"shoe", m:3}];

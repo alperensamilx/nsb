@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script>/* NSB_KAPI (13 Ara 2026: bağlantılar kapatıldı, kod yenilendi; 12 Ara 2026; kullanıcı: "sadece son verdiğin test linki aktif olsun"): site yalnızca deneme bağlantısıyla açılır. Yalnızca web sürümünde. */
-(function(){var C="47KZR3C1J2WO7HJY",ok=false;try{ok=localStorage.getItem("nsb_test")===C}catch(e){}
+<script>/* NSB_KAPI (13 Ara 2026 v62: yeni deneme bağlantısı; 13 Ara 2026: bağlantılar kapatıldı, kod yenilendi; 12 Ara 2026; kullanıcı: "sadece son verdiğin test linki aktif olsun"): site yalnızca deneme bağlantısıyla açılır. Yalnızca web sürümünde. */
+(function(){var C="UEM2UA08RZASFGTR",ok=false;try{ok=localStorage.getItem("nsb_test")===C}catch(e){}
 if(ok||new URLSearchParams(location.search).get("test")===C)return;document.documentElement.style.display="none";location.replace("kapali.html");})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1755,7 +1755,7 @@ const bagFull = it => !!(it.use && it.max && (S.items[it.id]||0) >= it.max);   /
 /* 12 Ara 2026 (kullanıcı: "ayakkabılar hız falan gibi bonus versin, enderleştikçe verdiği şeyler artsın"): giyili ayakkabı maçta Hız ve Şut'a eklenir.
    Kademe: 0 Sokak · 1 sıradan (Klasik, Retro, Takım, Neon, desenliler) · 2 Nadir ve eski elmaslılar · 3 Epik ve İmza · 4 Mitik · 5 Eşsiz. [Hız, Şut] */
 const SHOE_BON = [[0, 0], [1, 0], [2, 0], [3, 1], [4, 2], [6, 3]];
-const shoeBonLv = m => { const s = m >= 0 && SHOES[m]; return !s ? 0 : s.fx && !s.std ? Math.min(5, (s.tier || 1) + 1) : s.sig ? 3 : s.gem ? 2 : 1; };
+const shoeBonLv = m => { const s = m >= 0 && SHOES[m]; return !s ? 0 : s.fx && !s.std ? Math.min(5, (s.tier || 1) + ((s.tier || 1) >= 4 ? 0 : 1)) : s.sig ? 3 : s.gem ? 2 : 1; };
 const shoeBonOf = m => { const b = SHOE_BON[shoeBonLv(m)]; return {hiz:b[0], sut:b[1]}; };
 const shoeBonus = () => { const a = S && S.acc && S.acc.ayakkabi; return shoeBonOf(a && a.on ? a.m : -1); };
 const shoeBonTx = m => { const b = shoeBonOf(m); return b.hiz ? Lg(`+${b.hiz} Hız`, `+${b.hiz} Speed`) + (b.sut ? Lg(` · +${b.sut} Şut`, ` · +${b.sut} Shot`) : "") : Lg("Bonus yok", "No bonus"); };
@@ -2390,7 +2390,7 @@ const COACH_LV = [0, 25, 50, 75];
 const trainedWk = () => (S.dayLog || []).some(k => k !== "rest");
 // 11 Ara 2026 (kullanıcı: "koç uyarısı 2 hafta antrenman yapmayanlara çıksın, 3. hafta yedek kalsın"): 1. antrenmansız hafta sessiz, 2.de uyarı, 3. ve sonrasında yedek
 const benchNT = () => !S.natGame && (S.skipT || 0) >= 2 && !trainedWk();
-const isStarter = () => S.coach >= 35 && !benchNT();
+const isStarter = () => !(S.career && S.career.g) || (S.coach >= 35 && !benchNT());   /* 16 Ara 2026: kariyerin ilk maci hep ilk beste (antrenmansizlik kurali da islemez) */
 function noTrainWarn(){
   const second = (S.skipT || 0) >= 2, canTrain = S.dayUsed < dayN() && S.energy >= drillE();
   const b = [];
@@ -3274,7 +3274,7 @@ function adHeal(){   // sakatlıkta hızlı iyileşme: gerçek günde bir kez, 1
 /* 13 Ara 2026 (kullanıcı: "3 antrenman hakkımız olsun her hafta, 4. reklamla açılsın, elmas seçeneği olmasın orda"): haftada 3 ücretsiz gün;
    reklam servisi varsa 4. gün reklam izleyince açılır (Reklamsız paketi alana serbest). Elmasla açma kaldırıldı. */
 const TRAIN_FREE = 3;
-const dayN = () => (adAny() || noAds()) ? TRAIN_FREE + 1 : TRAIN_FREE;   // haftanın antrenman günü sayısı
+const dayN = () => (adAny() || noAds()) && S && ((S.dayUsed || 0) >= TRAIN_FREE || S.adDay) ? TRAIN_FREE + 1 : TRAIN_FREE;   /* 16 Ara 2026 (kullanici: "antrenmanda hala 4 yaziyo asagida 3 yazsin ... sadece 3 hak bitince gelsin o"): 4. gün yalnızca 3 hak bitince */   // haftanın antrenman günü sayısı
 const adLocked = () => adAny() && !noAds() && S.dayUsed === TRAIN_FREE && !S.adDay;   // 12 Ara 2026: Reklamsız paketi alan için 3. antrenman serbest
 function adTrainOffer(k){
   showModal(Lg("4. ANTRENMAN","4TH TRAINING"), "", Lg("Bu haftanın 3 ücretsiz antrenmanını yaptın. Kısa bir reklam izle, 4. antrenmanın açılsın!", "You've used this week's 3 free trainings. Watch a short ad to unlock the 4th one!"),
@@ -3392,11 +3392,11 @@ function coachEval(frac, next){
   S.evalWait = 0; const start = frac >= 0.5, great = frac >= 0.99;
   S.coach = start ? (great ? 60 : 50) : 28; save(); renderCareer();
   if(start){ SFX.cheer(false); confetti(70); } else SFX.whistle();
-  showModal(start ? Lg("İLK BEŞTESİN!", "YOU'RE STARTING!") : Lg("YEDEKTEN BAŞLIYORSUN", "YOU START ON THE BENCH"), Lg("Koçun kararı", "Coach's decision"),
+  showModal(start ? Lg("İLK BEŞTESİN!", "YOU'RE STARTING!") : Lg("İLK BEŞTE DENENİYORSUN", "YOU GET A SHOT IN THE STARTING FIVE"), Lg("Koçun kararı", "Coach's decision"),   /* 16 Ara: ilk maçta yedek yok */
     start ? Lg(`"${great ? "Kusursuz bir antrenmandı. " : ""}Seni izledim, hazırsın. Cumartesi <b>ilk beşte</b> sahaya çıkıyorsun. Güvenimi boşa çıkarma."`,
                `"${great ? "A flawless session. " : ""}I watched you, you're ready. Saturday you're in the <b>starting five</b>. Don't let me down."`)
-      : Lg(`"Bugün olmadı evlat. Maça <b>yedekten</b> başlayacaksın, oyuna sonradan girersin. Antrenmanda ve maçta kendini gösterirsen ilk beşe alırım."`,
-           `"Not today, kid. You'll start on the <b>bench</b> and come in later. Show me in practice and in games and you'll earn a starting spot."`),
+      : Lg(`"Bugün pek olmadı evlat. Yine de ilk maçında seni <b>ilk beşte</b> deneyeceğim. Sahada kendini göster; olmazsa sonraki maçlarda yedekten başlarsın."`,
+           `"Not your best day, kid. Still, I'll try you in the <b>starting five</b> for your first game. Prove yourself out there, or you'll come off the bench after that."`),
     [{t:start ? Lg("HAZIRIM!", "I'M READY!") : Lg("KENDİMİ GÖSTERECEĞİM", "I'LL PROVE IT"), f:next}],
     {icon:crest(S.team, 64), tag:Lg("KOÇUN MESAJI", "COACH'S MESSAGE"), quote:true});
 }
@@ -3515,10 +3515,10 @@ const TRY_STEPS = [
   {ic:"🎯", nm:()=>Lg("ŞUT","SHOOTING"), guide:true, cfg:()=>({type:"shot", range:"mid", px:FT_PX, solo:true}), ok:()=>!!M.ball.scored,
    hint:()=>Lg("Topa dokun, parmağını geri çek. Topun yanındaki gösterge yeşile gelince bırak", "Touch the ball and pull back. Release when the meter next to the ball turns green")},
   // 11 Ara 2026 (kullanıcı: "smaçta ilk normal smaç, sonra alley-oop, sonra yine normal smaç; hepsinde farklı smaç: tomahawk, yel değirmeni, iki elle bomba sırayla")
-  {ic:"💥", nm:()=>Lg("SMAÇ","DUNK"), cfg:()=>({type:"drive", fast:true, dp:1, zk:1, dk:"windmill"}),
+  {ic:"💥", nm:()=>Lg("SMAÇ","DUNK"), cfg:()=>({type:"drive", fast:true, dp:1, zk:1, dk:"bacak"}),   /* 16 Ara: 1. smaç Bacak Arası */
    ok:()=>!!(M.dunk && M.ball.scored),
    hint:()=>Lg("Önün boş, potaya koş! Gösterge YEŞİL bölgedeyken dokun → smaç", "Open lane, attack the rim! Tap while the marker is in the GREEN zone → dunk")},
-  {ic:"🙌", nm:()=>"ALLEY-OOP", cfg:()=>({type:"drive", fast:true, alley:true, dk:"spin"}),
+  {ic:"🙌", nm:()=>"ALLEY-OOP", cfg:()=>({type:"drive", fast:true, alley:true, dk:"windmill"}),   /* 16 Ara: 2. smaç Yel Değirmeni */
    ok:()=>!!(M.dunk && M.ball.scored),
    hint:()=>Lg("Alley-oop! Top arkadaşında, sen potaya koşuyorsun. Gösterge YEŞİLdeyken dokun: o havaya atar, sen çakarsın", "Alley-oop! Your teammate has the ball, you run to the rim. Tap on GREEN: he lobs it, you slam it")},
   {ic:"🏹", nm:()=>Lg("ÜÇLÜK","THREE-POINTER"), cfg:()=>({type:"shot", range:"three", px:Math.round(HOOP_CX_ - 276 - 14), solo:true}), ok:()=>!!M.ball.scored,
@@ -3557,7 +3557,7 @@ function tryRep(){
   const d = M.drill, st = tutStep(), ok = !M.timeUp && st.ok();
   d.r++; if(ok){ d.hit++; d.score++; }
   updateHud();
-  if(ok){ SFX.train(); buzz([12, 30, 12]); toast(Lg("✓ Başardın!","✓ Nailed it!"), "good"); } else { buzz(15); toast(M.timeUp ? Lg("Süre doldu","Time's up") : Lg("✗ Olmadı","✗ Missed"), "bad"); }
+  if(ok){ if(d.n < TRY_STEPS.length) SFX.train(); buzz([12, 30, 12]); toast(Lg("✓ Başardın!","✓ Nailed it!"), "good"); }   /* 17 Ara 2026: son aşamada (top çalma) melodi yok */ else { buzz(15); toast(M.timeUp ? Lg("Süre doldu","Time's up") : Lg("✗ Olmadı","✗ Missed"), "bad"); }
   if(!ok && d.r < TRY_N) return setTimeout(()=>{ if(M && M.tryout) tryScene(); }, 700);   /* ilk basarida asama biter; olmadiysa hak bitene kadar yeniden */
   const pass = d.hit > 0, last = d.n >= TRY_STEPS.length, nx = TRY_STEPS[d.n];
   d.reps.push(d.r);   /* kacinci hakta gecildi */
@@ -3581,7 +3581,7 @@ function tryEnd(){
   S.tryWait = 0; S.tutAsked = 1; S.money += bonus; S.help = S.help || {}; ["shot", "three", "drive", "alley", "block", "defend"].forEach(k=>{ S.help[k] = Math.max(1, S.help[k] || 0); });   // seçmede yapılan hareketler maçta yeniden anlatılmaz
   addNews("✍️", () => Lg(`Seçmeleri geçtin (${hits}/${N}). ${S.team} ile ilk profesyonel sözleşmeni imzaladın.`, `You passed the tryout (${hits}/${N}) and signed a first pro contract with ${tname(S.team)}.`));
   save(); enterHub(); setTab("vHub");
-  SFX.levelup(); SFX.cheer(false); buzz([20, 40, 20]); confetti(110);
+  buzz([20, 40, 20]); confetti(110);   /* 16 Ara 2026: seçmeler bitince ses yok */
   showModal("TRANSFER!", `${tname(S.team)} · ${LEAGUES[0].name}`,
     `<div class="tut-sum">${TRY_STEPS.map((s, j)=>`<span class="ok">${s.ic} ${s.nm()} · ${Lg(`${d.reps[j]}. hak`, `try ${d.reps[j]}`)}</span>`).join("")}</div>
      ${Lg(`Seçmelerde <b>${hits}/${N}</b> puan topladın. <b>${tname(S.team)}</b> seninle sözleşme imzaladı! İmza parası <b>${fmt(bonus)}</b>.`,
@@ -4552,7 +4552,7 @@ function makeGuide(){
     if(vy + G*t > 0 && y >= RIM_Y - 4) break;
     pts.push([b.x + vx*t, y]);
   }
-  return {pts, px:-Math.cos(th)*PULL_FULL, py:Math.sin(th)*PULL_FULL};
+  return {pts, px:-Math.cos(th)*PULL_FULL/AIM_SENS, py:Math.sin(th)*PULL_FULL/AIM_SENS};   /* 16 Ara: tam guc artik PULL_FULL/AIM_SENS cekiste */
 }
 
 /* --- Ölçüm modu (adres ?olc=1 ile açılınca): her atışın sayıları oyunun açıldığı sunucunun günlüğüne yazılır.
@@ -4626,7 +4626,7 @@ cv.addEventListener("pointerdown", e=>{
   e.preventDefault();
   SFX.unlock();
   const p = toWorld(e);
-  if(M.phase === "drive"){ driveTap(); return; }
+  if(M.phase === "drive"){ M.dTap = {id:e.pointerId, x:p.x, y:p.y, t0:performance.now(), m:driveMarker()}; return; }   /* 16 Ara 2026: karar parmak kalkınca (sürükleme sayılmaz) */
   if(M.phase === "defend"){ defendTap(); return; }
   if(M.phase === "loose"){ looseTap(p); return; }
   if(M.phase === "block"){ blockTap(); return; }
@@ -4646,11 +4646,21 @@ cv.addEventListener("pointerdown", e=>{
   M.drag = {id:e.pointerId, sx:p.x, sy:p.y, x:p.x, y:p.y, t0:performance.now(), top:0, mateK};   // nişan bu parmağa ait: ekrana değen başka parmak karıştırmasın
   M.meterT = 0;
 });
+/* 16 Ara 2026: sürüş/smaç dokunuşu: kısa ve yerinde dokunuş vurur, sürükleme ya da uzun basma sayılmaz */
+const dTapEnd = (e, up) => { const k = M && M.dTap; if(!k || e.pointerId !== k.id) return; const p = toWorld(e), mv = Math.hypot(p.x - k.x, p.y - k.y);
+  if(mv < 16 && !up) return;
+  M.dTap = null; if(M.phase !== "drive") return;
+  if(mv < 16 && performance.now() - k.t0 < 450){ const dm0 = window.driveMarker; window.driveMarker = () => k.m; try { driveTap(); } finally { window.driveMarker = dm0; } }
+  else { toast(Lg("Smaçta çekme yok: sadece dokun", "No dragging on dunks: just tap")); buzz(8); } };
+cv.addEventListener("pointermove", e => dTapEnd(e, false));
+cv.addEventListener("pointerup", e => dTapEnd(e, true));
+cv.addEventListener("pointercancel", e => { if(M && M.dTap && e.pointerId === M.dTap.id) M.dTap = null; });
 cv.addEventListener("pointermove", e=>{
   if(!M || !M.drag || e.pointerId !== M.drag.id) return;
   const p = toWorld(e), d = M.drag;
   d.x = p.x; d.y = p.y;
   d.top = Math.max(d.top, Math.hypot(d.sx - d.x, d.sy - d.y));   // parmağın en uzağa gittiği an (ölçüm için)
+  if(d.a0 == null && d.top >= AIM_ANCHOR) d.a0 = Math.atan2(d.sy - d.y, d.sx - d.x);   /* 16 Ara: nisanin ilk yonu (AIM_SENS buna gore olcekler) */
 });
 cv.addEventListener("pointerup", e=>{
   if(!M || !M.drag || e.pointerId !== M.drag.id) return;
@@ -4674,6 +4684,7 @@ cv.addEventListener("pointercancel", e=>{ if(M && M.drag && e.pointerId === M.dr
    120 iken bu çekiş gücün ancak %92'sini veriyor, top potanın önüne düşüyordu. */
 const HEAVE_VMAX = 940;   // orta sahanın gerisinden de potaya yetişsin
 const VMAX = 780, PULL_FULL = 85, PULL_MIN = 29, POWER_MIN = 0.75, REACH = 1.08;
+const AIM_SENS = 0.8, AIM_ANCHOR = 22;   /* 16 Ara 2026 (kullanici: "nisan gostergesinin sensini biraz azaltsak mi"): nisan %20 daha az hassas. Guc: cekis AIM_SENS ile olceklenir. Yon: parmak AIM_ANCHOR birim cekilince ilk yon sabitlenir, sonraki aci degisimi AIM_SENS ile olceklenir */
 // (x0,y0) noktasından potanın ortasına ulaşabilen en düşük hız
 function minSpeed(x0, y0){
   const d = Math.max(30, HOOP_CX - x0), h = y0 - (RIM_Y - 2);
@@ -4682,8 +4693,10 @@ function minSpeed(x0, y0){
 function dragVelocity(){
   const d = M.drag, dx = d.sx - d.x, dy = d.sy - d.y, pull = Math.hypot(dx, dy);
   if(pull < 1) return {vx:0, vy:0, pull:0, u:0};
-  const u = Math.min(1, pull/PULL_FULL), sp = M.vmax*(POWER_MIN + (1 - POWER_MIN)*u);
-  return {vx:dx/pull*sp, vy:dy/pull*sp, pull, u};
+  const u = Math.min(1, pull*AIM_SENS/PULL_FULL), sp = M.vmax*(POWER_MIN + (1 - POWER_MIN)*u);
+  let a = Math.atan2(dy, dx);
+  if(d.a0 != null){ let da = a - d.a0; da -= Math.round(da/(2*Math.PI))*2*Math.PI; a = d.a0 + da*AIM_SENS; }   /* 16 Ara: yon degisimi ilk yone gore %20 yavas */
+  return {vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, pull, u};
 }
 
 // Hatasız atışın potaya göre durumu. "in": çemberin içine iner. "long": arkaya gider (çoğu tahtadan dönüp girer).
@@ -5103,7 +5116,7 @@ function looseTap(p){
   M.popups.push({txt:Lg("TOP ÇALMA!","STEAL!"), x:clamp(b.x, 90, W - 90), y:FLOOR - 190, t:0, color:"#ffd86b", big:true});
   M.cheer = 2; M.flash = 0.15; M.flashC = "255,216,107"; M.sparks = M.sparks || [];
   for(let i = 0; i < 18; i++){ const a = Math.random()*Math.PI*2, sp = rnd(90, 240); M.sparks.push({x:b.x, y:b.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 70, t:0, life:rnd(0.35, 0.6), r:rnd(1.6, 3.2), col:i % 3 ? "#ffd86b" : "#8dffd0"}); }
-  if(SFX.cheer) SFX.cheer(true);
+  if(SFX.cheer && !M.tryout) SFX.cheer(true);   /* 17 Ara 2026: seçmelerde sevinç sesi yok */
 }
 // pas çalışması: dokunulan arkadaş boştaysa pas gider ve o atar; az önce kapandıysa geç pas; kapalıysa savunmacı araya girer
 function passTap(p){
@@ -6093,7 +6106,8 @@ function draw(){
 
   // tribün (ekranın kenarlarına kadar uzanır, siyah şerit kalmaz)
   let ex = offX/scale + 2, ey = offY/scale + 2;
-  if(M.zoom){ const Z = M.zoom; ctx.translate(HOOP_CX, FLOOR); ctx.scale(Z, Z); ctx.translate(-HOOP_CX, -FLOOR); ex = (ex + W)/Z; ey = (ey + H)/Z; }   // orta saha: kamera uzaklaşır
+  if(M.zoom){ const Z = M.zoom; ctx.translate(HOOP_CX, FLOOR); ctx.scale(Z, Z); ctx.translate(-HOOP_CX, -FLOOR); ex = (ex + W)/Z; ey = (ey + H)/Z; }
+  if(window.SMACKAM) SMACKAM.apply();   // 16 Ara 2026: smaç kamerası (smackam.js)   // orta saha: kamera uzaklaşır
   const grd = ctx.createLinearGradient(0,-ey,0,FLOOR);
   grd.addColorStop(0,"#0d1230"); grd.addColorStop(1,"#2b2340");
   ctx.fillStyle = grd; ctx.fillRect(-ex,-ey,W+2*ex,FLOOR+ey);
@@ -6151,13 +6165,13 @@ function draw(){
   // iz
   drawTrail();
 
-  if(M.phase === "aim" && M.tutor){ if(M.drag) drawTutorDrag(); else drawTutor(); }
+  if(M.phase === "aim" && M.tutor && !M.drag) drawTutor();   /* 16 Ara 2026: parmak rehberi (drawTutorDrag) göstergeden sonra çizilir */
   if(M.phase === "passdrill" && M.passTut){   // ilk pas: biri açıkken parmak ona dokunur, değilse "BEKLE"
     if(M.openIdx >= 0) drawTapGuide(M.mates[M.openIdx].x, FLOOR - 70, Lg("DOKUN → PAS","TAP → PASS"));
     else { const cx = M.mates.reduce((a, m) => a + m.x, 0)/M.mates.length; tagPill(Lg("BEKLE…","WAIT…"), cx, FLOOR - 175); }
   }
   if(M.phase === "aim" && M.kickTip && M.mate && !M.drag && M.t > 0.6) drawTapGuide(M.mate.x, FLOOR - 70, Lg("PAS İÇİN DOKUN","TAP TO PASS"));
-  if(M.drag && M.phase==="aim"){ drawAim(); drawMeter(); }
+  if(M.drag && M.phase==="aim"){ drawAim(); drawMeter(); if(M.tutor) drawTutorDrag(); }
   drawAssistCue();
   if(M.swipe && M.swipe.t < 0.3){   // çalma: elin savurma izi
     const w = M.swipe, k = w.t/0.3; ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#fff6c8"; ctx.lineCap = "round";
@@ -6250,7 +6264,7 @@ function draw(){
     ctx.globalAlpha = 1;
   }
   ctx.restore();
-  ctx.restore();
+  ctx.restore(); if(window.SMACKAM) SMACKAM.off();
   if(M.flash > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${M.flashC || "255,255,255"},${Math.min(0.55, M.flash*1.7)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if(venue().k === "street"){
     { const dk = skyAt(hourOf()).dark; if(dk > 0.6){ ctx.save(); ctx.globalAlpha = (dk - 0.6)/0.4; drawNightVignette(); ctx.restore(); } }
@@ -6773,7 +6787,7 @@ function arcPts(cx, r, a0, a1, n=40){ const out = []; for(let i = 0; i <= n; i++
 /* v0.15: tribünde taraftarlar. Sıralar aşağı doğru büyür (yakın), çoğu bizim formalı, bir kısmı rakibin.
    Hafifçe kıpırdarlar; basket olunca (M.cheer) kollarını kaldırıp zıplarlar. Oyunlar öne çıksın diye koyu çizilir. */
 // yakınlaştırmayı geri al (gösterge, uyarı ve uçan yazılar ekranda hep aynı boyda kalsın); zx/zy dünya → ekran
-function unzoom(){ if(M.zoom){ const Z = M.zoom; ctx.translate(HOOP_CX, FLOOR); ctx.scale(1/Z, 1/Z); ctx.translate(-HOOP_CX, -FLOOR); } }
+function unzoom(){ if(window.SMACKAM) SMACKAM.un(); if(M.zoom){ const Z = M.zoom; ctx.translate(HOOP_CX, FLOOR); ctx.scale(1/Z, 1/Z); ctx.translate(-HOOP_CX, -FLOOR); } }
 const zx = x => M.zoom ? HOOP_CX + (x - HOOP_CX)*M.zoom : x, zy = y => M.zoom ? FLOOR + (y - FLOOR)*M.zoom : y;
 /* v1.5 SAHA HER LİGDE GELİŞİR: Mahalle açık hava sokak sahası (asfalt, tel örgü, binalar, ayakta izleyenler);
    Bölgesel küçük kapalı spor salonu (birkaç sıra tahta tribün, yüksek pencereler); 2. Lig orta boy salon;
@@ -8467,8 +8481,9 @@ function drawTutorDrag(){
   ctx.save(); ctx.strokeStyle = near ? "#5dffb4" : "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5; ctx.setLineDash(near ? [] : [4, 4]);
   ctx.beginPath(); ctx.arc(tx, ty, 17 + (near ? 0 : Math.sin(M.t*8)*2), 0, Math.PI*2); ctx.stroke(); ctx.restore();
   const inG = releaseQuality(meterValue()).grade === "perfect", lx = clamp(tx, 100, W - 100), ly = Math.min(FLOOR + 30, ty + 42);
-  if(!near) pill(Lg("Parmağını halkaya götür","Drag to the ring"), lx, ly, "#ffffff");
-  else pill(inG ? Lg("Şimdi bırak!","Release now!") : Lg("Tut… yeşili bekle","Hold… wait for green"), lx, ly, inG ? "#5dffb4" : "#ffc83d");
+  const pl = (t, col) => { ctx.save(); unzoom(); pill(t, W/2, Math.min(H - 60, zy(FLOOR) + 46), col); ctx.restore(); };   /* 16 Ara 2026: göstergeyi örtmesin */
+  if(!near) pl(Lg("Parmağını halkaya götür","Drag to the ring"), "#ffffff");
+  else pl(inG ? Lg("Şimdi bırak!","Release now!") : Lg("Tut… yeşili bekle","Hold… wait for green"), inG ? "#5dffb4" : "#ffc83d");
 }
 // v1.7b: rehber yazıları üst üste binmesin: gökyüzünde tek, ferah bir adım kartı; parmak yazıları yumuşak hap içinde
 function pill(txt, x, y, col){
@@ -8653,7 +8668,7 @@ function drawAssistCue(){
   if(!M.assist) return;
   ctx.save(); unzoom(); if(M.mirror){ ctx.translate(W, 0); ctx.scale(-1, 1); }
   const Y = 250;
-  if(M.phase === "aim" && M.type !== "passdrill"){
+  if(M.phase === "aim" && M.type !== "passdrill" && !(M.tutor && M.drag)){   /* 16 Ara 2026: rehber varken tek yazı */
     if(!M.drag) smallCue(Lg("Topa dokun ve geri çek", "Touch the ball and pull back"), W/2, Y);
     else { const g = releaseQuality(meterValue()).grade;
       if(g === "perfect") bigCue(Lg("BIRAK!","RELEASE!"), W/2, Y);
@@ -8895,6 +8910,7 @@ function startOT(){
   const t0 = GAME + (M.ot-1)*OTLEN, t1 = t0 + OTLEN;
   const list = [...spread([...chunks(rndi(4,9)), ...flavor(1)], "us", t0+5, t1-8), ...spread([...chunks(rndi(4,9)), ...flavor(1)], "them", t0+5, t1-8),
     {k:"me", t:rnd(t1-70, t1-15), last:true}, {k:"end", t:t1, ot:M.ot}];
+  if(M.nat || S.league === 5) list.push({k:"tip", t:t0, ot:M.ot});   /* 16 Ara 2026: Amerika Ligi ve milli macta uzatma hava atisiyla baslar */
   M.moments++;
   list.sort((a,b)=>a.t-b.t).forEach(insertEv);
 }
@@ -8920,7 +8936,7 @@ function liveStart(){
   M.ru = roster(S.team, [M.meN], [S.num]);
   M.rt = roster(M.opp, [M.meN, ...M.ru.map(p=>p.nm)], []);
   M.meSlot = MY_SLOT[S.style] ?? 1;
-  M.onCourt = M.nat ? !(S.natGame && (S.natGame.weak || S.natGame.bench)) : S.coach >= 35 && !M.benchedNT;   // 11 Ara 2026: ilk milli çağrıda yedekten
+  M.onCourt = M.nat ? !(S.natGame && (S.natGame.weak || S.natGame.bench)) : !S.career.g || (S.coach >= 35 && !M.benchedNT);   /* 16 Ara 2026: kariyerin ilk maci hep ilk beste */   // 11 Ara 2026: ilk milli çağrıda yedekten
   Object.assign(M, {steals:0, tov:0, stops:0, beaten:0, passBonus:0, matesBonus:0, ei:0, gt:0, qb:[0,0], qs:[], pend:[], wait:0.5, hold:false, ff:false, clk:null, mo:null, over:false});
   S.effort = 1; S.tactic = 1;   /* her mac normal efor ve dengeli taktikle baslar */
   M.ev = buildScript(); planShift();
@@ -8994,8 +9010,8 @@ function playEvent(e){
   switch(e.k){
     case "intro": return introLine(e.i);
     case "tip": { const won = Math.random() < 0.5;
-      feed(Lg(`Hakem topu havaya attı... <b>${nick(won ? S.team : M.opp)}</b> hava atışını kazandı. Maç başladı!`, `The referee tosses it up... the <b>${nick(won ? S.team : M.opp)}</b> win the tip. We're underway!`), {noTime:true});
-      SFX.whistle(); courtTip(won); hustleRoll(1); return 1.6; }
+      feed(Lg(`Hakem topu havaya attı... <b>${nick(won ? S.team : M.opp)}</b> hava atışını kazandı. ${e.ot ? "Uzatma başladı!" : "Maç başladı!"}`, `The referee tosses it up... the <b>${nick(won ? S.team : M.opp)}</b> win the tip. ${e.ot ? "Overtime is underway!" : "We're underway!"}`), {noTime:true});
+      SFX.whistle(); courtTip(won); if(!e.ot) hustleRoll(1); return 1.6; }   /* 16 Ara: uzatma hava atisi (e.ot) */
     case "qend": if(!e.ot) hustleRoll(e.q + 1); return quarterEnd(e, Lg(`${e.q}. ÇEYREK SONU`, `END OF Q${e.q}`));
     case "half": hustleRoll(3); quarterEnd(e, Lg("İLK YARI SONU","HALFTIME")); M.hold = true; M.ff = false; at(1.1, halftime); return 0;
     case "end": return finalWhistle(e);
@@ -9276,7 +9292,7 @@ const ALLEY_CHEM = 30;
 // 11 Ara 2026 (kullanıcı: "pas verip alley-oop seçeneği atak seçenekleriyle değil pas seçenekleriyle gelsin"): alley-oop ayrı düğme değil;
 // PAS VER sahnesinde potaya kesen arkadaş "ALLEY-OOP" etiketiyle çıkar, ona pas verirsen topu havaya geri atar, sen çakarsın.
 const aoAvail = m => ["open","three","fast"].includes(m.type) && (m.alleyForce || chem(m.c.a) >= ALLEY_CHEM);
-const moOpts = m => [...MTYPE[m.type]];
+const moOpts = m => [...MTYPE[m.type]].filter(id => !(window.MO_LOCK && window.MO_LOCK(id, m)));   /* 16 Ara 2026: kilitli hamleler (PERDEYE GİT gümüşte) */
 function moOptHtml(id, hot, m){
   const o = MOPT[id];
   const p = Math.min(0.95, moChance(id, m.type)), pips = p >= 0.8 ? 5 : p >= 0.62 ? 4 : p >= 0.42 ? 3 : p >= 0.25 ? 2 : 1;   // 10 Ara 2026: noktalar KOLAY/ORTA/ZOR etiketiyle aynı eşikte
@@ -10973,7 +10989,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
       const days = $q(".days", mc), play = $q('.btn[data-act="play"]', mc);
       if(days && play){ const dm = $q(".day.match", days); if(dm) dm.remove(); const go = el('<div class="y-go"></div>'); days.after(go); go.append(days, play);
         const left = Math.max(0, (adLocked() ? TRAIN_FREE : dayN()) - (S.dayUsed || 0)), sub = $q("small", play);
-        if(sub && S.evalWait && !S.natGame) sub.textContent = Lg("Koç ilk antrenmanını izleyecek: iyi geçerse ilk beştesin", "Coach watches your first practice: do well and you start");
+        if(sub && S.evalWait && !S.natGame) sub.textContent = Lg("İlk maçta ilk beştesin · koç ilk antrenmanını izleyecek", "You start your first game · coach watches your first practice");
         else if(sub && lowEnergy()) sub.textContent = Lg(`⚠ Enerjin düşük (${Math.round(S.energy)}) · önce dinlen`, `⚠ Low energy (${Math.round(S.energy)}) · rest first`);
         else if(sub && !(S.injured > 0)) sub.textContent = Lg(`${left > 0 ? `${left} antrenman hakkı` : "Hazırsın"} · ${isStarter() ? "ilk beştesin" : "yedektesin"}`,
           `${left > 0 ? `${left} training day${left > 1 ? "s" : ""}` : "Ready"} · ${isStarter() ? "starting" : "bench"}`); }
@@ -11238,36 +11254,43 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=61"></script>
-<script src="assets/saha.js?v=61"></script>
-<script src="assets/mac.js?v=61"></script>
-<script src="assets/hediye.js?v=61"></script>
-<script src="assets/elmas_ayakkabi.js?v=61"></script>
-<script src="assets/magaza.js?v=61"></script>
-<script src="assets/yasam.js?v=61"></script>
-<script src="assets/arayuz.js?v=61"></script>
-<script src="assets/giris.js?v=61"></script>
-<script src="assets/kariyer.js?v=61"></script>
-<script src="assets/gece.js?v=61"></script>
-<script src="assets/top.js?v=61"></script>
-<script src="assets/smac.js?v=61"></script>
-<script src="assets/yenile.js?v=61"></script>
-<script src="assets/magaza2.js?v=61"></script>
-<script src="assets/etkinlik.js?v=61"></script>
-<script src="assets/mahalle33.js?v=61"></script>
-<script src="assets/zorluk.js?v=61"></script>
-<script src="assets/kadin.js?v=61"></script>
-<script src="assets/mini.js?v=61"></script>
-<script src="assets/detay.js?v=61"></script>
-<script src="assets/mac2.js?v=61"></script>
-<script src="assets/yetenek.js?v=61"></script>
-<script src="assets/hakem.js?v=61"></script>
-<script src="assets/bicim.js?v=61"></script>
-<script src="assets/tanitim.js?v=61"></script>
-<script src="assets/bayram.js?v=61"></script>
-<script src="assets/seyirci.js?v=61"></script>
-<script src="assets/villa.js?v=61"></script>
-<script src="assets/ustcubuk.js?v=61"></script>
-<script src="assets/magaza3.js?v=61"></script>
+<script src="assets/oyuncu.js?v=62"></script>
+<script src="assets/saha.js?v=62"></script>
+<script src="assets/mac.js?v=62"></script>
+<script src="assets/hediye.js?v=62"></script>
+<script src="assets/elmas_ayakkabi.js?v=62"></script>
+<script src="assets/magaza.js?v=62"></script>
+<script src="assets/yasam.js?v=62"></script>
+<script src="assets/arayuz.js?v=62"></script>
+<script src="assets/giris.js?v=62"></script>
+<script src="assets/kariyer.js?v=62"></script>
+<script src="assets/gece.js?v=62"></script>
+<script src="assets/top.js?v=62"></script>
+<script src="assets/smac.js?v=62"></script>
+<script src="assets/yenile.js?v=62"></script>
+<script src="assets/magaza2.js?v=62"></script>
+<script src="assets/etkinlik.js?v=62"></script>
+<script src="assets/mahalle33.js?v=62"></script>
+<script src="assets/zorluk.js?v=62"></script>
+<script src="assets/kadin.js?v=62"></script>
+<script src="assets/mini.js?v=62"></script>
+<script src="assets/detay.js?v=62"></script>
+<script src="assets/mac2.js?v=62"></script>
+<script src="assets/yetenek.js?v=62"></script>
+<script src="assets/hakem.js?v=62"></script>
+<script src="assets/bicim.js?v=62"></script>
+<script src="assets/tanitim.js?v=62"></script>
+<script src="assets/bayram.js?v=62"></script>
+<script src="assets/seyirci.js?v=62"></script>
+<script src="assets/villa.js?v=62"></script>
+<script src="assets/ustcubuk.js?v=62"></script>
+<script src="assets/magaza3.js?v=62"></script>
+<script src="assets/bufe.js?v=62"></script>
+<script src="assets/cinsiyet.js?v=62"></script>
+<script src="assets/muzik.js?v=62"></script>
+<script src="assets/vitrin.js?v=62"></script>
+<script src="assets/nadirlik.js?v=62"></script>
+<script src="assets/dolap.js?v=62"></script>
+<script src="assets/smackam.js?v=62"></script>
 </body>
 </html>

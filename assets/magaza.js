@@ -739,13 +739,13 @@
   }
   /* 12 Ara 2026 (kullanıcı: "elmaslı koleksiyon yerine normal serinin devamı olsa olur mu" → "önerini uygula"): ayrı "Elmas Koleksiyonu" penceresi afişi kalktı.
      Tarz sekmesi tek liste: SIRADAN (altınla) → NADİR → EPİK → MİTİK → EŞSİZ (elmasla). Takım kartına dokununca o takımın vitrini açılır. */
-  const TR0 = {get nm(){ return T("SIRADAN", "COMMON"); }, c:"#58b8ff"};
+  const TR0 = {get nm(){ return T("SIRADAN", "COMMON"); }, c:"#3b85f2"};
   function tierHead(t, n, got){ const R = t ? window.EA.TIERS[t] : TR0;
     return `<div class="mz-tier" style="--tc:${R.c}"><i></i><b>${R.nm}</b><small>${t ? T(`${got}/${n} parça senin · elmasla`, `${got}/${n} pieces owned · gems`) : T("Altınla alınır", "Bought with coins")}</small></div>`; }
   function tierList(){
     if(!(window.EA && window.EA.pOwns && typeof window.showGemShoes === "function")) return "";
     const E = window.EA, ids = E.gemIds(), own = i => E.ALLP.filter(p => E.pOwns(p, SHOES[i].fx)).length;
-    return [1, 2, 3, 4].map(t => { const l = ids.filter(i => (SHOES[i].tier || 1) === t); if(!l.length) return "";
+    return [1, 2, 3, 4, 5].map(t => { const l = ids.filter(i => (SHOES[i].tier || 1) === t); if(!l.length) return "";
       return tierHead(t, l.length*4, l.reduce((a, i) => a + own(i), 0)) + `<div class="mz-sets">${l.map(i => { const s = SHOES[i], n = own(i);
         return `<button class="mz-set${n === 4 ? " full" : ""}" data-mzset="${i}" style="--tc:${E.TIERS[t].c}"><img src="${E.shoeThumb(i)}" alt=""><b>${s.nm}</b><small>${n === 4 ? T("✓ Takım tamam", "✓ Set complete") : n ? T(`${n}/4 parça`, `${n}/4 pieces`) : T("4 parçalı takım", "4-piece set")}</small><em>${n === 4 ? T("GİY", "WEAR") : gemTx(s.gem)}</em></button>`; }).join("")}</div>`; }).join("");
   }

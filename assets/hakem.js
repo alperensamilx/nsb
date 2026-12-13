@@ -235,6 +235,18 @@
   /* ---------- 5) perde ---------- */
   MOPT.screen = {ic:"🧱", get t(){ return T("PERDEYE GİT", "SET A SCREEN"); }, d:c => T(`${c.a} için perde yap: savunmacısını kes, boş kalsın`, `Screen for ${c.a}: wall off his man, get him open`), cfg:{type:"screen"}};
   ["open", "three"].forEach(k => { if(MTYPE[k] && !MTYPE[k].includes("screen")) MTYPE[k].push("screen"); });
+  /* 16 Ara 2026 (kullanıcı: "perdeye git hareketi gumus olunca acilsin ilk hareketi sectiginde oyuncu anlatilsin hareket slow motion seklinde
+     tutuorial mantigi gibi ilk seferlik"): PERDEYE GİT GÜMÜŞ seviyede (genel 30+) açılır; o zamana kadar hamle kartında çıkmaz. Açıldıktan sonra
+     ilk göründüğü kartta "YENİ" etiketi ve "Yeni hamle açıldı" bildirimi. İlk seçişte sahne ağır çekim anlatımla oynar (S.tips.scr, bir kez). */
+  const scrOpen = () => { try { return tierIdx(ovr()) >= 1; } catch(_){ return true; } };
+  const ml0 = window.MO_LOCK;
+  window.MO_LOCK = (id, m) => (id === "screen" && !scrOpen()) || !!(ml0 && ml0(id, m));
+  if(typeof showMoCard === "function"){ const smc0 = window.showMoCard;
+    window.showMoCard = function(){ const r = smc0.apply(this, arguments);
+      try { const o = !(S.tips && S.tips.scr) && document.querySelector('#moCard .mo-opt[data-mo="screen"]');
+        if(o && !o.querySelector(".hk-new")){ o.style.position = "relative"; o.insertAdjacentHTML("beforeend", `<em class="hk-new" style="position:absolute;top:-7px;right:-4px;background:#ffd84a;color:#1a1300;font:900 italic 11px 'Barlow Condensed',sans-serif;padding:2px 6px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.35);letter-spacing:.5px">${T("YENİ", "NEW")}</em>`);
+          if(!S.scrNew){ S.scrNew = 1; try { toast(T("🧱 Yeni hamle açıldı: PERDEYE GİT", "🧱 New move unlocked: SET A SCREEN")); } catch(_){} } } } catch(e){ window.__hkErr = String(e && e.stack || e); }
+      return r; }; }
   if(typeof moChance === "function"){ const mc0 = window.moChance;
     window.moChance = function(id, type){ if(id === "screen"){ let eb = 0; try { eb = EFFORT_B[effortLv()] || 0; } catch(_){} return clamp(eb + 0.42 + S.skills.pas/260 + (S.mates - 50)/420, 0.2, 0.92); }
       return mc0.apply(this, arguments); }; }
@@ -249,6 +261,7 @@
     const P = M.player; P.x = P.startX = 158; P.jump = 0; P.pose = {k:"hk_idle"};
     const b = M.ball; b.held = true; b.x = m.x + 14; b.y = FLOOR - HAND_Y;
     M.sc = {t:0, spot:d.x + 20, tap:null, g:null, run:0, res:null, endT:null, sh:null, roll:false, dx0:d.x};
+    if(inMatch() && !(S.tips && S.tips.scr)){ M.sc.learn = true; M.sc.wait = true; }   // ilk perde: önce anlatım, sonra ağır çekim
     $("hint").textContent = T("Arkadaşının savunmacısına git: çubuk yeşildeyken dokun, sağlam perde kur", "Go screen his defender: tap on green to set a solid screen");
     setTimeout(() => { try { if(M && M.type === "screen") banner(T("PERDEYE GİT", "SET THE SCREEN"), "#ffd84a"); } catch(_){} }, 120);
     return M;
@@ -264,7 +277,9 @@
     return r; };
   const scrX = s => s.spot + 30*Math.cos(2*Math.PI*s.t/2.2);
   const scrGrade = s => { const d = Math.abs(M.player.x - s.spot); return d < 8 ? "solid" : d < 18 ? "ok" : "move"; };
-  function scrTap(){ const s = M.sc; if(!s || s.tap) return; s.tap = s.t; s.g = scrGrade(s);
+  function scrTap(){ const s = M.sc; if(!s || s.tap) return;
+    if(s.wait){ s.wait = false; S.tips = S.tips || {}; S.tips.scr = 1; try { save(); SFX.tap(); } catch(_){} return; }   // anlatım okundu, sahne ağır çekimde başlar
+    s.tap = s.t; s.g = scrGrade(s);
     if(s.g === "solid") try { YT.qAdd("yt_scr"); } catch(_){}   // görev sayacı
     const P = M.player; P.pose = {k:"hk_screen", legs:[[-6, -48, -14, -3], [6, -48, 14, -3]]};
     try { SFX.tap(); buzz(14); } catch(_){}
@@ -275,7 +290,9 @@
     s.made = Math.random() < (s.roll ? 0.72 : p);
   }
   function scrUpdate(dt){
-    const s = M.sc, P = M.player, m = M.mate, d = M.defs[0], b = M.ball; s.t += dt;
+    const s = M.sc, P = M.player, m = M.mate, d = M.defs[0], b = M.ball;
+    if(s.wait){ s.wt = (s.wt || 0) + dt; b.x = m.x + 14; b.y = FLOOR - 40 - Math.abs(Math.sin(s.wt*Math.PI*2))*44; return; }   // anlatım: sahne durur, arkadaş top sürer
+    s.t += dt;
     if(!s.tap){ P.x = scrX(s); M.shotClock -= dt;
       if(M.shotClock <= 0){ s.tap = s.t; s.g = "move"; s.made = Math.random() < 0.3; pop(T("GEÇ KALDIN", "TOO LATE"), P.x, FLOOR - 165, "#ffcc4d"); }
       d.x = s.dx0 + Math.sin(s.t*3)*3; b.x = m.x + 14; b.y = FLOOR - 40 - Math.abs(Math.sin(s.t*Math.PI*2))*44; return; }
@@ -320,8 +337,34 @@
     M.live = true; M.lt = performance.now(); requestAnimationFrame(liveLoop);
     liveResume(1.9);
   }
+  /* ilk perde anlatımı: kart (bekleme), sonra ağır çekimde adım adım yazılar */
+  function scrLearn(){
+    const s = M.sc, a = M.mateNm || nmUs();
+    if(s.wait){
+      const L = [[1, T(`${a} topla. Savunmacısı önünde.`, `${a} has the ball, his man in front.`)],
+        [2, T("Sen topsuz koşup savunmacının yanına gideceksin.", "You run over to his defender, without the ball.")],
+        [3, T("Çubuktaki beyaz çizgi YEŞİLE girince dokun:", "Tap when the white line is in the GREEN:")],
+        [0, T("durup sağlam perde kurarsın, arkadaşın boşa çıkar.", "you plant a solid screen and he gets free.")],
+        [0, T("Erken/geç dokunursan hareketli perde: faul olabilir.", "Too early/late = moving screen: can be a foul.")]];
+      const x0 = 18, w = W - 36, y0 = 92, h = 176;
+      ctx.save(); ctx.fillStyle = "rgba(8,14,40,.86)"; ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 16); ctx.fill(); ctx.strokeStyle = "rgba(255,216,74,.75)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = "center"; ctx.font = "900 italic 24px 'Barlow Condensed', sans-serif"; ctx.fillStyle = "#ffd84a"; ctx.fillText(T("🧱 PERDE NASIL YAPILIR?", "🧱 HOW TO SET A SCREEN"), W/2, y0 + 30);
+      L.forEach(([n, t], i) => { const yy = y0 + 58 + i*22;
+        if(n){ ctx.fillStyle = n === 3 ? "#2fd897" : "#ffd84a"; ctx.beginPath(); ctx.arc(x0 + 20, yy - 4.5, 8.5, 0, 6.3); ctx.fill(); ctx.fillStyle = "#0b1030"; ctx.textAlign = "center"; ctx.font = "900 12px 'Baloo 2', sans-serif"; ctx.fillText(n, x0 + 20, yy); }
+        ctx.textAlign = "left"; ctx.font = "700 13.5px 'Baloo 2', sans-serif"; ctx.fillStyle = n === 3 ? "#7ff0bd" : "#fff"; ctx.fillText(t, x0 + 36, yy); });
+      ctx.restore(); bigCue(T("HAZIRSAN DOKUN", "TAP WHEN READY"), W/2, y0 + h + 36, "#5dffb4", 28); return; }
+    const top = 128; let t1 = "", t2 = "";
+    if(!s.tap){ t1 = T("AĞIR ÇEKİM", "SLOW MOTION"); t2 = scrGrade(s) === "solid" ? T("Beyaz çizgi yeşilde: ŞİMDİ DOKUN!", "White line in the green: TAP NOW!") : T("Savunmacının yanına koşuyorsun… yeşili bekle", "Running to his defender… wait for the green"); }
+    else if(s.res === "illegal"){ t1 = T("HAREKETLİ PERDE", "MOVING SCREEN"); t2 = T("Perdede kımıldarsan hakem hücum faulü çalar", "Move while screening and it's an offensive foul"); }
+    else if(!s.sh){ t1 = s.g === "solid" ? T("SAĞLAM PERDE", "SOLID SCREEN") : T("ZAYIF PERDE", "WEAK SCREEN");
+      t2 = s.g === "solid" ? T(`Savunmacı sana çarptı, ${a} boşta potaya gidiyor`, `His man runs into you, ${a} drives free`) : T(`Savunmacı yetişiyor, ${a} zor durumda`, `The defender recovers, ${a} is under pressure`); }
+    else { t1 = s.roll ? T("YUVARLAN!", "ROLL!") : T("PERDE ASİSTİ", "SCREEN ASSIST"); t2 = s.roll ? T("Perdeden sonra potaya koştun, top sana döndü", "You rolled to the rim and got it back") : T(`Sayı olursa sana perde asisti yazılır`, `If it goes in, you get a screen assist`); }
+    ctx.save(); ctx.fillStyle = "rgba(8,14,40,.7)"; ctx.beginPath(); ctx.roundRect(16, top - 24, W - 32, 52, 12); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.textAlign = "center"; ctx.font = "900 italic 18px 'Barlow Condensed', sans-serif"; ctx.fillStyle = "#ffd84a"; ctx.fillText("◷ " + t1, W/2, top - 4);
+    ctx.font = "700 13px 'Baloo 2', sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(t2, W/2, top + 16); ctx.restore();
+  }
   function drawScrBar(){
-    const s = M.sc; if(!s || s.tap) return;
+    const s = M.sc; if(!s) return; if(s.learn) scrLearn(); if(s.tap || s.wait) return;
     const P = M.player, cx = zx(s.spot), w = 130, x = cx - w/2, y = zy(FLOOR) - 215, h = 12, sc = w/60;
     ctx.save(); ctx.fillStyle = "rgba(6,10,23,.72)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, h + 8, 8); ctx.fill();
     ctx.fillStyle = "#ff5a6a"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "#f5c542"; ctx.fillRect(cx - 18*sc, y, 36*sc, h); ctx.fillStyle = "#2fd897"; ctx.fillRect(cx - 8*sc, y, 16*sc, h);
@@ -334,7 +377,8 @@
 
   const up0 = window.update;
   window.update = function(dt){
-    if(M && M.inScene && M.type === "screen" && M.sc){ up0.apply(this, arguments); return scrUpdate(dt) !== "end"; }
+    if(M && M.inScene && M.type === "screen" && M.sc){ if(M.sc.learn && !M.sc.wait) dt *= 0.38;   // ilk perde ağır çekim
+      up0.call(this, dt); return scrUpdate(dt) !== "end"; }
     const r = up0.apply(this, arguments);
     try {
       if(M && M.inScene){

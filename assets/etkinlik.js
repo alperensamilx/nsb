@@ -52,7 +52,7 @@
   const kol = () => (S.kol = S.kol || {set:[], ms:[]});
   const setN = fx => E.ALLP.filter(p => E.pOwns(p, fx)).length;
   const pieces = () => E.kitFx().reduce((t, fx) => t + setN(fx), 0), total = () => E.kitFx().length*4;
-  const setRew = fx => [0, 40, 60, 100, 160][E.fxTier(fx)] || 40;
+  const setRew = fx => [0, 40, 60, 100, 100, 160][E.fxTier(fx)] || 40;   /* 16 Ara 2026: 6 kademe */
   const kolReady = () => E.kitFx().filter(fx => setN(fx) === 4 && !kol().set.includes(fx)).length + KOL_M.filter(m => pieces() >= m[0] && !kol().ms.includes(m[0])).length;
   function kolBtn(){ const r = kolReady();
     return `<button class="et-kb" data-et="kol"><span>📚</span><div><b>${T("KOLEKSİYON", "COLLECTION")}</b><small>${T(`${pieces()}/${total()} parça · takımı tamamla, ödülü al`, `${pieces()}/${total()} pieces · complete sets for rewards`)}</small></div>${r ? `<i>${r}</i>` : ""}<u>›</u></button>`; }
@@ -324,7 +324,7 @@
     if(d.quest != null){ setTimeout(repaint, 30); return; }
     if(d.et === "kol" || d.et === "hafta" || d.et === "yol" || d.et === "sira"){ tap(); open(d.et); return; }
     if(d.etms){ const m = KOL_M.find(x => x[0] === +d.etms); if(m && pieces() >= m[0] && !kol().ms.includes(m[0])){ kol().ms.push(m[0]); gemAdd(m[1]); if(m[2]) tok(m[2]); good(); save(); renderCareer(); } }
-    else if(d.etset){ const fx = d.etset; if(setN(fx) === 4 && !kol().set.includes(fx)){ kol().set.push(fx); gemAdd(setRew(fx)); S.fans += 150*E.fxTier(fx); good(); toast(T(`📚 <b>${SHOES[shoeOf(fx)].nm}</b> takımı tamam: +${setRew(fx)} elmas, +${150*E.fxTier(fx)} taraftar`, `📚 <b>${SHOES[shoeOf(fx)].nm}</b> set complete: +${setRew(fx)} gems, +${150*E.fxTier(fx)} fans`), "good"); save(); renderCareer(); } }
+    else if(d.etset){ const fx = d.etset; if(setN(fx) === 4 && !kol().set.includes(fx)){ kol().set.push(fx); gemAdd(setRew(fx)); S.fans += 150*[0, 1, 2, 3, 3, 4][E.fxTier(fx)]; good(); toast(T(`📚 <b>${SHOES[shoeOf(fx)].nm}</b> takımı tamam: +${setRew(fx)} elmas, +${150*E.fxTier(fx)} taraftar`, `📚 <b>${SHOES[shoeOf(fx)].nm}</b> set complete: +${setRew(fx)} gems, +${150*E.fxTier(fx)} fans`), "good"); save(); renderCareer(); } }
     else if(d.etgo){ OPEN = null; closeModalNow(); if(window.M2 && M2.go){ const i = d.etgo.indexOf(":"); setTab("vShop"); M2.go(d.etgo.slice(0, i), d.etgo.slice(i + 1)); } return; }
     else if(d.etwq != null) wkClaim(+d.etwq);
     else if(d.etyol) yolClaim(d.etyol);

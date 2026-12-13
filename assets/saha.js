@@ -26,7 +26,17 @@
   /* ---------- ZEMİN ---------- */
   const drawFloor0 = window.drawFloor;
   window.drawFloor = function(ex, ey){
-    drawFloor0.apply(this, arguments);
+    /* 13 Ara 2026 (kullanıcı: "ilk beton sahada çimenler falan olmasın, çatlaklar da çok olmasın, ilk hali de güzel beton bir saha olsun, ilk girenler o halini görecek"):
+       ilk sahada (tadilat 0) oyunun kendi çatlak çizgileri ve yoğun lekeleri çizilmez: taban çizimi sırasında saha "onarılmış" sayılır. Kurallar ve kayıt değişmez. */
+    const st0 = isStreet() && S && !(S.court | 0);
+    /* 13 Ara 2026 (kullanıcı: "1 olsun [boyasız], çizgileri de tekrar yapalım daha düzgün olsun, birleşim yerleri garip duruyor"):
+       boyasız sokak sahasında (tadilat < 3) oyunun kendi çizgileri ve takım rengindeki soluk dolgular (boya alanı, orta yuvarlak) çizilmez;
+       çizgileri aşağıda bu dosya tek yol, tek kalınlık ve tek fırça darbesiyle çizer (üst üste binen yerler parlamaz). */
+    const own = isStreet() && courtLv() < 3, c0 = ctx;
+    if(st0) S.court = 1;
+    if(own){ const fill0 = CanvasRenderingContext2D.prototype.fill; c0.stroke = function(){};
+      c0.fill = function(){ if(/,\s*0\.2[25]\)$/.test(String(this.fillStyle))) return; return fill0.apply(this, arguments); }; }
+    try { drawFloor0.apply(this, arguments); } finally { if(st0) S.court = 0; if(own){ delete c0.stroke; delete c0.fill; } }
     if(!isStreet()) return;
     const c = ctx, side = 7.5*CM, top = fy(-side), bot = fy(side), x0 = -ex, x1 = W + ex, cl = courtLv(), k = sky(), dark = k.dark, wx = M.wx || "clear", snow = wx === "snow", t = T();
     const P = (x, z) => [x, fy(z)], poly = pts => { c.beginPath(); pts.forEach(([x, z], i) => { const [px, py] = P(x, z); i ? c.lineTo(px, py) : c.moveTo(px, py); }); };
@@ -36,18 +46,35 @@
     if(!snow){
       /* yamalar ve çatlak dolgusu: boyalı sahada yok, yeni asfaltta az */
       if(cl < 3){
-        const patches = cl >= 1 ? [[96, -150, 70, 60]] : [[96, -150, 70, 60], [236, 60, 64, 96]];
+        const patches = [[96, -150, 70, 60]];   // 13 Ara 2026: ilk sahada da tek yama
         for(const [px, pz, pw, pd] of patches){ poly([[px, pz], [px + pw, pz + 4], [px + pw - 5, pz + pd], [px + 3, pz + pd - 6]]); c.closePath(); c.fillStyle = "rgba(18,20,26,.13)"; c.fill();
           c.strokeStyle = "rgba(10,11,15,.16)"; c.lineWidth = 1; c.stroke(); }
         c.strokeStyle = "rgba(12,13,17,.3)"; c.lineWidth = 1.2; c.lineJoin = "round";   // zift dolgulu çatlaklar
-        const seals = cl >= 1 ? [] : [[[10, 60], [40, 90], [34, 150], [60, 200]]];
+        const seals = cl >= 1 ? [] : [[[14, 150], [30, 168], [27, 196]]];   // 13 Ara 2026: ilk sahada tek, kısa bir kılcal çatlak
         for(const s of seals){ poly(s); c.stroke(); }
       }
       /* kenarlarda ot: asfaltın bittiği yerde ve tel örgünün dibinde */
       const tuft = (x, y, s, i) => { c.strokeStyle = i % 3 ? "#5d8a3c" : "#7aa648"; c.lineWidth = 1.1; c.lineCap = "round"; c.beginPath();
         for(let j = -2; j <= 2; j++){ const sw = Math.sin(t*1.4 + i + j)*0.8; c.moveTo(x + j*1.3, y); c.quadraticCurveTo(x + j*2 + sw*.5, y - s*.6, x + j*2.6 + sw, y - s*(1 - Math.abs(j)*.18)); } c.stroke(); };
-      const fenceY = 432*STREET_BG, nT = cl >= 1 ? 6 : 13;
+      const fenceY = 432*STREET_BG, nT = 0;   // 13 Ara 2026: sahada ot yok (önce 5/3 tutamdı)   // 13 Ara 2026 (kullanıcı: "ilk başta sahadaki çimler çok yoğun olmasın")
       for(let i = 0; i < nT; i++){ const x = x0 + hrand(i*5.3 + 2)*(x1 - x0), far = hrand(i*3.1) < .55; tuft(x, far ? fenceY + 2 + hrand(i)*3 : top - 5 + hrand(i*7)*3, far ? 4.5 : 6, i); }
+    }
+    if(cl < 3){   /* saha çizgileri: tek yol → kesişimlerde çift boya yok; yuvarlak uç ve birleşim; yaylar sık noktalı */
+      const lane = 2.45*CM*1.12, FT_X = HOOP_CX - 134, ftr = 1.8*CM, cz = 6.6*CM, a3 = Math.asin(cz/THREE_DIST), q = Math.PI/2;
+      const sub = (pts, close) => { pts.forEach(([x, z], i) => i ? c.lineTo(x, fy(z)) : c.moveTo(x, fy(z))); if(close) c.closePath(); };
+      c.strokeStyle = snow ? "rgba(244,244,236,.45)" : "rgba(244,244,236,.8)"; c.lineWidth = 2.4; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath();
+      sub([[x0, -side], [BASE_X, -side], [BASE_X, side], [x0, side]]);                       // kenarlar ve dip çizgi
+      sub([[BASE_X, -lane], [FT_X, -lane], [FT_X, lane], [BASE_X, lane]]);                   // boya alanı (dip çizgiyle üst üste binmez)
+      sub(arcPts(FT_X, ftr, -q, q, 36));                                                     // serbest atış yayı
+      sub(arcPts(HOOP_CX, 1.25*CM, -q, q, 28));                                              // pota altı yayı
+      { const d3 = 0.13, kx = HOOP_CX - THREE_DIST*Math.cos(a3), ap = arcPts(HOOP_CX, THREE_DIST, -(a3 - d3), a3 - d3, 64);   // üçlük: düz köşe ile yay arası yumuşak dönüş
+        c.moveTo(BASE_X, fy(-cz)); c.lineTo(kx + 20, fy(-cz)); c.quadraticCurveTo(kx, fy(-cz), ap[0][0], fy(ap[0][1]));
+        for(let i = 1; i < ap.length; i++) c.lineTo(ap[i][0], fy(ap[i][1]));
+        c.quadraticCurveTo(kx, fy(cz), kx + 20, fy(cz)); c.lineTo(BASE_X, fy(cz)); }
+      const mid = BASE_X - 14*CM*COURT_K, cr = 1.8*CM*COURT_K;
+      if(mid > x0){ sub([[mid, -side], [mid, side]]); sub([...arcPts(mid, -cr, -q, q, 36), ...arcPts(mid, cr, q, -q, 36)], true); }
+      c.stroke();
+      c.setLineDash([5, 5]); c.lineCap = "butt"; c.beginPath(); sub(arcPts(FT_X, -ftr, -q, q, 36)); c.stroke(); c.setLineDash([]);
     }
     /* önde bordür ve kaldırım */
     const cy = bot + 30, hh = H + ey;

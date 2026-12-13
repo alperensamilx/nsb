@@ -81,7 +81,7 @@
     const F = typeof TRAIN_FREE !== "undefined" ? TRAIN_FREE : 3, used = S.dayUsed || 0, left = Math.max(0, F - Math.min(used, F)), N = typeof dayN === "function" ? dayN() : F;
     const ad = typeof adAny === "function" && adAny() && !(typeof noAds === "function" && noAds()), free4 = N > F && !ad;
     const dots = Array.from({length:F}, (_, i) => `<i class="${i < used ? "used" : "on"}">${i < used ? "✓" : ""}</i>`).join("");
-    const x4 = N > F || ad ? `<span class="tq-x ${used > F ? "used" : used === F ? "now" : ""}">${free4 ? "+1" : "📺"}<small>${used > F ? T("4. hak bitti", "4th used") : free4 ? T("4. hak", "4th day") : S.adDay ? T("4. hak açık", "4th open") : T("4. hak reklamla", "4th with an ad")}</small></span>` : "";
+    const x4 = (N > F || ad) && used >= F ? `<span class="tq-x ${used > F ? "used" : used === F ? "now" : ""}">${free4 ? "+1" : "📺"}<small>${used > F ? T("4. hak bitti", "4th used") : free4 ? T("4. hak", "4th day") : S.adDay ? T("4. hak açık", "4th open") : T("4. hak reklamla", "4th with an ad")}</small></span>` : "";
     return `<div class="tq ${left ? "" : "zero"}"><div class="tq-l"><small>${T("BU HAFTA", "THIS WEEK")}</small><b>${left}/${F}</b><small>${T("ÜCRETSİZ HAK", "FREE SESSIONS")}</small></div><div class="tq-d">${dots}</div>${x4}</div>`;
   }
   function quota(){

@@ -59,6 +59,26 @@
     if(hot){ c.strokeStyle = "rgba(125,255,198,.7)"; c.lineWidth = 2.5; c.beginPath(); c.arc(mx, yc, 13 + Math.sin(M.t*24)*2, 0, Math.PI*2); c.stroke(); }
     return X;
   }
+  /* 16 Ara 2026 (kullanıcı: "top calma da da bar dikey olsun onda nedden yatay kaldi"): şut göstergesi gibi ince dikey çubuk; alttan üste dolar,
+     yanından ok ve çubuğu kesen çizgi gösterir. Z: [u0, u1, renk] bölgeler; g: [g0, g1] yeşil; side: okun yönü (çubuğun oyuncudan uzak yanı) */
+  function vBar(c, x, y, side, Z, g, v, hot, mc){
+    const w = 12, h = 124, Y = u => y + h*(1 - u), DK = "#0b1030";
+    c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 2;
+    c.fillStyle = DK; c.beginPath(); c.roundRect(x - 5, y - 5, w + 10, h + 10, 9); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.strokeStyle = hot ? "rgba(125,255,198,.6)" : "rgba(255,255,255,.2)"; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 6, y - 6, w + 12, h + 12, 10); c.stroke();
+    c.save(); c.beginPath(); c.roundRect(x, y, w, h, 6); c.clip();
+    Z.forEach(([a, b, col]) => { if(b > a){ c.fillStyle = col; c.fillRect(x, Y(b), w, Y(a) - Y(b)); } });
+    c.fillStyle = "rgba(255,255,255,.28)"; c.fillRect(x + 1, y, 3, h); c.restore();
+    c.shadowColor = "#2fd897"; c.shadowBlur = hot ? 14 : 8;
+    c.fillStyle = hot && Math.sin(M.t*30) > 0 ? "#c9ffe9" : "#2fd897"; c.beginPath(); c.roundRect(x - 3, Y(g[1]), w + 6, Math.max(4, Y(g[0]) - Y(g[1])), 3); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0;
+    const my = Y(Math.max(0, Math.min(1, v))), ax = x + (side > 0 ? w + 7 : -7), d = side;
+    c.fillStyle = DK; c.beginPath(); c.moveTo(ax - d*3, my); c.lineTo(ax + d*15, my - 11); c.lineTo(ax + d*15, my + 11); c.closePath(); c.fill();
+    c.fillStyle = mc; c.beginPath(); c.moveTo(ax + d, my); c.lineTo(ax + d*12.5, my - 7.5); c.lineTo(ax + d*12.5, my + 7.5); c.closePath(); c.fill();
+    c.fillStyle = DK; c.fillRect(x - 4, my - 3, w + 8, 6); c.fillStyle = mc; c.fillRect(x - 3, my - 1.5, w + 6, 3);
+    return u => ({x:x + w/2, y:Y(u)});
+  }
   const fitX = (x, bw) => Math.max(14, Math.min(W - 14 - bw, x));
   /* oyuncunun yanında (side: 1 sağ, -1 sol) yer: çubuk boşluğa sığacak kadar kısalır (en az 96); o yanda yer yoksa öbür yana geçer */
   function sideFit(px, side, GAP){
@@ -115,8 +135,14 @@
     } else {   // smaç / sürüş / hava atışı: ayaklarının altında, gittiği yöne doğru dolar
       x0 = fitX(px - BW/2, BW); yc = Math.min(zy(pl.y), zy(FLOOR)) + 32; dir = face;
     }
+    if(def){   // 16 Ara 2026: top çalmada dikey çubuk, oyuncunun sırt tarafında (rakipten uzak yanda)
+      let sd = dir; if(sd > 0 ? px + 70 > W - 8 : px - 70 < 8) sd = -sd;   // eski yatay çubuğun yanı (sırt tarafı)
+      const G = vBar(c, px + sd*40 - 6, zy(FLOOR) - 36 - 124, sd, Z, [z.g0, z.g1], m, inG, inG ? "#7dffc6" : "#ffffff");
+      if(M.tip){ const gp = G((z.g0 + z.g1)/2), rr = 15 + Math.sin(M.t*10)*3; c.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.55)"; c.lineWidth = inG ? 3 : 2; c.beginPath(); c.arc(gp.x, gp.y, rr, 0, Math.PI*2); c.stroke(); }
+    } else {
     const X = linBar(c, x0, yc, dir, Z, [z.g0, z.g1], m, inG, inG, inG ? "#7dffc6" : "#ffffff", bw);
     if(M.tip){ const gx = X((z.g0 + z.g1)/2), rr = 15 + Math.sin(M.t*10)*3; c.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.55)"; c.lineWidth = inG ? 3 : 2; c.beginPath(); c.arc(gx, yc, rr, 0, Math.PI*2); c.stroke(); }
+    }
     const near = M.assist && !inG && m > z.g0 - 0.16 && m < z.g0;
     const cap = M.assist && inG ? Lg("TAM ŞİMDİ DOKUN!","TAP RIGHT NOW!") : near ? Lg("Hazırlan… yeşile giriyor","Get ready… entering green") : M.tip && inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!")
       : def ? Lg("YEŞİLDE DOKUN → TOP ÇAL","TAP ON GREEN → STEAL") : M.alley ? Lg("YEŞİLDE DOKUN → ALLEY-OOP","TAP ON GREEN → ALLEY-OOP") : Lg("YEŞİLDE DOKUN → SMAÇ","TAP ON GREEN → DUNK");

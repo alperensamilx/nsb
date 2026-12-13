@@ -18,11 +18,16 @@
   const L = (tr, en) => typeof Lg === "function" ? Lg(tr, en) : tr;
 
   /* ---------- 1) MODELLER ---------- */
+  /* 16 Ara 2026 (kullanıcı: "ender turuncu", "destansı mor", "efsanevi sarı", "eşsiz çok renkli gökkuşağı"): adlar yenilendi; eşsizin gökkuşağı nadirlik.js'te */
   const TIERS = [null,
-    {get nm(){ return L("NADİR", "RARE"); }, c:"#ff8a2a"},
-    {get nm(){ return L("EPİK", "EPIC"); }, c:"#b678ff"},
-    {get nm(){ return L("MİTİK", "MYTHIC"); }, c:"#ffc83d"},
-    {get nm(){ return L("EŞSİZ", "ULTRA"); }, c:"#ff5a8a"}];
+    {get nm(){ return L("ENDER", "RARE"); }, c:"#ff8a2a"},
+    {get nm(){ return L("DESTANSI", "EPIC"); }, c:"#a22ae3"},
+    {get nm(){ return L("GİZEMLİ", "MYTHIC"); }, c:"#ea3431"},
+    {get nm(){ return L("EFSANEVİ", "LEGENDARY"); }, c:"#fcf157"},
+    {get nm(){ return L("EŞSİZ", "UNIQUE"); }, c:"#ff5a8a"}];
+  /* 16 Ara 2026 (kullanıcı: "gizemli kırmızı"; İngilizce sıra "common rare epic mythic legendary"; eşsiz = UNIQUE): 6 kademe.
+     Eski mitikler ikiye bölündü: 1.200 elmasa kadar olanlar GİZEMLİ (3), üstü EFSANEVİ (4); eşsiz 4 → 5. Fiyatlar aynı;
+     gizemli ve efsanevi eski mitik gibi davranır (efekt, parça fiyatı, kutu yinelemesi); eşsiz efektleri tier >= 5. */
   // [çizim, ad TR, ad EN, elmas, kademe, [iz/toz renkleri], tanıtım TR, tanıtım EN]
   // Fiyat: elmaslı sade modellerin (Altın 120, Elmas 200, Kristal 250, Efsane 350) üstünden başlar. Değiştirmek için yalnızca buradaki sayı değişir.
   const DEFS = [
@@ -33,8 +38,8 @@
     ["prizma", "Prizma", "Prism", 750, 2, ["#8ff3ff", "#ff7ad9"], "Işıkla renk değiştiren hologram saya", "Hologram upper that shifts with the light"],
     ["ejder", "Ejder", "Dragon", 900, 3, ["#2ee59d", "#ffd86b"], "Zümrüt pullar, altın dikenler, canlı göz", "Emerald scales, gold spikes, a living eye"],
     ["kanat", "Altın Kanat", "Gold Wing", 1100, 3, ["#ffffff", "#ffc83d"], "Sıçrayınca çırpan altın kanatlar", "Golden wings that beat when you jump"],
-    ["kraliyet", "Kraliyet", "Royal", 1300, 3, ["#c77dff", "#ffd86b"], "Mor kadife, kürk yaka, yakut ve taç", "Purple velvet, fur collar, ruby and crown"],
-    ["karaelmas", "Kara Elmas", "Black Diamond", 2000, 4, ["#bff6ff", "#ffffff"], "Kesme siyah saya, pırlanta dizili, ışıklı taban", "Faceted black upper set with diamonds, lit sole"],
+    ["kraliyet", "Kraliyet", "Royal", 1300, 4, ["#c77dff", "#ffd86b"], "Mor kadife, kürk yaka, yakut ve taç", "Purple velvet, fur collar, ruby and crown"],
+    ["karaelmas", "Kara Elmas", "Black Diamond", 2000, 5, ["#bff6ff", "#ffffff"], "Kesme siyah saya, pırlanta dizili, ışıklı taban", "Faceted black upper set with diamonds, lit sole"],
     // 12 Ara 2026 (kullanıcı: "elmas koleksiyonuna yeni şeyler ekleyelim"): dört yeni takım. Sona eklenir: kayıtlar ayakkabıyı dizinle tuttuğu için sıra değişmez.
     ["okyanus", "Okyanus", "Ocean", 500, 1, ["#8ff5e6", "#1f8fd6"], "Dalgalanan turkuaz saya, yükselen kabarcıklar", "Rolling turquoise upper, rising bubbles"],
     ["simsek", "Şimşek", "Thunder", 600, 2, ["#ffe84a", "#7fd4ff"], "Gece laciverti saya, üstünde çakan şimşek", "Midnight upper with a flashing bolt"],
@@ -65,8 +70,8 @@
     ["run", "Rün", "Rune", 1200, 3, ["#9fe8ff", "#3d8bff"], "Yontma taş, sırayla tutuşan rünler, çevresinde dönen rün taşları, mavi alev", "Carved stone, runes lighting in turn, orbiting rune stones, blue fire"],
     ["aurora", "Kutup Işığı", "Aurora", 620, 2, ["#3dffb0", "#b678ff"], "Gece göğünde dalgalanan kutup ışıkları, karlı dağlar", "Northern lights rippling over snowy peaks"],
     ["anka", "Anka", "Phoenix", 950, 3, ["#ffe066", "#ff5a1f"], "Alev tüyleri, topukta yanan kuyruk, yakada ateş", "Flame feathers, a burning tail, fire at the collar"],
-    ["hayalet", "Hayalet", "Phantom", 1400, 3, ["#ffffff", "#9fe8ff"], "Sise dönüşen saya, göz kırpan yüz, süzülen ruh alevleri", "An upper that fades to mist, a blinking face, drifting spirit flames"],
-    ["supernova", "Süpernova", "Supernova", 2500, 4, ["#ff5ad6", "#5b8cff"], "Patlayan yıldız çekirdeği, şok halkaları, yörüngede gezegenler", "An exploding star core, shock rings, planets in orbit"],
+    ["hayalet", "Hayalet", "Phantom", 1400, 4, ["#ffffff", "#9fe8ff"], "Sise dönüşen saya, göz kırpan yüz, süzülen ruh alevleri", "An upper that fades to mist, a blinking face, drifting spirit flames"],
+    ["supernova", "Süpernova", "Supernova", 2500, 5, ["#ff5ad6", "#5b8cff"], "Patlayan yıldız çekirdeği, şok halkaları, yörüngede gezegenler", "An exploding star core, shock rings, planets in orbit"],
   ];
   const STD_DEFS2 = [
     ["blok", "Renk Blok", "Colour Block", 1000, ["#ffffff", "#7fd8c0"], "Krem saya, nane topuk, şeftali burun, lila yaka", "Cream upper, mint heel, peach toe, lilac collar"],
@@ -83,9 +88,9 @@
     ["zehir", "Zehir", "Venom", 680, 2, ["#9dff2a", "#f2ffb8"], "Yılan pulları, atan zehir damarları, damlayan zehir, kaynayan iksir", "Snake scales, pulsing venom veins, dripping poison, a bubbling potion"],
     ["cark", "Çark", "Clockwork", 780, 2, ["#f4d48a", "#b8742a"], "Cam ardında dönen dişliler, çalışan saat, kurma anahtarı, buhar", "Gears turning behind glass, a working clock, a winding key, steam"],
     ["ay", "Ay Işığı", "Moonlight", 1150, 3, ["#eef2ff", "#8f9cc8"], "Topukta dolunay, sırayla parlayan ay evreleri, kayan yıldız, gece kelebekleri", "A full moon at the heel, moon phases lighting in turn, a shooting star, moths"],
-    ["siber", "Siber", "Cyber", 1350, 3, ["#22e0ff", "#ff3d9a"], "Devrelerde koşan veri, tarama çizgisi, hologram paneller, itki alevi", "Data racing through circuits, a scanline, hologram panels, thruster flames"],
-    ["hiclik", "Hiçlik", "Void", 3200, 4, ["#b45cff", "#f0dcff"], "Mor-siyah saya, kara delik, ametist kristaller, kara alev, mor şimşek", "Purple-black upper, a black hole, amethyst crystals, dark fire, violet lightning"],
-    ["goksel", "Göksel", "Celestial", 2800, 4, ["#fff3b8", "#ffc83d"], "Fildişi ve altın telkâri, süzülen hale, yörüngede güneşler, ışık sütunları", "Ivory and gold filigree, a floating halo, orbiting suns, pillars of light"],
+    ["siber", "Siber", "Cyber", 1350, 4, ["#22e0ff", "#ff3d9a"], "Devrelerde koşan veri, tarama çizgisi, hologram paneller, itki alevi", "Data racing through circuits, a scanline, hologram panels, thruster flames"],
+    ["hiclik", "Hiçlik", "Void", 3200, 5, ["#b45cff", "#f0dcff"], "Mor-siyah saya, kara delik, ametist kristaller, kara alev, mor şimşek", "Purple-black upper, a black hole, amethyst crystals, dark fire, violet lightning"],
+    ["goksel", "Göksel", "Celestial", 2800, 5, ["#fff3b8", "#ffc83d"], "Fildişi ve altın telkâri, süzülen hale, yörüngede güneşler, ışık sütunları", "Ivory and gold filigree, a floating halo, orbiting suns, pillars of light"],
   ];
   DEFS3.forEach(([fx, tr, en, gem, tier, c, dtr, den]) => { if(SHOES.some(s => s.fx === fx)) return;
     SHOES.push({get nm(){ return L(tr, en); }, price:0, gem, c, fx, tier, get ds(){ return L(dtr, den); }}); });
@@ -873,17 +878,17 @@
     karaelmas(){ [1568, 2093, 2637].forEach((f, i) => tn(f, 0.35, "sine", 0.045, 0, i*0.05)); },
   };
   function shoeSnd(fx, tier, land){ const n = performance.now(); if(n - sndAt < 320) return; sndAt = n;
-    if(land){ tn(96, 0.3, "sine", 0.2, 0.4); tn(190, 0.12, "triangle", 0.05, 0.5); return; } (SND[fx] || SND[tier >= 4 ? "_4" : "_3"])(); }
+    if(land){ tn(96, 0.3, "sine", 0.2, 0.4); tn(190, 0.12, "triangle", 0.05, 0.5); return; } (SND[fx] || SND[tier >= 5 ? "_4" : "_3"])(); }
   function tierFx(c, sh, F, t, li, air){   // sıçrayış ve iniş efektleri (mitik ve eşsiz)
     const tier = sh.tier || 0; if(tier < 3) return; const st = AIRS[li] || (AIRS[li] = {a:0, mx:0, up:-9, land:-9});
     if(Math.abs(t - (st.t || 0)) > 1.5){ st.a = air; st.mx = 0; st.up = st.land = -9; } st.t = t;
     if(air > 8 && st.a <= 8){ st.up = t; if(!li) shoeSnd(sh.fx, tier, 0); }
-    if(air < 2 && st.a >= 2 && st.mx > 14){ st.land = t; if(tier >= 4 && !li) shoeSnd(sh.fx, tier, 1); }
+    if(air < 2 && st.a >= 2 && st.mx > 14){ st.land = t; if(tier >= 5 && !li) shoeSnd(sh.fx, tier, 1); }
     st.mx = air < 2 ? 0 : Math.max(st.mx, air); st.a = air;
     const col = F.tr[1] || "#ffffff", u = (t - st.up)/0.45, v = (t - st.land)/0.55;
     if(u >= 0 && u < 1){ c.save(); c.globalAlpha = 1 - u; c.strokeStyle = col; c.lineWidth = 0.9*(1 - u) + 0.2; c.beginPath(); c.ellipse(4.5, 5.8 + air, 5 + u*14, 1.2 + u*3.2, 0, 0, Math.PI*2); c.stroke();
       for(let k = 0; k < 6; k++){ const a = k*Math.PI/3 + li; spark(c, 4.5 + Math.cos(a)*(6 + u*13), 5.8 + air + Math.sin(a)*(1.4 + u*3) - u*6, 1.6*(1 - u), "#ffffff"); } c.restore(); }
-    if(tier >= 4 && v >= 0 && v < 1){ c.save(); [0, 0.28].forEach(d => { const q = v - d; if(q < 0) return; c.globalAlpha = (1 - q)*0.95; c.strokeStyle = d ? "#ffffff" : col; c.lineWidth = 1.3*(1 - q) + 0.2; c.beginPath(); c.ellipse(4.5, 5.8, 6 + q*24, 1.4 + q*5.2, 0, 0, Math.PI*2); c.stroke(); });
+    if(tier >= 5 && v >= 0 && v < 1){ c.save(); [0, 0.28].forEach(d => { const q = v - d; if(q < 0) return; c.globalAlpha = (1 - q)*0.95; c.strokeStyle = d ? "#ffffff" : col; c.lineWidth = 1.3*(1 - q) + 0.2; c.beginPath(); c.ellipse(4.5, 5.8, 6 + q*24, 1.4 + q*5.2, 0, 0, Math.PI*2); c.stroke(); });
       c.globalAlpha = (1 - v)*0.5; c.fillStyle = col; c.beginPath(); c.ellipse(4.5, 5.8, 8 + v*12, 1.6 + v*2, 0, 0, Math.PI*2); c.fill();
       for(let k = 0; k < 8; k++){ const a = k*Math.PI/4; c.globalAlpha = 1 - v; spark(c, 4.5 + Math.cos(a)*(7 + v*20), 5.2 - Math.abs(Math.sin(a))*v*9, 2*(1 - v), k % 2 ? "#ffffff" : col); } c.restore(); }
   }
@@ -1078,7 +1083,7 @@
      ACC_COLS'a aynı adla bir taban rengi eklenir, böylece ana çizim parçayı o renkte çizer, bu dosya üstüne dokuyu ve armayı işler.
      Alınan temalar S.acc[parça].sets dizisinde durur. */
   const PIECES = ["bandana", "bileklik", "corap"];
-  const PPRICE = [null, [150, 100, 120], [220, 150, 180], [350, 250, 300], [600, 400, 500]];   // kademeye göre: bandana, bileklik, çorap
+  const PPRICE = [null, [150, 100, 120], [220, 150, 180], [350, 250, 300], [350, 250, 300], [600, 400, 500]];   // kademeye göre: bandana, bileklik, çorap
   // b: taban rengi (ana çizim bu renkle boyar; bileklik bu renkten tanınır, bu yüzden hiçbir yerde kullanılmayan tonlar), a: şerit, g: kumaş geçişi, tr: kenar
   const KIT = {
     buz: {b:"#a8e1fe", a:"#ffffff", g:["#f2fcff", "#a8e1fe", "#4aa8f0"], tr:"#2f7fd0", ds:["Kırağı deseni, kar tanesi arması", "Frost veins, snowflake crest"]},

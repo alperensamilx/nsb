@@ -16,6 +16,68 @@
   const lum = c => { if(!HEX.test(c || "")) return 128; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return v[0]*.299 + v[1]*.587 + v[2]*.114; };
   const HAIR = ["#1c1c22", "#2e1d12", "#4a2e16", "#0f0f12"];
   const FL = {t:-1e9};   // son şut takibinin anı
+  /* 13 Ara 2026 (kullanıcı: "karakterler üstüne çalış; saçları vs. daha detaylı olsun, rakiplerin ve takım arkadaşlarının ten renkleri hep aynı karakterler olmasın;
+     animasyonlara, takılmalara, savunma yaparken ve pas beklerken ki hareketlerine bak; sahada top oynayan çocuklara da uygula"):
+       · ten: rakip ve takım arkadaşlarının teni forma numarasına göre on tondan biri (aynı numara hep aynı oyuncu)
+       · saç: on dört kesim (kısa, afro, düz tepe, sıfır, kıvırcık, yana taralı, örgü, burgu, topuz, şerit, kel, saç bantlı, kuyruk, ayrık), tene uyan tonlar, parlaklık ve yan kısaltma
+       · küçük ayrıntılar: bazı oyuncularda kol çorabı, bileklik ya da dizlik
+       · duruş: savunmada dizler kırık, ayaklar açık, kollar sırayla yukarı ve yana; pas bekleyen eller göğüs hizasında hazır, arada topu ister; herkes hafifçe nefes alır
+       · takılma: koşu-duruş ve yer-hava geçişleri kademeli, kollar duruş değiştirirken yumuşakça geçer; maç dışında (mahalle sahasındaki çocuklar) bacaklar da koşar */
+  const SKINS = ["#f3cdaa", "#e8b48a", "#dba678", "#c98f62", "#b97b4f", "#a56c45", "#8d5a3b", "#74482c", "#5e3a24", "#4b2d1b"];
+  const HAIR_L = ["#1c1c22", "#2e1d12", "#4a2e16", "#6b4a2a", "#b58a45", "#8a3f1e", "#0f0f12"], HAIR_M = ["#1c1c22", "#2e1d12", "#0f0f12", "#3a2416"], HAIR_D = ["#0f0f12", "#1c1c22", "#17110e"];
+  const hairCol = (skin, h) => { const l = lum(skin), P = l > 168 ? HAIR_L : l > 120 ? HAIR_M : HAIR_D; return P[(h >> 3) % P.length]; };
+  const RS = new Map(), ES = new Map();
+  /* adım: oyunun runStep'iyle aynı hesap, ama maç yokken de çalışır (gerçek saat) */
+  const step = (k, x) => { const now = typeof M !== "undefined" && M ? (M.at || 0)*1000 : performance.now(); let r = RS.get(k);
+    if(!r || now - r.tm > 150 || now < r.tm || Math.abs(x - r.x) > 40){ r = {x, tm:now, ph:r ? r.ph : 0, amp:0}; if(RS.size > 80) RS.clear(); RS.set(k, r); return r; }
+    const dt = now - r.tm; if(dt < 1) return r; const dx = x - r.x, sp = Math.abs(dx)/dt*16.7;
+    r.ph += Math.abs(dx)*0.075; r.amp += (Math.max(0, Math.min(1, (sp - 0.25)/1.6)) - r.amp)*Math.min(1, dt/70); r.x = x; r.tm = now; return r; };
+  const est = k => { let e = ES.get(k); if(!e){ if(ES.size > 80) ES.clear(); e = {t:0, cr:0, ar:null}; ES.set(k, e); } return e; };
+  /* saç: baş (hx, hy) merkezli 10 yarıçaplı daire; dir bakış yönü */
+  function hairDraw(c, hx, hy, dir, k, col, skin, sway){
+    const hl = mix(col, .3, 255), sd = mix(col, .4), b = -dir, PI = Math.PI;
+    const cap = () => { c.beginPath(); c.arc(hx, hy - 4, 10, PI, 0); c.closePath(); c.fill(); };
+    const buzz = a => { c.save(); c.globalAlpha *= a; c.beginPath(); c.arc(hx, hy, 10, PI + .4115, -.4115); c.closePath(); c.fill(); c.restore(); };
+    const fade = a => { c.save(); c.beginPath(); c.arc(hx, hy, 10, 0, 6.3); c.clip(); c.globalAlpha *= a + .2;   // favori: saç çizgisinden aşağı incelen kısa parça
+      [-1, 1].forEach(u => { c.beginPath(); c.moveTo(hx + u*10.4, hy - 4.4); c.lineTo(hx + u*6.9, hy - 4.4); c.quadraticCurveTo(hx + u*7.6, hy - 1, hx + u*8.8, hy + 2.2); c.lineTo(hx + u*10.4, hy + 2.2); c.closePath(); c.fill(); }); c.restore(); };
+    const shine = (ox, oy, r, a0, a1, w) => { c.save(); c.strokeStyle = hl; c.globalAlpha *= .5; c.lineWidth = w || 1.3; c.lineCap = "round"; c.beginPath(); c.arc(hx + ox, hy + oy, r, a0, a1); c.stroke(); c.restore(); };
+    const edge = () => { c.save(); c.strokeStyle = sd; c.globalAlpha *= .55; c.lineWidth = 1; c.lineCap = "butt"; c.beginPath(); c.moveTo(hx - 9.7, hy - 4.1); c.lineTo(hx + 9.7, hy - 4.1); c.stroke(); c.restore(); };
+    const bumps = (xs, r, y0, rise, half) => { c.beginPath(); xs.forEach(ox => { const yy = hy + y0 - (1 - (ox/half)*(ox/half))*rise; c.moveTo(hx + ox + r, yy); c.arc(hx + ox, yy, r, 0, 6.3); }); c.fill();
+      c.save(); c.strokeStyle = hl; c.globalAlpha *= .42; c.lineWidth = 1; c.lineCap = "round"; xs.forEach((ox, i) => { if(i % 2) return; const yy = hy + y0 - (1 - (ox/half)*(ox/half))*rise; c.beginPath(); c.arc(hx + ox, yy, r - 1.3, PI*1.15, PI*1.7); c.stroke(); }); c.restore(); };
+    c.fillStyle = col; c.strokeStyle = col; c.lineCap = "round"; c.lineJoin = "round";
+    if(k === 0){ fade(.36); cap(); shine(dir*1.5, -4, 7, PI*1.22, PI*1.6); edge(); }   // kısa, yanlar kısaltılmış
+    else if(k === 1){ c.beginPath(); c.ellipse(hx, hy - 7.4, 10.6, 7.6, 0, 0, 6.3); c.fill(); c.beginPath();   // afro
+      for(let i = 0; i <= 8; i++){ const a = PI*(1 + i/8), cx = hx + Math.cos(a)*9.6, cy = hy - 5.4 + Math.sin(a)*9; c.moveTo(cx + 4.7, cy); c.arc(cx, cy, 4.7, 0, 6.3); } c.fill();
+      c.save(); c.strokeStyle = hl; c.globalAlpha *= .4; c.lineWidth = 1; [2, 4, 6].forEach(i => { const a = PI*(1 + i/8); c.beginPath(); c.arc(hx + Math.cos(a)*9.6, hy - 5.4 + Math.sin(a)*9, 3.2, PI*1.1, PI*1.65); c.stroke(); }); c.restore(); edge(); }
+    else if(k === 2){ fade(.42); c.beginPath(); c.moveTo(hx - 9.4, hy - 4); c.lineTo(hx - 9.9, hy - 15); c.quadraticCurveTo(hx - 9.9, hy - 19.6, hx - 5.4, hy - 19.8); c.lineTo(hx + 5.4, hy - 19.8);   // yüksek düz tepe
+      c.quadraticCurveTo(hx + 9.9, hy - 19.6, hx + 9.9, hy - 15); c.lineTo(hx + 9.4, hy - 4); c.closePath(); c.fill();
+      c.save(); c.strokeStyle = hl; c.globalAlpha *= .4; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx - 5.6, hy - 17.4); c.lineTo(hx + 2.6, hy - 17.4); c.stroke(); c.restore(); edge(); }
+    else if(k === 3){ buzz(.5); c.save(); c.strokeStyle = skin; c.lineWidth = 1; c.beginPath(); c.moveTo(hx + dir*4.4, hy - 9.6); c.lineTo(hx + dir*8, hy - 6.8); c.stroke(); c.restore(); }   // sıfır numara, tıraş çizgili
+    else if(k === 4 || k === 11){ fade(.36); cap(); bumps([-7.2, -3.6, 0, 3.6, 7.2], 3.9, -10.4, 3.2, 7.2); edge();   // kıvırcık tepe (11: saç bandıyla)
+      if(k === 11){ c.fillStyle = "#f4f6fb"; c.beginPath(); c.moveTo(hx - 10.3, hy - 7); c.quadraticCurveTo(hx, hy - 8.8, hx + 10.3, hy - 7); c.lineTo(hx + 10, hy - 3.6); c.quadraticCurveTo(hx, hy - 5.4, hx - 10, hy - 3.6); c.closePath(); c.fill();
+        c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.moveTo(hx - 10.1, hy - 4.6); c.quadraticCurveTo(hx, hy - 6.4, hx + 10.1, hy - 4.6); c.lineTo(hx + 10, hy - 3.6); c.quadraticCurveTo(hx, hy - 5.4, hx - 10, hy - 3.6); c.closePath(); c.fill(); c.fillStyle = col; } }
+    else if(k === 5){ fade(.42); c.beginPath(); c.moveTo(hx - dir*8.8, hy - 4.6); c.bezierCurveTo(hx - dir*10.8, hy - 12, hx - dir*4, hy - 16.8, hx + dir*2.5, hy - 17.4);   // yanlar kısa, üstü öne taralı
+      c.bezierCurveTo(hx + dir*8.6, hy - 17.8, hx + dir*12.6, hy - 12.6, hx + dir*9.5, hy - 5.4); c.closePath(); c.fill();
+      c.save(); c.strokeStyle = hl; c.globalAlpha *= .45; c.lineWidth = 1.3; c.beginPath(); c.moveTo(hx - dir*4.4, hy - 12.8); c.quadraticCurveTo(hx + dir*1, hy - 15.6, hx + dir*6.4, hy - 13.4); c.stroke(); c.restore(); }
+    else if(k === 6){ cap();   // örgü (ince sıralar), ensede kısa uçlar
+      c.save(); c.strokeStyle = hl; c.globalAlpha *= .46; c.lineWidth = .9; [-6.6, -2.2, 2.2, 6.6].forEach(ox => { c.beginPath(); c.moveTo(hx + ox, hy - 4.6); c.quadraticCurveTo(hx + ox*1.06, hy - 9, hx + ox*.9, hy - 3.2 - Math.sqrt(100 - ox*ox)); c.stroke(); }); c.restore();
+      c.lineWidth = 2.1; for(let j = 0; j < 3; j++){ c.beginPath(); c.moveTo(hx + b*(8.8 - j*1.7), hy - 4); c.lineTo(hx + b*(9.6 - j*1.5) + b*sway*.35, hy + 3.2 + j*.9); c.stroke(); } edge(); }
+    else if(k === 7){ cap(); c.lineWidth = 2.7;   // kısa burgular
+      for(let j = 0; j < 7; j++){ const a = PI*(1.08 + j*.14), cx = Math.cos(a), sy = Math.sin(a); c.beginPath(); c.moveTo(hx + cx*9, hy - 4 + sy*9); c.lineTo(hx + cx*12.6, hy - 4 + sy*12.4 + 1); c.stroke(); }
+      for(let j = 0; j < 2; j++){ c.beginPath(); c.moveTo(hx + b*(9.2 - j*2.2), hy - 4.4); c.lineTo(hx + b*(10.4 - j*2) + b*sway*.5, hy + 4 + j); c.stroke(); }
+      c.save(); c.fillStyle = hl; c.globalAlpha *= .45; for(let j = 1; j < 7; j += 2){ const a = PI*(1.08 + j*.14); c.beginPath(); c.arc(hx + Math.cos(a)*12.4, hy - 3 + Math.sin(a)*12.2, .8, 0, 6.3); c.fill(); } c.restore(); }
+    else if(k === 8){ fade(.3); cap(); c.beginPath(); c.arc(hx + b*6.2, hy - 14.8, 4.5, 0, 6.3); c.fill();   // topuz
+      c.save(); c.strokeStyle = sd; c.lineWidth = 1.3; c.globalAlpha *= .8; c.beginPath(); c.moveTo(hx + b*3.4, hy - 11.6); c.lineTo(hx + b*8.4, hy - 10.6); c.stroke(); c.restore(); shine(b*6.2, -14.8, 2.9, PI*1.1, PI*1.7, 1); shine(dir*2, -4, 7, PI*1.25, PI*1.6); edge(); }
+    else if(k === 9){ buzz(.42); c.beginPath(); c.roundRect(hx - 6.2, hy - 13, 12.4, 5.6, 2); c.fill(); bumps([-4.8, -1.6, 1.6, 4.8], 3.5, -13.2, 2.6, 4.8); }   // ortada şerit
+    else if(k === 10){ buzz(.1); c.save(); c.fillStyle = "rgba(255,255,255,.26)"; c.beginPath(); c.ellipse(hx + dir*3.4, hy - 5.8, 3.4, 1.8, -.5*dir, 0, 6.3); c.fill(); c.restore(); }   // kel
+    else if(k === 12){ cap(); c.lineWidth = 4; c.beginPath(); c.moveTo(hx + b*8.6, hy - 8.4); c.quadraticCurveTo(hx + b*13.4, hy - 8, hx + b*(12.6 + sway*.6), hy - .4); c.stroke();   // arkada kısa kuyruk
+      c.save(); c.strokeStyle = "#f4f6fb"; c.lineWidth = 4.4; c.lineCap = "butt"; c.beginPath(); c.moveTo(hx + b*9.2, hy - 8.6); c.lineTo(hx + b*10.6, hy - 8.3); c.stroke(); c.restore(); shine(dir*1.5, -4, 7, PI*1.22, PI*1.6); edge(); }
+    else { fade(.36); cap(); c.save(); c.strokeStyle = skin; c.globalAlpha *= .85; c.lineWidth = 1; c.beginPath(); c.moveTo(hx + dir*4, hy - 4.4); c.lineTo(hx + dir*2, hy - 13.2); c.stroke(); c.restore(); shine(-dir*2, -4, 7, PI*1.3, PI*1.7); edge(); }   // yandan ayrık
+  }
+  window.OY_HAIR = hairDraw;
+  /* 16 Ara 2026 (kullanıcı: "kizlarla erkekler ayni macta oynamasin kiz liginde kizlar erkek liginde erkekler"): erkek kariyerde topuz (8) ve
+     beyaz bağlı at kuyruğu (12) kız saçı gibi görünüyordu; maçtaki erkek oyunculara bu iki kesim verilmez (hairDraw'da çizimleri duruyor). Kadın kariyer kadın saçlarıyla çizilir (aşağıda KADIN dalı). */
+  const MALE_CUTS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13];
   /* eklem: a'dan b'ye iki eşit parça; sgn hangi yana kıvrılacağını seçer */
   const joint = (ax, ay, bx, by, l, sgn) => { const dx = bx - ax, dy = by - ay, D = Math.hypot(dx, dy) || 0.01; if(D >= l*2) return [(ax + bx)/2, (ay + by)/2];
     const h = Math.sqrt(Math.max(0, l*l - D*D/4)); return [(ax + bx)/2 - dy/D*h*sgn, (ay + by)/2 + dx/D*h*sgn]; };
@@ -133,18 +195,27 @@
     if(pose && pose.sx != null){ c.translate(x, 0); c.scale(Math.sign(pose.sx || 1)*Math.max(0.12, Math.abs(pose.sx)), 1); c.translate(-x, 0); }
     const gy = ground ?? FLOOR, air = gy - y, T = M ? (M.at || M.t || 0) : performance.now()/1000;
     const dScene = !!(M && (M.type === "defend" || M.type === "block")), dir = (role === "def" ? !dScene : role === "me" && dScene) ? -1 : 1;
-    const hs = hashStr(String(num) + jersey), skinD = mix(skin, .2), skinL = mix(skin, .16, 255);
+    const hs = hashStr(String(num) + jersey);
+    const own = role === "me" || role === "pose" || !!(acc && typeof S !== "undefined" && S && acc === S.acc), isRef = typeof refPat === "function" && jersey === refPat();
+    const hs2 = hashStr("k" + num + jersey + (num === "" ? skin : "")), other = !own && !isRef;
+    if(other && num !== "") skin = SKINS[hs2 % SKINS.length];
+    const skinD = mix(skin, .2), skinL = mix(skin, .16, 255);
+    const key = role + "|" + num + "|" + jersey + (num === "" ? skin : ""), E = est(key), nowE = performance.now(), fresh = !E.t || nowE - E.t > 250 || role === "pose", dtE = fresh ? 1 : Math.min(.1, (nowE - E.t)/1000); E.t = nowE;
     c.fillStyle = "rgba(0,0,0,.25)";
     c.beginPath(); c.ellipse(x, gy + 2, Math.max(8, 18 - air*0.12), 4, 0, 0, Math.PI*2); c.fill();
     c.lineCap = "round"; c.lineJoin = "round";
-    const tuck = air > 5 ? 6 : 0;
-    const rn = role !== "pose" && !(pose && (pose.stride || pose.k === "hang")) ? runStep(role + "|" + num + "|" + jersey, x) : null;
+    const rn = role !== "pose" && !(pose && (pose.stride || pose.k === "hang")) ? step(key, x) : null;
     const ra = rn && air <= 5 ? rn.amp : 0, sw = ra ? Math.sin(rn.ph) : 0;
-    if(ra > 0.05) y -= Math.abs(Math.cos(rn.ph))*1.8*ra;
+    y -= Math.abs(Math.cos(rn ? rn.ph : 0))*1.8*ra;
+    /* duruş: savunmada dizler kırık ve ayaklar açık, pas bekleyen hafif çökük; hepsi kademeli geçer, ayaklar yerde kalır */
+    const yF = y, ph = (hs % 13)*.7, idle = role !== "pose" && !(pose && (pose.legs || pose.stride || pose.k === "hang")) && air <= 5;
+    const crT = !idle ? 0 : (pose && pose.k === "guard") || (role === "def" && !pose) ? 1 : role === "mate" && !pose ? .4 : 0;
+    E.cr = fresh ? crT : E.cr + (crT - E.cr)*(1 - Math.exp(-dtE/.12));
+    if(idle) y += E.cr*(4.4 + Math.sin(T*4.6 + ph)*1.1*(1 - ra)) + Math.sin(T*2 + ph)*.6*(1 - ra);
+    const tk = Math.max(0, Math.min(1, (air - 2)/6))*6, fb = 8 - 2*Math.min(1, ra*3) + (idle ? E.cr*3 : 0);
     const legs0 = pose && pose.legs ? pose.legs.map(l => [x + l[0], y + l[1], x + l[2], y + l[3]])   // 12 Ara 2026: smaç türleri bacak duruşunu kendisi verir (Bacak Arası)
       : pose && pose.stride ? [[x - 5, y - 48, x - 18, y - 8], [x + 5, y - 48, x + 14, y - 13]]
-      : ra > 0.05 ? [[x - 5, y - 48, x - 6 + sw*12*ra, y - 4 - Math.max(0, sw)*7*ra], [x + 5, y - 48, x + 6 - sw*12*ra, y - 4 - Math.max(0, -sw)*7*ra]]
-      : [[x - 5, y - 48, x - 8 + tuck, y - 4], [x + 5, y - 48, x + 8 - tuck, y - 4 + tuck/2]];
+      : [[x - 5, y - 48, x - fb + tk + sw*12*ra, yF - 4 - Math.max(0, sw)*7*ra], [x + 5, y - 48, x + fb - tk - sw*12*ra, yF - 4 + tk/2 - Math.max(0, -sw)*7*ra]];
     /* bacaklar: kalça → diz → ayak */
     const knees = legs0.map(l => joint(l[0], l[1], l[2], l[3], 22.12, -dir));
     const legs = legs0.map((l, i) => [2*knees[i][0] - l[2], 2*knees[i][1] - l[3], l[2], l[3]]);   // sanal parça: 0,5 = diz, 1 = ayak (çorap ve ayakkabı buna göre)
@@ -157,6 +228,8 @@
     const part = (sg, t0, t1, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath();
       sg.forEach(([a, b, d, e]) => { c.moveTo(a + (d - a)*t0, b + (e - b)*t0); c.lineTo(a + (d - a)*t1, b + (e - b)*t1); });
       if(t1 - t0 < 0.12) c.lineCap = "butt"; c.stroke(); c.lineCap = "round"; };
+    const extra = other && num !== "" ? (hs2 >> 6) % 9 : -1, exC = lum(jersey) > 150 ? "#1d2029" : "#f4f6fb";
+    if(extra === 3 || extra === 4){ const i = dir > 0 ? 1 : 0; part([legs[i]], .4, .62, exC, 8.6); part([legs[i]], .4, .425, "rgba(0,0,0,.25)", 8.6); }   // dizlik: öndeki bacak
     const natK = !!(M && M.nat && !M.drill && acc && S && acc === S.acc);
     const ac = id => acc && acc[id] && acc[id].on ? accColOf(acc[id], natK) : null, ac2 = id => natK ? "#ffffff" : ACC_COLS[acc[id].c] === "team" ? "#ffffff" : (acc[id].tc || accCol(2));
     if(ac("corap")){ part(legs, 0.56, 1, ac("corap"), 7.4);
@@ -207,8 +280,8 @@
        Duruş: iki kol yana açık ve düz; boşta bekleyen savunmacı: kollar V biçiminde yukarıda ve düz. */
     if(pose && pose.k === "guard"){ const bb = Math.sin(T*3)*2; arms0 = [[x - 8, y - 88, x - 38.5, y - 77 + bb], [x + 8, y - 88, x + 38.5, y - 79 - bb]]; }
     if(arms0){}
-    else if(role === "def"){ const bb = Math.sin(T*2.2 + (hs % 9))*1.6;
-      arms0 = [[x - 8, y - 88, x - 25, y - 117 + bb], [x + 8, y - 88, x + 26, y - 116 - bb]]; }
+    else if(role === "def"){ const w = .5 + .5*Math.sin(Math.sin(T*1.25 + ph)*1.5708), bb = Math.sin(T*2.6 + ph)*1.4, jq = Math.min(1, air/14), wl = Math.max(w, jq), wr = Math.max(1 - w, jq), L = (p, q, k) => p + (q - p)*k;
+      arms0 = [[x - 8, y - 88, L(x - 35, x - 23, wl), L(y - 80, y - 119, wl) + bb], [x + 8, y - 88, L(x + 35, x + 24, wr), L(y - 82, y - 118, wr) - bb]]; }   // bir kol yukarıda bir kol yanda, sırayla; sıçrayınca ikisi de yukarı
     else if(role === "pose") arms0 = [[x - 9, y - 88, x - 14, y - 58], [x + 9, y - 88, x + 14, y - 58]];
     else {
       const holding = role === "me" ? !M || !!M.pv || (M && M.ball && M.ball.held && !M.stolen && !M.picked && M.phase !== "driveAnim" && M.phase !== "pass" && M.type !== "defend") : (M && M.phase === "mateWait");
@@ -225,8 +298,17 @@
         : holding ? [[x + 8, y - 88, x + 14, y - 96], [x - 8, y - 88, x + 6, y - 98]]
         : q < 1 ? up.map((a, i) => a.map((v, j) => v + (rest[i][j] - v)*q))
         : rest;
+      /* pas bekleyen takım arkadaşı: eller göğüs hizasında hazır, arada topun olduğu taraftaki elini kaldırıp topu ister; koşarken kollar sallanır */
+      if(role === "mate" && !holding && air <= 5){ const br = Math.sin(T*2 + ph)*.8, sd = M && M.ball && M.ball.x > x ? 0 : 1, cp = (T*.2 + (hs % 17)/17) % 1, call = cp < .22 ? Math.sin(cp/.22*Math.PI) : 0, k = 1 - Math.min(1, ra*2.5);
+        const rdy = [[x + 8, y - 88, x + 19.5, y - 73 + br], [x - 8, y - 88, x - 19.5, y - 72 - br]];
+        if(call > 0){ const u = sd ? -1 : 1; rdy[sd][2] += (x + u*18 + Math.sin(T*9)*1.6 - rdy[sd][2])*call; rdy[sd][3] += (y - 125 - rdy[sd][3])*call; }
+        arms0 = arms0.map((a, i) => a.map((v, j) => v + (rdy[i][j] - v)*k)); }
       flick = q < 0.5;
     }
+    /* duruş değişirken kollar sıçramaz: poz verilmemiş (ya da savunma duruşu) karelerde el, bir önceki yerinden yumuşakça geçer */
+    if(role !== "pose" && arms0.length === 2){ if((!pose || pose.k === "guard") && !fresh && E.ar){ const k = 1 - Math.exp(-dtE/.07);
+        arms0 = arms0.map((a, i) => [a[0], a[1], x + E.ar[i][0] + (a[2] - x - E.ar[i][0])*k, y + E.ar[i][1] + (a[3] - y - E.ar[i][1])*k]); }
+      E.ar = arms0.map(a => [a[2] - x, a[3] - y]); }
     /* el başın arkasında kaybolmasın: başın içine düşen el, baş çevresine itilir (ağza giden düdük eli hariç) */
     arms0 = arms0.map(a => { const dx = a[2] - x, dy = a[3] - (y - 106), d = Math.hypot(dx, dy), k = Math.min(1, Math.max(0, (2 - dy)/6));
       return d < 14.5 && d > 0.01 && k > 0 ? [a[0], a[1], a[2] + dx/d*(14.5 - d)*k, a[3] + dy/d*(14.5 - d)*k] : a; });
@@ -240,6 +322,11 @@
     arms0.forEach((a, i) => { const e = elbows[i], back = (a[0] < x) === (dir > 0);
       c.strokeStyle = back ? skinD : skin; c.lineWidth = 6.6; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke();
       c.lineWidth = 5.4; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(a[2], a[3]); c.stroke(); });
+    if(extra >= 0 && extra <= 2){ const i = arms0.findIndex(a => (a[0] < x) !== (dir > 0)), a = arms0[i < 0 ? 0 : i], e = elbows[i < 0 ? 0 : i], P = (p, q, t) => [p[0] + (q[0] - p[0])*t, p[1] + (q[1] - p[1])*t], s0 = [a[0], a[1]], h0 = [a[2], a[3]];
+      c.strokeStyle = exC; c.lineCap = "butt";
+      if(extra < 2){ const u = P(s0, e, .4), f = P(e, h0, .8); c.lineWidth = 6.8; c.beginPath(); c.moveTo(u[0], u[1]); c.lineTo(e[0], e[1]); c.stroke(); c.lineCap = "round"; c.lineWidth = 5.6; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(f[0], f[1]); c.stroke(); }   // kol çorabı
+      else { const u = P(e, h0, .62), f = P(e, h0, .86); c.lineWidth = 6; c.beginPath(); c.moveTo(u[0], u[1]); c.lineTo(f[0], f[1]); c.stroke(); }   // bileklik
+      c.lineCap = "round"; }
     c.strokeStyle = skin;
 
     if(ac("bileklik")){ const m = acc.bileklik.m || 0, t0 = m === 1 ? 0.7 : 0.78, t1 = 0.9, bc = ac("bileklik"), w = m === 1 ? 8 : 7.4;   // genişlikler eskisiyle aynı: Elmas Koleksiyonu bilekliği bu fırçayı yakalar
@@ -255,7 +342,7 @@
     /* baş: kulak, yüz, saç */
     const FACES = false;
     const hx = x, hy = y - 106;
-    const mine = role === "me" || role === "pose";   // 12 Ara 2026 (kullanıcı: "bizim karakterimizin yüzü yine eskisi gibi olsun"): kendi oyuncumuzun başı eski sade hâlinde
+    const mine = own;   // 12 Ara 2026 (kullanıcı: "bizim karakterimizin yüzü yine eskisi gibi olsun"): kendi oyuncumuzun başı eski sade hâlinde
     if(mine){ c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 10, 0, Math.PI*2); c.fill(); }
     else if(!FACES){ c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 10, 0, Math.PI*2); c.fill(); }   // 12 Ara 2026 (kullanıcı: "maçta diğer oyuncuların da yüzleri olmasın"): sade baş, saçlar farklı kalır
     else {
@@ -274,7 +361,7 @@
     else { c.strokeStyle = "rgba(60,20,16,.8)"; c.lineWidth = 1.1; c.beginPath(); c.moveTo(hx + dir*3.2, hy + 4.2); c.quadraticCurveTo(hx + dir*5.6, hy + 5.6, hx + dir*7.6, hy + 4); c.stroke(); }
     }
     /* saç */
-    const st = mine ? 0 : hs % 6, hc = mine ? "#222" : HAIR[(hs >> 3) % 4];
+    const st = mine ? 0 : MALE_CUTS[hs2 % MALE_CUTS.length], hc = mine ? "#222" : hairCol(skin, hs2), swayH = Math.sin(T*5 + x*.05)*1.2 + (air > 5 ? 2 : 0);
     c.fillStyle = hc;
     /* 12 Ara 2026 (kullanıcı: "kadın karakter olsun ... karakterler kadın olsun"): kadın kariyerde bütün oyuncular kadın saçlarıyla çizilir (kadin.js) */
     if(window.KADIN && KADIN.f()){ const b = -dir, tt = M ? M.t : performance.now()/1000, sw2 = Math.sin(tt*5 + x*.05)*1.3 + (air > 5 ? 2.4 : 0), fs = mine ? 0 : hs % 5, hcF = mine ? "#e8bf45" : hc; c.fillStyle = hcF;   // 12 Ara 2026 (kullanıcı: "karakterin sarı olsun saçları")
@@ -289,21 +376,8 @@
       else if(fs === 3){ c.beginPath(); c.moveTo(hx + b*3, hy - 11); c.quadraticCurveTo(hx + b*13.4, hy - 9, hx + b*11.8, hy + 6.6); c.lineTo(hx + b*5.6, hy + 7); c.quadraticCurveTo(hx + b*7, hy + .4, hx + b*4.6, hy - 4); c.closePath(); c.fill(); }   // küt
       else tail(hx + b*5.4, hy - 13.2, 17, 4.4, 7);   // tepeden at kuyruğu
       c.fillStyle = hc; }
-    else if(mine){ c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.fill(); }
-    /* 12 Ara 2026 (kullanıcı: "saçlar hâlâ garip hakemin ve diğer oyuncuların, özenelim onlara"): yüzsüz yuvarlak başta tek yana sarkan ense, alına inen
-       perçem ve öne taranmış tutam yüzün üstüne binmiş leke gibi duruyordu. Artık bütün kesimler iki yana simetrik ve alın çizgisi düz; kendi oyuncumuzun
-       sade saçıyla aynı dilde altı düzgün kesim: kısa, dolgun, düz tepe, sıfır numara, hacimli kısa, yanları kısa. Hakem her zaman kısa düz saçlı. */
-    else { const ref = typeof refPat === "function" && jersey === refPat(), k = ref ? 0 : st;
-      const cap = () => { c.beginPath(); c.arc(hx, hy - 4, 10, Math.PI, 0); c.closePath(); c.fill(); };
-      const buzz = () => { c.beginPath(); c.arc(hx, hy, 10, Math.PI + .4115, -.4115); c.closePath(); c.fill(); };   // başın kendi yuvarlağında kalır (yarı saydam olduğu için dışarı taşmamalı)
-      if(ref) c.fillStyle = "#26211d";
-      if(k === 0) cap();   // kısa
-      else if(k === 1){ c.beginPath(); c.moveTo(hx - 10.2, hy - 4); c.bezierCurveTo(hx - 13, hy - 12, hx - 7, hy - 17.2, hx, hy - 17); c.bezierCurveTo(hx + 7, hy - 17.2, hx + 13, hy - 12, hx + 10.2, hy - 4); c.closePath(); c.fill(); }   // dolgun, yuvarlak
-      else if(k === 2){ c.beginPath(); c.moveTo(hx - 10, hy - 4); c.lineTo(hx - 10, hy - 10); c.quadraticCurveTo(hx - 10, hy - 15.4, hx - 5.4, hy - 15.4); c.lineTo(hx + 5.4, hy - 15.4); c.quadraticCurveTo(hx + 10, hy - 15.4, hx + 10, hy - 10); c.lineTo(hx + 10, hy - 4); c.closePath(); c.fill(); }   // alçak düz tepe
-      else if(k === 3){ c.globalAlpha = .5; buzz(); c.globalAlpha = 1; }   // sıfır numara
-      else if(k === 4){ c.beginPath(); c.moveTo(hx - 10, hy - 4); c.bezierCurveTo(hx - 11.4, hy - 10.6, hx - 6.4, hy - 15.6, hx, hy - 15.4); c.bezierCurveTo(hx + 6.4, hy - 15.6, hx + 11.4, hy - 10.6, hx + 10, hy - 4); c.closePath(); c.fill(); }   // hacimli kısa
-      else { c.globalAlpha = .45; buzz(); c.globalAlpha = 1; c.beginPath(); c.moveTo(hx - 7.6, hy - 7.2); c.bezierCurveTo(hx - 8.6, hy - 12.4, hx - 4.6, hy - 15.4, hx, hy - 15.2); c.bezierCurveTo(hx + 4.6, hy - 15.4, hx + 8.6, hy - 12.4, hx + 7.6, hy - 7.2); c.closePath(); c.fill(); }   // yanları kısa, üstü dolu
-      c.fillStyle = hc; }
+    /* 13 Ara 2026: saçlar hairDraw'da (on dört kesim); kendi oyuncumuz ve hakem kısa saçlı kalır, yüz yine yok */
+    else { c.save(); hairDraw(c, hx, hy, dir, isRef ? 0 : st, isRef ? "#26211d" : hc, skin, swayH); c.restore(); c.fillStyle = hc; }
     if(ac("bandana")){ const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
       const wv = Math.sin(tt*7 + x*0.05)*1.6 + (air > 5 ? 2 : 0);
       c.fillStyle = bc; c.beginPath(); c.moveTo(x - 10.6, y - 114); c.quadraticCurveTo(x, y - 116.5, x + 10.6, y - 114); c.lineTo(x + 10.4, y - 108.6); c.quadraticCurveTo(x, y - 111, x - 10.4, y - 108.6); c.closePath(); c.fill();   // 12 Ara 2026: düz saç bandı, arkada düğüm ve sarkan uç yok

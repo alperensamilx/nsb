@@ -66,10 +66,10 @@
   if(typeof oC === "function") window.openCreate = function(mode){ const r = oC.apply(this, arguments);
     try { C.gender = mode === "edit" && S && S.gender === "f" ? "f" : "m"; field(); renderCreate(); } catch(e){ console.error("[kadin] kayıt", e); } return r; };
   const rC = window.renderCreate;
-  const FN = ["Defne Ege", "Elif Kaya", "Zeynep Aksoy", "Ada Yıldız", "Ece Demir", "Nil Aydın", "Duru Çelik", "Selin Tunç"]; let fi = 0;   // kadın oyuncuya kadın ismi (varsayılan ve zar)
+  const FN = ["Dilarasu", "Defne Ege", "Elif Kaya", "Zeynep Aksoy", "Ada Yıldız", "Ece Demir", "Nil Aydın", "Duru Çelik", "Selin Tunç"]; let fi = 0;   // kadın oyuncuya kadın ismi (varsayılan ve zar)
   if(typeof rC === "function") window.renderCreate = function(){
     try { if(C && createMode !== "edit"){ const male = C.name === DEFAULT_NAME || NAME_FAV.includes(C.name), femN = FN.includes(C.name);
-      if(C.gender === "f" && male){ C.name = FN[fi++ % FN.length]; $i("cName").value = C.name; } else if(C.gender !== "f" && femN){ C.name = DEFAULT_NAME; $i("cName").value = C.name; } } } catch(e){}
+      if(C.gender === "f" && male){ C.name = FN[0];   /* 13 Ara 2026 (kullanıcı): kız karaktere geçince varsayılan ad hep Dilarasu */ $i("cName").value = C.name; } else if(C.gender !== "f" && femN){ C.name = DEFAULT_NAME; $i("cName").value = C.name; } } } catch(e){}
     const r = rC.apply(this, arguments);
     try { document.querySelectorAll("#cGen button").forEach(b => b.classList.toggle("on", !!C && b.dataset.gen === (C.gender || "m"))); } catch(e){} return r; };
   const fC = window.finishCreate;

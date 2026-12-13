@@ -91,7 +91,7 @@
     const b2 = document.createElement("div"); b2.innerHTML = body(); [...b2.childNodes].forEach(n => m.appendChild(n));
   }
   const rs = window.renderShop;
-  window.renderShop = function(){ const r = rs.apply(this, arguments); try{ inject(); }catch(e){ console.error("[magaza3]", e); } return r; };
+  window.renderShop = function(){ const r = rs.apply(this, arguments); try{ inject(); }catch(e){ console.error("[magaza3]", e); } try{ window.M2_LAYOUT && M2_LAYOUT(); }catch(e){} return r; };   // 13 Ara 2026: iki sayfalı mağaza düzeni (magaza2.js) enjekte edilen gruptan sonra kurulur
   function open(k){
     LX = k; SEL = null; ARM = null;
     try{ setTab("vShop"); }catch(e){} if(typeof SHOP_TAB !== "undefined" && SHOP_TAB !== "acc") SHOP_TAB = "acc";
@@ -129,5 +129,5 @@
   .yv .yv-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:11px 8px;border:0;border-radius:13px;background:linear-gradient(180deg,#52e896,#1fa863);box-shadow:0 4px 0 #107a45,inset 0 2px 0 rgba(255,255,255,.35);color:#fff;font:800 13px/1 var(--ui);letter-spacing:.4px;cursor:pointer}
   .yv .yv-go img{width:18px;height:18px}`;
   document.head.appendChild(css);
-  window.M3 = {open, ids};
+  window.M3 = {open, ids, close(){ LX = null; SEL = null; ARM = null; }};
 })();
